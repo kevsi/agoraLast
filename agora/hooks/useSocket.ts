@@ -1,0 +1,55 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { io, Socket } from 'socket.io-client'
+
+let globalSocket: Socket | null = null
+
+export function useSocket() {
+  const [connected, setConnected] = useState(false)
+  const socketRef = useRef<Socket | null>(null)
+
+  useEffect(() => {
+    if (globalSocket?.connected) {
+      socketRef.current = globalSocket
+      setConnected(true)
+      return
+    }
+
+    const token = typeof window !== 'undefined'
+      ? localStorage.getItem('agora_token')
+      : null
+
+    const socket = io(process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001', {
+      auth: { token },
+      transports: ['websocket', 'polling'],
+      reconnection: true,
+      reconnectionAttempts: 5,
+      reconnectionDelay: 2000,
+    })
+
+    socket.on('connect', () => {
+      setConnected(true)
+      console.log('[Socket] Connecté')
+    })
+
+    socket.on('disconnect', () => {
+      setConnected(false)
+      console.log('[Socket] Déconnecté')
+    })
+
+    socket.on('connect_error', (err: any) => {
+      console.warn('[Socket] Erreur connexion :', err.message)
+    })
+
+    globalSocket = socket
+    socketRef.current = socket
+
+    return () => {
+      // Ne ferme pas le socket global au démontage
+      // Il persiste pour les autres composants
+    }
+  }, [])
+
+  return { socket: socketRef.current, connected }
+}

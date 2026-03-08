@@ -1,0 +1,74 @@
+[
+  {
+    "username": "agora_admin",
+    "email": "admin@agora.local",
+    "password": "Admin123!Secure",
+    "role": "admin",
+    "bio": "Admin de la plateforme AGORA. Modérateur principal et responsable de la qualité du contenu.",
+    "reputation": 500,
+    "createdAt": "2025-12-01T10:00:00Z"
+  },
+  {
+    "username": "lucas_dev",
+    "email": "lucas.dev@example.com",
+    "password": "DevPassword123!",
+    "role": "user",
+    "bio": "Développeur fullstack passionné par la tech et l'innovation. Toujours en train d'apprendre.",
+    "reputation": 245,
+    "createdAt": "2025-11-15T14:30:00Z"
+  },
+  {
+    "username": "emma_writer",
+    "email": "emma.writer@example.com",
+    "password": "WriterSecure123!",
+    "role": "user",
+    "bio": "Journaliste tech et rédactrice passionnée. J'aime raconter les histoires derrière les innovations.",
+    "reputation": 310,
+    "createdAt": "2025-10-20T09:15:00Z"
+  },
+  {
+    "username": "jean_designer",
+    "email": "jean.designer@example.com",
+    "password": "DesignPro123!",
+    "role": "user",
+    "bio": "UI/UX Designer avec 8 ans d'expérience. Créateur de beaux interfaces.",
+    "reputation": 178,
+    "createdAt": "2025-12-10T11:45:00Z"
+  },
+  {
+    "username": "marie_analyst",
+    "email": "marie.analyst@example.com",
+    "password": "AnalystData123!",
+    "role": "user",
+    "bio": "Data analyst et créatrice de contenu sur les données. Passionnée par les nombres significatifs.",
+    "reputation": 156,
+    "createdAt": "2025-11-05T16:20:00Z"
+  },
+  {
+    "username": "pierre_entrepreneur",
+    "email": "pierre.entrepreneur@example.com",
+    "password": "StartupMind123!",
+    "role": "user",
+    "bio": "Entrepreneur et fondateur de 3 startups. Mentor pour les jeunes créateurs.",
+    "reputation": 412,
+    "createdAt": "2025-09-28T13:00:00Z"
+  },
+  {
+    "username": "sophie_teacher",
+    "email": "sophie.teacher@example.com",
+    "password": "TeachCode123!",
+    "role": "user",
+    "bio": "Professeur de programmation et mentor en développement. Croyante en l'éducation libre.",
+    "reputation": 289,
+    "createdAt": "2025-10-12T10:25:00Z"
+  },
+  {
+    "username": "thomas_crypto",
+    "email": "thomas.crypto@example.com",
+    "password": "BlockChain123!",
+    "role": "user",
+    "bio": "Expert blockchain et fintech. Fan d'innovation monétaire et de systèmes distribués.",
+    "reputation": 134,
+    "createdAt": "2025-11-22T15:50:00Z"
+  }
+]

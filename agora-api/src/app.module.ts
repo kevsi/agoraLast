@@ -1,0 +1,61 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { ScheduleModule } from '@nestjs/schedule';
+import { AuthModule } from './modules/auth/auth.module';
+import { UsersModule } from './modules/users/users.module';
+import { ArticlesModule } from './modules/articles/articles.module';
+import { CommentsModule } from './modules/comments/comments.module';
+import { AvisModule } from './modules/avis/avis.module';
+import { VotesModule } from './modules/votes/votes.module';
+import { ReactionsModule } from './modules/reactions/reactions.module';
+import { AnnoncesModule } from './modules/annonces/annonces.module';
+import { ForumModule } from './modules/forum/forum.module';
+import { TrendingModule } from './modules/trending/trending.module';
+import { SearchModule } from './modules/search/search.module';
+import { SignalementsModule } from './modules/signalements/signalements.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { CrawlerModule } from './modules/crawler/crawler.module';
+import { MailModule } from './modules/mail/mail.module';
+import { EngagementModule } from './modules/engagement/engagement.module';
+import { FeedModule } from './modules/feed/feed.module';
+import { HallOfFameModule } from './modules/hall-of-fame/hall-of-fame.module';
+import { UploadModule } from './modules/upload/upload.module';
+import { AdminModule } from './modules/admin/admin.module';
+import { SocketGateway } from './socket/socket.gateway';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: 'agora-api/.env',
+    }),
+    ThrottlerModule.forRoot([{
+      ttl: 60000,
+      limit: 100,
+    }]),
+    ScheduleModule.forRoot(),
+    AuthModule,
+    UsersModule,
+    ArticlesModule,
+    CommentsModule,
+    AvisModule,
+    VotesModule,
+    ReactionsModule,
+    AnnoncesModule,
+    ForumModule,
+    TrendingModule,
+    SearchModule,
+    SignalementsModule,
+    NotificationsModule,
+    CrawlerModule,
+    MailModule,
+    EngagementModule,
+    FeedModule,
+    HallOfFameModule,
+    UploadModule,
+    AdminModule,
+  ],
+  providers: [SocketGateway],
+})
+export class AppModule {}

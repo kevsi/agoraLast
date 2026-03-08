@@ -1,0 +1,123 @@
+[
+  {
+    "title": "Développeur Full-Stack Senior recherché chez Stripe",
+    "description": "<h2>Offre excitante pour senior</h2><p><strong>Stripe recrute un développeur full-stack expérimenté</strong> pour renforcer son équipe Paris. <em>Nous construisons l'infrastructure financière de l'internet</em>.</p><h3>Ton profil idéal</h3><ul><li>Expert TypeScript/React et Node.js (5+ ans)</li><li>Passion pour les architectures haute-performance</li><li>Leadership naturel</li></ul><p>Salaire <strong>80-120k€</strong> selon background. Equity substantial. 100% remote.</p>",
+    "category": "job",
+    "location": "Paris, France",
+    "price": "80000",
+    "currency": "EUR",
+    "contact": "hiring@stripe.example.com",
+    "authorName": "Recruiter Stripe",
+    "createdAt": "2026-02-28T10:00:00Z"
+  },
+  {
+    "title": "Studio meublé hyper-central Paris 6e à louer",
+    "description": "<h2>Studio moderne au cœur du Quartier Latin</h2><p><strong>35m² meublés et équipés</strong> à deux pas du Panthéon. <em>Ambiance étudiante mais dans le calme</em>.</p><h3>Équipements</h3><ul><li>Kitchenette complète</li><li>Salle de bain moderne</li><li>Chauffage + eau chaude inclus</li><li>WiFi haute vitesse</li></ul><p><strong>900€/mois TTC</strong> charges incluses. Libre à partir de mars 2026.</p>",
+    "category": "rent",
+    "location": "Paris 6e, France",
+    "price": "900",
+    "currency": "EUR",
+    "contact": "rousset.locations@example.com",
+    "authorName": "Mme Rousset",
+    "createdAt": "2026-02-27T08:45:00Z"
+  },
+  {
+    "title": "MacBook Pro 16\" M3 Max neuf - Prix négociable",
+    "description": "<h2>Vente urgente - Jamais déballé</h2><p><strong>MacBook Pro 16 inch M3 Max</strong> acheté par erreur, en parfait état. <em>Neuf, avec facture et AppleCare+ inclus</em>.</p><h3>Specs</h3><ul><li>M3 Max (12-core CPU / 16-core GPU)</li><li>32GB RAM unifiée</li><li>1TB SSD</li><li>Écran Liquid Retina XDR 16\"</li></ul><p><strong>3800€ neuf, vendre à 3200€</strong> (négociable pour achat rapide).</p>",
+    "category": "sale",
+    "location": "Lyon, France",
+    "price": "3200",
+    "currency": "EUR",
+    "contact": "jules.martin@example.com",
+    "authorName": "Jules Martin",
+    "createdAt": "2026-02-25T14:20:00Z"
+  },
+  {
+    "title": "Appart T2 vends meublé - Belleville, accession possible",
+    "description": "<h2>Petit appart chaleureux à vendre</h2><p><strong>T2 (55m²) entièrement rénové</strong> dans le vibrante quartier de Belleville. <em>Investisseurs : bon pour la location courte durée</em>.</p><h3>Détails</h3><ul><li>Immeuble sécurisé, interjuge</li><li>Cuisine américaine refaite</li><li>Salle de bain neuve</li><li>Parquet massif</li></ul><p><strong>Prix : 320000€</strong> négociable pour vente rapide. Visite sur RDV uniquement.</p>",
+    "category": "sale",
+    "location": "Paris 11e, France",
+    "price": "320000",
+    "currency": "EUR",
+    "contact": "notaire.belleville@example.com",
+    "authorName": "Notaire Legrand",
+    "createdAt": "2026-02-26T11:30:00Z"
+  },
+  {
+    "title": "Collaboration : lead dev pour fintech en hyper-croissance",
+    "description": "<h2>Opportunity co-founder track</h2><p><strong>Startup fintech avec 50k users cherche son CTO</strong>. <em>On a levé 2M€, on scaleuplexe, tu serais le 4e co-founder</em>.</p><h3>Ce qu'on cherche</h3><ul><li>Lead dev React/Node senior (5+ ans)</li><li>Architectural mindset</li><li>Capacité à manager une petite équipe</li></ul><p><strong>Offer</strong> : Co-founder avec equity + 70-90k€ annual. Stage 6 mois, puis décision.</p>",
+    "category": "collaboration",
+    "location": "Paris / Remote",
+    "price": "70000",
+    "currency": "EUR",
+    "contact": "hiring@fintech-startup.example.com",
+    "authorName": "Founder Fintech",
+    "createdAt": "2026-02-26T09:50:00Z"
+  },
+  {
+    "title": "Cours particulier - Prépare ta certification AWS",
+    "description": "<h2>Maitrise AWS avec un expert</h2><p><strong>Coaching intensif pour AWS Certified Solutions Architect</strong>. <em>Résultat garanti ou remboursé</em>.</p><h3>Programme</h3><ul><li>12 sessions de 2h en visio</li><li>Support illimité entre sessions</li><li>Examen blanc inclus</li></ul><p><strong>500€ le package complet</strong>. Certification généralement réussie au 1er essai.</p>",
+    "category": "collaboration",
+    "location": "France / Online",
+    "price": "500",
+    "currency": "EUR",
+    "contact": "coaching.aws@example.com",
+    "authorName": "Coach AWS Certifié",
+    "createdAt": "2026-02-22T14:15:00Z"
+  },
+  {
+    "title": "Co-living space - 4 chambres à Dakar, service inclus",
+    "description": "<h2>Vivre au Sénégal comme un digital nomad</h2><p><strong>Coliver de 4 chambres à Dakar, playa Ngor</strong>. <em>Internet, ménage, cuisine inclus. Parfait pour devs et créateurs</em>.</p><h3>What's included</h3><ul><li>Chambre privée avec AC</li><li>Salle de bain partagée (max 4)</li><li>Cuisine équipée et ménage</li><li>WiFi fiber 50Mbps (dédié)</li><li>Accès plage à 50m</li></ul><p><strong>450€ par mois</strong> tout compris (déménagement: 800€</p>",
+    "category": "rent",
+    "location": "Dakar, Sénégal",
+    "price": "450",
+    "currency": "XOF",
+    "contact": "colive.dakar@example.com",
+    "authorName": "Saly Community",
+    "createdAt": "2026-02-24T10:20:00Z"
+  },
+  {
+    "title": "Vend: Vélo gravel Decathlon très bon état",
+    "description": "<h2>Vélo de route/gravel en excellent état</h2><p><strong>Vélo gravel Decathlon Rockrider taille M</strong>. <em>Acheté il y a 1 an, peu utilisé, super entretenu</em>.</p><h3>Specs</h3><ul><li>Cadre alu léger (950g)</li><li>Fourche suspension (locked pour route)</li><li>Groupset Shimano Sora 18v</li><li>Freins à disque hydrauliques</li></ul><p><strong>400€ (neuf: 650€)</strong>. Casque inclus. À chercher sur place.</p>",
+    "category": "sale",
+    "location": "Marseille, France",
+    "price": "400",
+    "currency": "EUR",
+    "contact": "velo.marseille@example.com",
+    "authorName": "Youssef Team",
+    "createdAt": "2026-02-23T16:45:00Z"
+  },
+  {
+    "title": "Freelance: Expert Firebase/Firestore pour app mobile",
+    "description": "<h2>Contrat 4 semaines pour app social</h2><p><strong>Startup recherche un expert Firebase</strong> pour architec une app social-geo. <em>Contrat court terme, possibilité d'extension</em>.</p><h3>Requis</h3><ul><li>Expert Firebase + Firestore</li><li>Expérience avec Flutter ou React Native</li><li>Compréhension du real-time + security rules</li></ul><p><strong>60€ / heure TJM 480€</strong>. Début immédiat. Mode remote preferred.</p>",
+    "category": "collaboration",
+    "location": "France / Remote",
+    "price": "480",
+    "currency": "EUR",
+    "contact": "projects@startup-social.example.com",
+    "authorName": "Project Manager",
+    "createdAt": "2026-02-21T12:30:00Z"
+  },
+  {
+    "title": "Atelier: Début en la Photographie Digitale",
+    "description": "<h2>Master les bases de la photo en weekend</h2><p><strong>Atelier intensif 2 jours</strong> pour apprendre la photo digitale. <em>Du mode Auto à Manuel, composition, édition simple</em>.</p><h3>Au programme</h3><ul><li>Comprendre l'exposition</li><li>Composition et règle des tiers</li><li>Édition rapidement avec Lightroom</li><li>Feedback personnalisé</li></ul><p><strong>150€ pour les 2 jours</strong>. Apporte ton appareil photo. Samedi 1-2 avril.</p>",
+    "category": "collaboration",
+    "location": "Bordeaux, France",
+    "price": "150",
+    "currency": "EUR",
+    "contact": "ateliers.photo@example.com",
+    "authorName": "Marie Photographe",
+    "createdAt": "2026-02-20T10:00:00Z"
+  },
+  {
+    "title": "T3 à acheter - Renovation project, prix avantageux",
+    "description": "<h2>Occasion pour aventurier immobilier</h2><p><strong>T3 (78m²) à rénover acheter à prix cassé</strong>. <em>Bon bones, structure solide, électrique à refaire</em>.</p><h3>L'appart</h3><ul><li>Très bonne localisation (transports 5min)</li><li>Murs sains, charpente ok</li><li>Électricité et plomberie à refaire (estimé: 15k€)</li><li>Potentiel de revente après reno: +50%</li></ul><p><strong>Prix négocié: 185000€</strong> (estimation: 250k rénové). Visite sur RDV.</p>",
+    "category": "sale",
+    "location": "Strasbourg, France",
+    "price": "185000",
+    "currency": "EUR",
+    "contact": "immobiz.strasbourg@example.com",
+    "authorName": "Agent Immobilier",
+    "createdAt": "2026-02-19T14:40:00Z"
+  }
+]

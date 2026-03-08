@@ -1,0 +1,72 @@
+[
+  {
+    "title": "L'IA doit-elle avoir des droits fondamentaux?",
+    "description": "Si l'IA devient vraiment consciente et sentiente (ce qu'on ne sait pas encore), faudrait-il lui accorder un statut légal et des droits? C'est une question qui sera dans 10-20 ans.",
+    "authorName": "Philosopher Jean",
+    "votes": 142,
+    "createdAt": "2026-03-01T08:30:00Z"
+  },
+  {
+    "title": "Faut-il créer un salaire de base universel pour tous?",
+    "description": "Le travail disparaît (IA, automation). Sur les 80 derniers années on a créé du chômage tech. Mais et si on payait simplement tout le monde à vivre dignement, sans travailler?",
+    "authorName": "Economist Marie",
+    "votes": 237,
+    "createdAt": "2026-02-28T15:45:00Z"
+  },
+  {
+    "title": "Les réseaux sociaux devraient-ils avoir un âge minimum de 21 ans (avec app à 16)?",
+    "description": "Et si on dissociait: accès à 16 ans MAIS avec une 'version safe' (algo lent, pas d'engagement metrics, pas de likes publics). À 21 tu accèdes l'expérience full. Réaliste?",
+    "authorName": "Researcher Oslo",
+    "votes": 89,
+    "createdAt": "2026-02-27T11:20:00Z"
+  },
+  {
+    "title": "Tous les pays devraient adopter une langue commune?",
+    "description": "La langue divise. Si tout le monde parlait anglais (ou une IA lingua franca), on aurait moins de wars, plus de collaboration. Mais on perd les cultures locales. C'est quoi le bon tradeoff?",
+    "authorName": "Linguist Pierre",
+    "votes": 156,
+    "createdAt": "2026-02-26T13:10:00Z"
+  },
+  {
+    "title": "Devrait-on décentraliser TOUS les services gouvernementaux via blockchain?",
+    "description": "Fini la bureaucratie. Tout est sur blockchain: impôts, santé, justice. Transparence totale. Mais et la privée? Et si tu fais confiance pas au réseau? Viable?",
+    "authorName": "Crypto Expert",
+    "votes": 201,
+    "createdAt": "2026-02-25T09:55:00Z"
+  },
+  {
+    "title": "La richesse personnelle devrait-elle être plafonnée à 1 milliarde?",
+    "description": "Si tu as 1B€, c'est assez. Après ça va à l'état pour la recherche/édu. Ça tue l'innovation mais ça crée l'égalité. Est-ce qu'on doit choisir?",
+    "authorName": "Socialist Alex",
+    "votes": 312,
+    "createdAt": "2026-02-24T16:40:00Z"
+  },
+  {
+    "title": "Devrait-on coloniser VRAIMENT Mars? (au lieu d'améliorer la Terre)",
+    "description": "On dépense des milliards pour Mars pendant que la Terre souffre. C'est smart long-term (backup civilization) ou c'est de l'évasion?",
+    "authorName": "Futurist Tom",
+    "votes": 178,
+    "createdAt": "2026-02-23T12:25:00Z"
+  },
+  {
+    "title": "Les anciens médias (TV, radio) devraient-elles être nationalisées pour éviter la propaganda?",
+    "description": "Netflix/TF1/Mediapart c'est des privés qui contrôlent la narrative. Et si c'était des services publics? Alors on tous la même info mais on perd du pluralisme",
+    "authorName": "Media Critic",
+    "votes": 134,
+    "createdAt": "2026-02-22T10:15:00Z"
+  },
+  {
+    "title": "Les données personnelles devraient-elles être la propriété de chaque humain (vendable)?",
+    "description": "Google fait des milliards avec TES données. Et si c'était TOI qui les vendais? Chacun sa data à louer. Fin de l'exploitation par les big tech?",
+    "authorName": "Data Rights",
+    "votes": 267,
+    "createdAt": "2026-02-21T14:50:00Z"
+  },
+  {
+    "title": "Faudrait-il interdire les VOD/streaming et  obliger le cinéma classique?",
+    "description": "Le cinéma meurt (streaming tue le format). Et si on interdisait les films sur écrans < 40 pouces? Force les gens en salles, revivifie l'industrie",
+    "authorName": "Film Lover",
+    "votes": 95,
+    "createdAt": "2026-02-20T11:35:00Z"
+  }
+]

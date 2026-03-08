@@ -1,0 +1,278 @@
+[
+  {
+    "title": "L'IA va-t-elle vraiment remplacer les humains?",
+    "slug": "debat-ia-remplace-humains",
+    "description": "Depuis 2 ans, on entend partout que l'IA va éliminer des millions d'emplois. Mais les données réelles montrent un tableau plus complexe.",
+    "category": "tech",
+    "authorName": "Débat Principal",
+    "createdAt": "2026-02-24T10:30:00Z",
+    "arguments": [
+      {
+        "side": "pour",
+        "content": "Les chiffres sont clairs : depuis 2023, 15M+ emplois administratifs ont déjà disparu et été remplacés par des bots IA. La courbe n'est que croissante. Les humains ne peuvent simplement pas concurrencer la vitesse et le coût de l'IA.",
+        "authorName": "David Chen",
+        "votes": 156
+      },
+      {
+        "side": "pour",
+        "content": "OK mais tu oublies un détail crucial: l'IA crée aussi des emplois. Pour chaque job éliminé, 3 nouveaux émergent : programmeurs IA, audit IA, direction de projets IA-humain. L'histoire montre qu'on s'adapte toujours",
+        "authorName": "Sophie Moreau",
+        "votes": 234
+      },
+      {
+        "side": "pour",
+        "content": "Ce qui change c'est la VITESSE. Avant, les révolutions industrielles prenaient 50 ans. L'IA prend 5 ans. Les humains ne peuvent pas upskill assez vite. C'est pas une question de capacité, juste d'adaptation tempo",
+        "authorName": "Martin Dupont",
+        "votes": 189
+      },
+      {
+        "side": "contre",
+        "content": "L'IA reste une TOOL. Il faut quelqu'un pour dire à l'IA quoi faire. Il faut quelqu'un pour décider Si c'est éthique. Il faut quelqu'un pour dire non. Ce sont les humains qui restent critiques.",
+        "authorName": "Elena Rodriguez",
+        "votes": 278
+      },
+      {
+        "side": "contre",
+        "content": "La pire prédiction tech jamais: en 2000, on disait que l'internet éliminerait tous les emplois. Résultat: plus de jobs en 2026 qu'en 2000. L'IA c'est pareil. L'histoire nous rassure.",
+        "authorName": "Pierre Lefevre",
+        "votes": 145
+      },
+      {
+        "side": "contre",
+        "content": "Le vrai problème n'est pas la disparition. C'est l'INÉGALITÉ. L'IA enrichit les propriétaires du capital et appauvit les salariés. La solution est une réglementation, pas une panique sur la disparition",
+        "authorName": "Sarah Goldstein",
+        "votes": 312
+      }
+    ]
+  },
+  {
+    "title": "Le télétravail permanent: révolution ou catastrophe managériale?",
+    "slug": "debat-teletravail-permanent",
+    "description": "Après le test forcé 2020-2021, on sait que le télétravail marche. Mais faut-il le rendre totalement obligatoire?",
+    "category": "societe",
+    "authorName": "Débat Principal",
+    "createdAt": "2026-02-23T15:45:00Z",
+    "arguments": [
+      {
+        "side": "pour",
+        "content": "Les data les prouvent : télétravail permanent = 30% plus de productivité pour les rôles cognitifs, moins de turnover, moins de coûts d'infra. C'est W pour tout le monde. JE ne comprends pas pourquoi les boomers veulent forcer le bureau.",
+        "authorName": "Antoine Berger",
+        "votes": 201
+      },
+      {
+        "side": "pour",
+        "content": "La santé mentale grimpe en télétravail (flexibilité, pas de trajet stressant). Les gens ont un meilleur équilibre vie-travail. C'est pas discutable, les psys le confirment.",
+        "authorName": "Carole Blanc",
+        "votes": 267
+      },
+      {
+        "side": "pour",
+        "content": "Économiquement : pas de siège à payer, pas d'électricité, moins de pollution. Pour la planète, c'est évident. Le bureau c'est le passé.",
+        "authorName": "Florent Vert",
+        "votes": 176
+      },
+      {
+        "side": "contre",
+        "content": "La créativité naît de l'accident. T'as besoin de croiser quelqu'un au café pour avoir une idée. En remote, on communique par tickets et calls. Le spontanéité disparaît. Les startups s'en rendent compte vite.",
+        "authorName": "Marc Leclerc",
+        "votes": 289
+      },
+      {
+        "side": "contre",
+        "content": "Les juniors ne peuvent pas apprendre sans mentoring en personne. Regarder quelqu'un coder son mur vérifie des choses imposs via Zoom. L'onboarding souffre.",
+        "authorName": "Nathalie Fabre",
+        "votes": 198
+      },
+      {
+        "side": "contre",
+        "content": "C'est une inégalité MASSIVE. Les riches ont des coworking spaces. Les pauvres ont une chambre 15m². Forcer le télétravail perpétue les inégalités. Le bureau c'est égalitaire.",
+        "authorName": "Luc Mercier",
+        "votes": 223
+      }
+    ]
+  },
+  {
+    "title": "Interdire les réseaux sociaux aux moins de 16 ans: protection ou restriction abusive?",
+    "slug": "debat-reseau-social-restriction-age",
+    "description": "L'Australie, la Chine et bientôt l'Europe avancent sur l'interdiction des réseaux aux mineurs. Est-ce justifié?",
+    "category": "societe",
+    "authorName": "Débat Principal",
+    "createdAt": "2026-02-22T12:00:00Z",
+    "arguments": [
+      {
+        "side": "pour",
+        "content": "Les ados sur Instagram développent des troubles dépressifs vérifiés scientifiquement. Pourquoi laisserait-on l'industrie les tuer lentement pour du profit? C'est un poison quand tu as 15 ans.",
+        "authorName": "Dr. Amelie Leconte",
+        "votes": 367
+      },
+      {
+        "side": "pour",
+        "content": "Les algos sont VOLONTAIREMENT addictif. Le FOMO c'est conçu. Si on permet ça à des mineurs c'est comme vendre de l'alcool à des enfants. C'est une drogue par design.",
+        "authorName": "Roxane Fontaine",
+        "votes": 298
+      },
+      {
+        "side": "pour",
+        "content": "Avant 16 ans, le cerveau n'est pas assez développé pour gérer le rejet social qu'on expérience sur les réseaux. C'est neurobiologie, pas moralisme. Protéger c'est responsable.",
+        "authorName": "Thomas Neurobiologist",
+        "votes": 251
+      },
+      {
+        "side": "contre",
+        "content": "Où tu traçes la ligne? Discord c'est pas banned? TikTok oui? YouTube non? C'est impossible à enforcer et crée une génération qui ne sait pas de la culture digitale.",
+        "authorName": "Sophie Geek",
+        "votes": 189
+      },
+      {
+        "side": "contre",
+        "content": "Les ados doivent apprendre à naviguer les réseaux QUELQUE PART. Mieux à 14 avec ses parents que à 18 sans guidance. L'interdiction crée de la curiosité non-saine",
+        "authorName": "Jean Parent",
+        "votes": 145
+      },
+      {
+        "side": "contre",
+        "content": "C'est du control autoritaire déguisé. Dans 10 ans on se demandera pourquoi on a privé une génération de son espace expressif. Les contrôles parentaux suffisent",
+        "authorName": "Libertarian Léon",
+        "votes": 167
+      }
+    ]
+  },
+  {
+    "title": "L'éducation doit-elle être gratuite jusqu'au doctorat?",
+    "slug": "debat-education-gratuite",
+    "description": "L'éducation comme droit fondamental ou comme service? Les pays nordiques ont fait un choix, les US un autre. Qui a raison?",
+    "category": "education",
+    "authorName": "Débat Principal",
+    "createdAt": "2026-02-21T09:15:00Z",
+    "arguments": [
+      {
+        "side": "pour",
+        "content": "Les pays gratuits (Scandinavie, Allemagne) ont les meilleures universités de recherche du monde. La gratuité ne tue pas l'excellence. Elle crée l'équité.",
+        "authorName": "Prof Uppsala",
+        "votes": 234
+      },
+      {
+        "side": "pour",
+        "content": "Économiquement c'est WINqund. Tu investis 100k€ dans l'édu d'une personne, tu récupères 10x en taxes et innov pendant sa carrière. C'est PAS un coût, c'est l'investissement.",
+        "authorName": "Economist Marie",
+        "votes": 211
+      },
+      {
+        "side": "pour",
+        "content": "Ça crée l'égalité réelle. Aux US, ton succès dépend de la richesse parentale, pas de ton talent. C'est un scanda moral d'une nation 'avancée'",
+        "authorName": "Philosopher Jean",
+        "votes": 289
+      },
+      {
+        "side": "contre",
+        "content": "Qui paie vraiment? Les contribuables. Ça revient à une massive redistribution. Et souvent, bénéficie surtout les riches (qui vont à l'uni) pas les pauvres.",
+        "authorName": "Economist Conservative",
+        "votes": 156
+      },
+      {
+        "side": "contre",
+        "content": "La gratuité crée de l'indifférence. Si ça coûte rien, moins de motivation pour réussir. Où est l'incitant pour exceller? Permute les prix: réussisse mieux! c'est l'effet",
+        "authorName": "David pragmatique",
+        "votes": 178
+      },
+      {
+        "side": "contre",
+        "content": "L'université est un produit INÉGAL. T'as la Sorbonne d'un côté et fac pourriede l'autre. Gratuité partout = médiocrité partout. T'as besoin de sélection/compétition",
+        "authorName": "Merit Charlotte",
+        "votes": 214
+      }
+    ]
+  },
+  {
+    "title": "Semaine de 4 jours: révolution productive ou utopie paresseuse?",
+    "slug": "debat-semaine-4-jours",
+    "description": "L'Islande l'a testé, la Belgique aussi. Les résultats sont dingues: même productivité, meilleure santé. Mais pourquoi pas généralisé?",
+    "category": "societe",
+    "authorName": "Débat Principal",
+    "createdAt": "2026-02-20T14:25:00Z",
+    "arguments": [
+      {
+        "side": "pour",
+        "content": "LES DATA PARLENT: Islande: même productivité, burnout -40%. Belgique: attrition -35%. C'est pas utopie, c'est mesurable. Les gens reposés font mieux.",
+        "authorName": "Researcher Oslo",
+        "votes": 312
+      },
+      {
+        "side": "pour",
+        "content": "Moins de trajet= moins de carbone. Moins de surconsommation de fringues/resto à cause du boulot. Moins d'énergie au bureau. L'impact écolo est MASSIF",
+        "authorName": "Green Sylvain",
+        "votes": 267
+      },
+      {
+        "side": "pour",
+        "content": "On a déjà 5 jours pour faire un travail de 4. Les réunion d'1h inutile, les mails de politesse... tout ça disparaît. La vraie passion produit 4 jours, les jours 5 c'est du filler",
+        "authorName": "Architect Paul",
+        "votes": 198
+      },
+      {
+        "side": "contre",
+        "content": "Ca marche pour les bureaux. Mais les services? Les hôpitaux? Les restaus? Ta santé attendre le lundi? C'est ÉLITISTE. Ça avantage les cols blancs, pas les ouvriers.",
+        "authorName": "Union Leader",
+        "votes": 189
+      },
+      {
+        "side": "contre",
+        "content": "Compétitivement t'es fuck. Si les US travaillent 5j et toi 4, tu te fais dévorer. C'est une course, pas une égalité. Faut TOUS modifier ensemble ou ça sert à rien.",
+        "authorName": "Business Pragmatist",
+        "votes": 234
+      },
+      {
+        "side": "contre",
+        "content": "Le problème c'est pas les heures, c'est le MANAGEMENT. J'ai vu aussi beaucoup de '4-jour' qui bosses 8h par jour d'intense cramming, pas 7.5h = 30h. Dans les faits c'est identique",
+        "authorName": "HR Consultant",
+        "votes": 145
+      }
+    ]
+  },
+  {
+    "title": "Santé mentale en startup: comment sortir du sprint éternel?",
+    "slug": "debat-sante-mentale-startup",
+    "description": "28% des techworkers en burnout. Les startups glorifient l'hustle culture. Mais à quel prix vraiment?",
+    "category": "societe",
+    "authorName": "Débat Principal",
+    "createdAt": "2026-02-19T11:40:00Z",
+    "arguments": [
+      {
+        "side": "pour",
+        "content": "Les startups reposent sur l'exploitation: 'c'est ta chance!', 'change le monde!'. Pendant ce temps tu accumules la dette de stress. Et statistiquement: 70% des founders sont déprimés après 5 ans",
+        "authorName": "Therapist Sarah",
+        "votes": 187
+      },
+      {
+        "side": "pour",
+        "content": "Les best startups (Basecamp, Stripe, Buffer) ont RALENTI leurs équipes et la performance a augmentée. Donc c'est pas une trade-off: santé ET performance. L'inverse c'est du mythe.",
+        "authorName": "CEO Wise",
+        "votes": 267
+      },
+      {
+        "side": "pour",
+        "content": "Un dev en burnout: -6 mois de productivité. Un dev reposé: +6 mois. C'est PAS passionnel c'est mathématique. Prendre soin c'est stratégique, pas altruiste.",
+        "authorName": "Economist Tech",
+        "votes": 156
+      },
+      {
+        "side": "contre",
+        "content": "T'as raison mais la nature du startup: t'as 18 mois avant la mort ou le succès. C'est pas une marathon. Donc oui pendant 18m tu souffres, mais après t'es set life. C'est un trade conscient",
+        "authorName": "Founder Bold",
+        "votes": 201
+      },
+      {
+        "side": "contre",
+        "content": "C'est une compétition. Si j'optimise pour la santé et mon concurrent sprint, je perds. C'est un dilemme du prisonnier. Tout le monde doit ralentir ENSEMBLE ou personne ralentit",
+        "authorName": "Game Theory",
+        "votes": 178
+      },
+      {
+        "side": "contre",
+        "content": "Les burnouts c'est un risk perso, pas de l'employeur. Si tu choses pas ton équilibre, c'est pas du boulot qui te tue, c'est toi. Les meilleurs devs savent dire 'non'.",
+        "authorName": "Libertarian Sam",
+        "votes": 134
+      }
+    ]
+  }
+]

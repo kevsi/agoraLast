@@ -1,0 +1,255 @@
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { Cron } from '@nestjs/schedule';
+import axios from 'axios';
+import { db } from '../../db';
+import { articles, users } from '../../db/schema';
+import { eq } from 'drizzle-orm';
+import sanitizeHtml from 'sanitize-html';
+import { UploadService } from '../upload/upload.service';
+
+interface NewsAPIArticle {
+  source: { id: string; name: string };
+  author: string;
+  title: string;
+  description: string;
+  url: string;
+  urlToImage: string;
+  publishedAt: string;
+  content: string;
+}
+
+@Injectable()
+export class CrawlerService {
+  private readonly logger = new Logger(CrawlerService.name);
+  private readonly newsApiKey = process.env.NEWSAPI_KEY;
+  private readonly newsApiUrl = process.env.NEWSAPI_URL || 'https://newsapi.org/v2/top-headlines';
+
+  constructor(private readonly uploadService: UploadService) {}
+
+  /**
+   * Main crawler method - fetches articles from NewsAPI and stores them
+   */
+  @Cron('0 * * * *') // Exécution toutes les heures
+  async fetchAndStore(): Promise<void> {
+    const now = new Date();
+    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+    try {
+      this.logger.log(`[Crawler] Début de la récupération des articles — ${timeStr}`);
+
+      // Fetch l'admin user
+      const adminUsers = await db
+        .select()
+        .from(users)
+        .where(eq(users.username, 'agora_admin'))
+        .limit(1);
+
+      if (adminUsers.length === 0) {
+        this.logger.error('[Crawler] Admin user not found');
+        return;
+      }
+
+      const adminId = adminUsers[0].id;
+
+      // Appel à NewsAPI
+      const response = await axios.get(this.newsApiUrl, {
+        params: {
+          language: 'fr',
+          pageSize: 20,
+          apiKey: this.newsApiKey,
+        },
+      });
+
+      const newsArticles: NewsAPIArticle[] = response.data.articles || [];
+      let insertedCount = 0;
+
+      for (const article of newsArticles) {
+        try {
+          // Génère un slug
+          const slug = this.slugify(article.title);
+
+          // Vérife si le slug existe déjà
+          const existingArticle = await db
+            .select()
+            .from(articles)
+            .where(eq(articles.slug, slug))
+            .limit(1);
+
+          if (existingArticle.length > 0) {
+            this.logger.debug(`[Crawler] Article déjà existant: ${slug}`);
+            continue;
+          }
+
+          // Convertit le contenu en HTML
+          const htmlContent = this.textToHTML(
+            article.content || article.description || article.title
+          );
+
+          // Sanitize le HTML
+          const cleanContent = sanitizeHtml(htmlContent, {
+            allowedTags: [
+              'h1', 'h2', 'h3', 'p', 'strong', 'em', 'u', 's', 'a',
+              'ul', 'ol', 'li', 'blockquote', 'code', 'pre', 'img', 'hr', 'br', 'mark'
+            ],
+            allowedAttributes: {
+              'a': ['href', 'target'],
+              'img': ['src', 'alt', 'width', 'height'],
+              'code': ['class'],
+              'pre': ['class']
+            }
+          });
+
+          // Catégorise selon la source
+          const category = this.categorizeSource(article.source.name);
+
+          // Upload l'image NewsAPI vers Cloudinary
+          let coverImage = article.urlToImage;
+          let coverImagePublicId: string | null = null;
+
+          if (article.urlToImage) {
+            try {
+              const uploadedUrl = await this.uploadService.downloadAndStoreNewsApiImage(
+                article.urlToImage,
+              );
+              coverImage = uploadedUrl;
+
+              // Extraire le publicId de l'URL Cloudinary
+              // Format: https://res.cloudinary.com/{cloud_name}/image/upload/{public_id}
+              if (uploadedUrl.includes('res.cloudinary.com')) {
+                const parts = uploadedUrl.split('/');
+                const uploadIdx = parts.indexOf('upload');
+                if (uploadIdx !== -1 && uploadIdx + 1 < parts.length) {
+                  coverImagePublicId = parts.slice(uploadIdx + 1).join('/').split('?')[0];
+                }
+              }
+              this.logger.log(`[Crawler] Image stockée : ${coverImage}`);
+            } catch (error) {
+              this.logger.warn(
+                `[Crawler] Impossible de stocker l'image, URL fallback utilisée: ${article.urlToImage}`,
+              );
+              // Keeps original URL as fallback
+            }
+          }
+
+          // Insère en base avec zone='pulse' et sourceUrl
+          await db.insert(articles).values({
+            title: article.title,
+            slug: slug,
+            content: cleanContent,
+            excerpt: article.description || article.title.substring(0, 150),
+            type: 'article' as any,
+            zone: 'pulse' as any,
+            status: 'published' as any,
+            authorId: adminId,
+            coverImage: coverImage,
+            coverImagePublicId: coverImagePublicId,
+            sourceUrl: article.url, // URL source pour articles crawlés
+            publishedAt: new Date(article.publishedAt),
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          });
+
+          insertedCount++;
+          this.logger.debug(`[Crawler] Article inséré: ${slug}`);
+        } catch (error) {
+          this.logger.error(`[Crawler] Erreur insertion article:`, error);
+          continue;
+        }
+      }
+
+      this.logger.log(`[Crawler] ${insertedCount} nouveaux articles — ${timeStr}`);
+    } catch (error) {
+      this.logger.error('[Crawler] Erreur lors du fetch:', error);
+    }
+  }
+
+  /**
+   * Convertit le texte brut en HTML riche
+   */
+  private textToHTML(text: string): string {
+    if (!text) return '<p>Pas de contenu disponible</p>';
+
+    // Split par double saut de ligne
+    const blocks = text.split(/\n\n+/);
+    let html = '';
+
+    for (const block of blocks) {
+      const trimmed = block.trim();
+      if (!trimmed) continue;
+
+      // Si c'est une phrase courte (< 60 chars), make it h3
+      if (trimmed.length < 60 && trimmed.includes(' ')) {
+        html += `<h3>${this.escapeHtml(trimmed)}</h3>`;
+      }
+      // Si contient tirets ou numéros = liste
+      else if (/^(-|\*|\d+\.)/.test(trimmed)) {
+        const items = trimmed.split(/\n/).map(line => line.replace(/^(-|\*|\d+\.)\s*/, ''));
+        html += '<ul>' + items.map(item => `<li>${this.escapeHtml(item)}</li>`).join('') + '</ul>';
+      }
+      // Sinon c'est un paragraphe normal
+      else {
+        html += `<p>${this.escapeHtml(trimmed)}</p>`;
+      }
+    }
+
+    return html;
+  }
+
+  /**
+   * Catégorise l'article selon la source NewsAPI
+   */
+  private categorizeSource(sourceName: string): string {
+    const lowerSource = sourceName.toLowerCase();
+
+    if (['techcrunch', 'the verge', 'wired', 'ars technica'].some(s => lowerSource.includes(s))) {
+      return 'tech';
+    }
+    if (['le monde', 'le figaro', 'france24', 'bbc'].some(s => lowerSource.includes(s))) {
+      return 'monde';
+    }
+    if (['bloomberg', 'forbes', 'ft', 'financial times'].some(s => lowerSource.includes(s))) {
+      return 'economie';
+    }
+    if (['independent', 'guardian', 'mirror'].some(s => lowerSource.includes(s))) {
+      return 'societe';
+    }
+
+    return 'actualite';
+  }
+
+  /**
+   * Convertit un titre en slug kebab-case ASCII
+   */
+  private slugify(title: string): string {
+    return title
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '') // Remove diacritiques
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .substring(0, 100);
+  }
+
+  /**
+   * Échappe les caractères HTML
+   */
+  private escapeHtml(text: string): string {
+    const map: { [key: string]: string } = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;',
+    };
+    return text.replace(/[&<>"']/g, char => map[char]);
+  }
+
+  /**
+   * Test endpoint manuellement le crawler
+   */
+  async testCrawler(): Promise<{ message: string; inserted: number }> {
+    this.logger.log('[Crawler] Test manuel déclenché');
+    await this.fetchAndStore();
+    return { message: 'Crawler exécuté', inserted: 0 };
+  }
+}

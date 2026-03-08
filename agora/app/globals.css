@@ -1,0 +1,505 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+:root {
+  --background: #030305;
+  --foreground: #f5f5f4;
+  --accent: #facc15;
+  --pulse: #ef4444;
+  --savoir: #3b82f6;
+  --avis: #8b5cf6;
+  --place: #22c55e;
+  --forum: #f59e0b;
+  --stagger-delay: 100ms;
+  --transition-duration: 300ms;
+  --transition-easing: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: 'DM Sans', sans-serif;
+  --font-display: 'Syne', sans-serif;
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #facc15;
+}
+
+/* Text Selection */
+::selection {
+  background: var(--accent);
+  color: #030305;
+}
+
+/* Noise Texture */
+.noise {
+  position: relative;
+}
+
+.noise::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02%3C/svg'/%3E%3E");
+  z-index: -1;
+}
+
+/* ============================================
+ANIMATIONS
+============================================ */
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes shimmerSlide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.animate-shimmer {
+  animation: shimmerSlide 2s infinite;
+}
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(251, 191, 36, 0.6); }
+}
+
+@keyframes ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-ticker {
+  animation: ticker 40s linear infinite;
+}
+
+@keyframes ripple {
+  0% { transform: scale(0); opacity: 1; }
+  100% { transform: scale(4); opacity: 0; }
+}
+
+@keyframes staggerReveal {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stagger-item {
+  animation: staggerReveal 0.6s ease forwards;
+}
+
+.stagger-item:nth-child(1) { animation-delay: 0ms; }
+.stagger-item:nth-child(2) { animation-delay: 100ms; }
+.stagger-item:nth-child(3) { animation-delay: 200ms; }
+.stagger-item:nth-child(4) { animation-delay: 300ms; }
+.stagger-item:nth-child(5) { animation-delay: 400ms; }
+.stagger-item:nth-child(6) { animation-delay: 500ms; }
+.stagger-item:nth-child(7) { animation-delay: 600ms; }
+.stagger-item:nth-child(8) { animation-delay: 700ms; }
+
+/* Blob Animations */
+@keyframes blob1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -20px) scale(1.1); }
+  66% { transform: translate(-20px, 20px) scale(0.95); }
+}
+
+@keyframes blob2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(-30px, 20px) scale(1.05); }
+  66% { transform: translate(20px, -10px) scale(1.1); }
+}
+
+@keyframes blob3 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(20px, 10px) scale(1.15); }
+  66% { transform: translate(-15px, -15px) scale(0.9); }
+}
+
+.animate-blob1 { animation: blob1 12s ease-in-out infinite; }
+.animate-blob2 { animation: blob2 15s ease-in-out infinite; }
+.animate-blob3 { animation: blob3 10s ease-in-out infinite; }
+
+/* Dot Grid Pattern */
+.dot-grid {
+  background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.15) 1px, transparent 0);
+  background-size: 40px 40px;
+}
+
+/* Clip Path Reveal */
+@keyframes clipReveal {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.clip-reveal {
+  animation: clipReveal 1s ease-out forwards;
+}
+
+/* Count Up Animation */
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-count-up {
+  animation: countUp 0.5s ease-out forwards;
+}
+
+/* Scroll Indicator Bounce */
+@keyframes scrollBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(8px); }
+}
+
+.animate-scroll-bounce {
+  animation: scrollBounce 2s ease-in-out infinite;
+}
+
+/* Badge Pulse */
+@keyframes badgePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-badge-pulse {
+  animation: badgePulse 2s ease-in-out infinite;
+}
+
+/* Utility Classes */
+.glow-pulse { box-shadow: 0 0 20px var(--pulse); }
+.glow-savoir { box-shadow: 0 0 20px var(--savoir); }
+.glow-avis { box-shadow: 0 0 20px var(--avis); }
+.glow-place { box-shadow: 0 0 20px var(--place); }
+.glow-forum { box-shadow: 0 0 20px var(--forum); }
+
+.backdrop-blur-glass {
+  backdrop-filter: blur(20px);
+  background: rgba(3, 7, 18, 0.8);
+}
+
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  animation: shimmer 2s infinite;
+}
+
+/* Gradient Mesh for Hero */
+.gradient-mesh {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 20% 50%, rgba(239, 68, 68, 0.1) 0%, transparent 50%),
+              radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+              radial-gradient(circle at 40% 80%, rgba(168, 85, 247, 0.1) 0%, transparent 50%),
+              radial-gradient(circle at 60% 30%, rgba(16, 185, 129, 0.1) 0%, transparent 50%);
+  animation: gradientShift 20s ease infinite;
+  filter: blur(100px);
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.animate-scale-in {
+  animation: scale-in 0.3s ease-out;
+}
+
+/* Page Transitions */
+.page-enter {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.page-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.page-exit {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.page-exit-active {
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.3s ease-out;
+}
+
+/* Fade In Up */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeInUp {
+  animation: fadeInUp 0.8s ease-out forwards;
+}
+
+/* Section fade in on scroll */
+.fade-in-section {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+.fade-in-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #030305;
+    --foreground: #f5f5f4;
+  }
+}
+
+/* ============================================
+PROSE AGORA - Rich Text Content Styles
+============================================ */
+.prose-agora {
+  color: #9ca3af;
+  line-height: 1.85;
+}
+
+.prose-agora h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  color: white;
+  margin: 1.5rem 0 1rem;
+  font-family: var(--font-display);
+}
+
+.prose-agora h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: white;
+  margin: 1.2rem 0 0.8rem;
+  font-family: var(--font-display);
+}
+
+.prose-agora h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #e5e7eb;
+  margin: 1rem 0 0.6rem;
+  font-family: var(--font-display);
+}
+
+.prose-agora p {
+  color: #9ca3af;
+  line-height: 1.85;
+  margin-bottom: 1rem;
+}
+
+.prose-agora strong {
+  color: white;
+  font-weight: 700;
+}
+
+.prose-agora em {
+  color: #d1d5db;
+  font-style: italic;
+}
+
+.prose-agora u {
+  text-decoration: underline;
+  text-decoration-color: #facc15;
+}
+
+.prose-agora a {
+  color: #facc15;
+  text-decoration: underline;
+}
+
+.prose-agora a:hover {
+  color: white;
+}
+
+.prose-agora ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+  color: #9ca3af;
+  margin-bottom: 1rem;
+}
+
+.prose-agora ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+  color: #9ca3af;
+  margin-bottom: 1rem;
+}
+
+.prose-agora li {
+  margin-bottom: 0.4rem;
+  line-height: 1.7;
+}
+
+.prose-agora blockquote {
+  border-left: 4px solid #facc15;
+  padding: 0.8rem 1rem;
+  color: #6b7280;
+  font-style: italic;
+  margin: 1.5rem 0;
+  background: rgba(250, 204, 21, 0.05);
+  border-radius: 0 8px 8px 0;
+}
+
+.prose-agora code {
+  background: #1f2937;
+  color: #facc15;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-family: var(--font-mono);
+}
+
+.prose-agora pre {
+  background: #111827;
+  padding: 1.5rem;
+  border-radius: 12px;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  border: 1px solid #1f2937;
+}
+
+.prose-agora pre code {
+  background: none;
+  padding: 0;
+  color: #e5e7eb;
+  font-size: 0.875rem;
+}
+
+.prose-agora img {
+  max-width: 100%;
+  border-radius: 12px;
+  margin: 1.5rem auto;
+  display: block;
+  border: 1px solid #1f2937;
+}
+
+.prose-agora hr {
+  border-color: #1f2937;
+  margin: 2.5rem 0;
+}
+
+.prose-agora mark {
+  background: rgba(250, 204, 21, 0.2);
+  color: #facc15;
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+}
+
+/* Tiptap Editor Placeholder */
+.prose-agora p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #6b7280;
+  pointer-events: none;
+  height: 0;
+}

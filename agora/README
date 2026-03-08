@@ -1,0 +1,182 @@
+##Structure du projet##
+agora/
+├── public/
+│   ├── icons/
+│   │   ├── logo.svg
+│   │   └── favicon.ico
+│   └── images/
+│       └── og-image.png              ← Image de partage réseaux sociaux
+│
+├── src/
+│   ├── app/                          ← Pages (Next.js App Router)
+│   │   ├── layout.tsx                ← Layout racine (Header, Footer)
+│   │   ├── page.tsx                  ← Page d'accueil
+│   │   ├── not-found.tsx             ← Page 404
+│   │   ├── loading.tsx               ← Loader global
+│   │   ├── globals.css               ← Styles globaux + variables CSS
+│   │   │
+│   │   ├── (auth)/                   ← Groupe de routes auth (sans layout propre)
+│   │   │   ├── login/
+│   │   │   │   └── page.tsx          ← Page connexion
+│   │   │   └── register/
+│   │   │       └── page.tsx          ← Page inscription
+│   │   │
+│   │   ├── pulse/                    ← Zone Actualités
+│   │   │   ├── layout.tsx            ← Layout propre à Pulse
+│   │   │   ├── page.tsx              ← Liste des actus
+│   │   │   └── [slug]/
+│   │   │       └── page.tsx          ← Détail d'une actu
+│   │   │
+│   │   ├── savoir/                   ← Zone Tutoriels
+│   │   │   ├── layout.tsx
+│   │   │   ├── page.tsx              ← Liste des tutoriels
+│   │   │   └── [slug]/
+│   │   │       └── page.tsx          ← Détail d'un tutoriel
+│   │   │
+│   │   ├── avis/                     ← Zone Avis & Critiques
+│   │   │   ├── layout.tsx
+│   │   │   ├── page.tsx              ← Liste des avis
+│   │   │   └── [slug]/
+│   │   │       └── page.tsx          ← Détail d'un avis + confrontation
+│   │   │
+│   │   ├── place/                    ← Zone Annonces
+│   │   │   ├── layout.tsx
+│   │   │   ├── page.tsx              ← Liste des annonces
+│   │   │   └── [id]/
+│   │   │       └── page.tsx          ← Détail d'une annonce
+│   │   │
+│   │   ├── forum/                    ← Zone Débats
+│   │   │   ├── layout.tsx
+│   │   │   ├── page.tsx              ← Liste des discussions
+│   │   │   └── [id]/
+│   │   │       └── page.tsx          ← Détail d'un débat (arène Pour/Contre)
+│   │   │
+│   │   ├── profil/                   ← Profil utilisateur
+│   │   │   ├── page.tsx              ← Mon profil
+│   │   │   └── [username]/
+│   │   │       └── page.tsx          ← Profil d'un autre membre
+│   │   │
+│   │   ├── chaos-board/
+│   │   │   └── page.tsx              ← Propositions de sujets communautaires
+│   │   │
+│   │   ├── hall-of-fame/
+│   │   │   └── page.tsx              ← Meilleurs contenus du mois
+│   │   │
+│   │   ├── dossiers/                 ← Dossiers thématiques
+│   │   │   ├── page.tsx
+│   │   │   └── [slug]/
+│   │   │       └── page.tsx
+│   │   │
+│   │   ├── recherche/
+│   │   │   └── page.tsx              ← Résultats de recherche globale
+│   │   │
+│   │   └── admin/                    ← Panel d'administration
+│   │       ├── layout.tsx            ← Layout admin (protégé)
+│   │       ├── page.tsx              ← Dashboard admin
+│   │       ├── contenus/
+│   │       │   └── page.tsx          ← Gestion des contenus
+│   │       ├── membres/
+│   │       │   └── page.tsx          ← Gestion des membres
+│   │       └── signalements/
+│   │           └── page.tsx          ← Modération des signalements
+│   │
+│   ├── components/                   ← Composants réutilisables
+│   │   ├── layout/                   ← Composants de structure
+│   │   │   ├── Header.tsx
+│   │   │   ├── Footer.tsx
+│   │   │   ├── Sidebar.tsx
+│   │   │   └── MobileMenu.tsx
+│   │   │
+│   │   ├── ui/                       ← Composants UI de base
+│   │   │   ├── Button.tsx
+│   │   │   ├── Badge.tsx
+│   │   │   ├── Avatar.tsx
+│   │   │   ├── Input.tsx
+│   │   │   ├── Modal.tsx
+│   │   │   ├── Tooltip.tsx
+│   │   │   ├── Skeleton.tsx          ← Loader squelette
+│   │   │   └── Toast.tsx             ← Notifications visuelles
+│   │   │
+│   │   ├── cards/                    ← Cartes de contenu
+│   │   │   ├── ArticleCard.tsx       ← Carte article standard
+│   │   │   ├── ArticleCardLarge.tsx  ← Grande carte hero
+│   │   │   ├── TutoCard.tsx
+│   │   │   ├── AvisCard.tsx
+│   │   │   ├── AnnonceCard.tsx
+│   │   │   └── DebatCard.tsx
+│   │   │
+│   │   ├── article/                  ← Composants page article
+│   │   │   ├── ArticleHeader.tsx
+│   │   │   ├── ArticleBody.tsx
+│   │   │   ├── ArticleReactions.tsx  ← 🤯🔥😒🧐
+│   │   │   ├── VerdictDuPeuple.tsx   ← Vote fin d'article
+│   │   │   ├── ProgressBar.tsx       ← Pour les tutoriels
+│   │   │   └── Confrontation.tsx     ← Pour les avis opposés
+│   │   │
+│   │   ├── comments/                 ← Système de commentaires
+│   │   │   ├── CommentSection.tsx
+│   │   │   ├── CommentItem.tsx
+│   │   │   └── CommentForm.tsx
+│   │   │
+│   │   ├── forum/                    ← Composants forum
+│   │   │   ├── ArenaDebat.tsx        ← Vue Pour/Contre
+│   │   │   ├── DebatArgument.tsx
+│   │   │   └── DebatVote.tsx
+│   │   │
+│   │   ├── sidebar/                  ← Widgets de la sidebar
+│   │   │   ├── TrendingWidget.tsx
+│   │   │   ├── AdWidget.tsx          ← Bloc pub AdSense
+│   │   │   ├── NewsletterWidget.tsx
+│   │   │   └── TagsWidget.tsx
+│   │   │
+│   │   ├── home/                     ← Sections de la page d'accueil
+│   │   │   ├── HeroBanner.tsx
+│   │   │   ├── ZonesRapides.tsx
+│   │   │   ├── FeaturedGrid.tsx
+│   │   │   ├── TickerBand.tsx        ← Bande défilante trending
+│   │   │   └── ChaosBoard Preview.tsx
+│   │   │
+│   │   ├── reputation/               ← Système de réputation
+│   │   │   ├── ScoreBadge.tsx
+│   │   │   └── UserBadges.tsx
+│   │   │
+│   │   └── moderation/               ← Signalement
+│   │       └── ReportButton.tsx
+│   │
+│   ├── hooks/                        ← Hooks React personnalisés
+│   │   ├── useAuth.ts                ← État de connexion
+│   │   ├── useArticles.ts            ← Fetch articles
+│   │   ├── useTrending.ts            ← Trending en temps réel
+│   │   ├── useVote.ts                ← Logique de vote
+│   │   ├── useReactions.ts           ← Réactions émotionnelles
+│   │   ├── useComments.ts
+│   │   └── useSocket.ts              ← Connexion Socket.io
+│   │
+│   ├── lib/                          ← Utilitaires & config
+│   │   ├── api.ts                    ← Fonctions d'appel à l'API back-end
+│   │   ├── socket.ts                 ← Config Socket.io client
+│   │   ├── auth.ts                   ← Config NextAuth
+│   │   ├── utils.ts                  ← Fonctions utilitaires générales
+│   │   └── constants.ts              ← Constantes (couleurs zones, etc.)
+│   │
+│   ├── types/                        ← Types TypeScript
+│   │   ├── article.ts
+│   │   ├── user.ts
+│   │   ├── comment.ts
+│   │   ├── vote.ts
+│   │   ├── annonce.ts
+│   │   └── zone.ts
+│   │
+│   ├── context/                      ← Contextes React globaux
+│   │   ├── AuthContext.tsx           ← Utilisateur connecté
+│   │   ├── ThemeContext.tsx          ← Mode jour / Mode soirée
+│   │   └── NotifContext.tsx          ← Notifications en temps réel
+│   │
+│   └── styles/
+│       └── zones.css                 ← Styles spécifiques par zone
+│
+├── .env.local                        ← Variables d'environnement (API URL, clés)
+├── tailwind.config.ts                ← Config Tailwind (couleurs AGORA)
+├── tsconfig.json                     ← Config TypeScript
+├── next.config.ts                    ← Config Next.js
+└── package.json

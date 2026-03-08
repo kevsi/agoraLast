@@ -1,0 +1,205 @@
+[
+  {
+    "content": "Excellent article! J'ajoute qu'une des clés oubliées c'est l'UX. Même avec la meilleure IA, si elle rend le produit trop complexe, c'est mort. Merci pour cette analyse balance",
+    "authorName": "Lucas Dev",
+    "targetType": "article",
+    "targetSlug": "lia-sinvite-partout-dans-nos-applications",
+    "createdAt": "2026-02-26T14:20:00Z"
+  },
+  {
+    "content": "Question: pourquoi on parle toujours des gros joueurs (Google, Meta) et jamais du potentiel des petites startups avec IA? C'est là qu'il y a vraiment de l'innovation non?",
+    "authorName": "Pierre Entrepreneur",
+    "targetType": "article",
+    "targetSlug": "lia-sinvite-partout-dans-nos-applications",
+    "createdAt": "2026-02-25T09:15:00Z"
+  },
+  {
+    "content": "Les transports autonomes c'est beau en théorie mais vous avez vu les hackers? Un jour on va avoir un véhicule jeté contre un immeuble depuis le code. Sécurité before innovation",
+    "authorName": "Marina Fontaine",
+    "targetType": "article",
+    "targetSlug": "les-villes-testent-les-transports-autonomes",
+    "createdAt": "2026-02-24T17:45:00Z"
+  },
+  {
+    "content": "J'ai testé l'algo de Spotify 'fan tuner'. C'est effectivement plus juste pour les petits artistes maintenant. Mais les labels crient quand même. Parce que ils perdent, voilà pourquoi",
+    "authorName": "Thomas Crypto",
+    "targetType": "article",
+    "targetSlug": "le-streaming-musical-change-ses-modeles",
+    "createdAt": "2026-02-23T11:30:00Z"
+  },
+  {
+    "content": "La levée de fonds en France c'est du bluff. 50% des 'startups' levées dans ce article n'existent plus un an après. Vérifie les sources!",
+    "authorName": "Critic Journal",
+    "targetType": "article",
+    "targetSlug": "startups-europeennes-attractivite",
+    "createdAt": "2026-02-28T13:00:00Z"
+  },
+  {
+    "content": "Je suis entièrement d'accord! Les newsletters c'est le seul medium où je sais que le créateur me respecte et met de la qualité. TikTok? Jam of videos. Email? Real contact",
+    "authorName": "Emma Writer",
+    "targetType": "article",
+    "targetSlug": "pourquoi-newsletters-explosent",
+    "createdAt": "2026-02-22T16:20:00Z"
+  },
+  {
+    "content": "Cybersécurité de 2026 c'est fou. J'ai deux serveurs hacké le mois dernier et c'était des bots IA. Même pas humains. Les défenses traditionnelles ne suffisent plus",
+    "authorName": "Jean Designer",
+    "targetType": "article",
+    "targetSlug": "cybersecurite-menaces-2026",
+    "createdAt": "2026-02-24T10:10:00Z"
+  },
+  {
+    "content": "Les +1,6°C c'est déjà cuit. Nous on peut rien faire individuellement. Il faut une action massive au niveau géopolitique. Les articles doom ne changent rien",
+    "authorName": "Skeptic Tom",
+    "targetType": "article",
+    "targetSlug": "climat-donnees-2025-alarmantes",
+    "createdAt": "2026-02-25T12:45:00Z"
+  },
+  {
+    "content": "Je suis totalement d'accord sur les NFTs. C'est juste un outil. Arrêtez les spéculations stupides et utilisez-le pour l'authentification. C'est utile et c'est tout",
+    "authorName": "Marie Analyst",
+    "targetType": "article",
+    "targetSlug": "nfts-marche-stabilise-2026",
+    "createdAt": "2026-02-26T15:30:00Z"
+  },
+  {
+    "content": "Meilleur conseil c'est de faire un projet perso dès jour 1 de l'apprentissage. Les courses en ligne c'est du remplissage si tu n'as pas un vrai projet motivant",
+    "authorName": "Sophie Teacher",
+    "targetType": "article",
+    "targetSlug": "apprendre-programmation-2026",
+    "createdAt": "2026-02-23T09:50:00Z"
+  },
+  {
+    "content": "React vs Vue vs Svelte... et personne ne parle de SolidJS? C'est la vraie révolution pour la performa et la simplicité. Vous testez?",
+    "authorName": "Xavier Besson",
+    "targetType": "article",
+    "targetSlug": "react-vue-svelte-2026",
+    "createdAt": "2026-02-27T14:15:00Z"
+  },
+  {
+    "content": "Truc drôle: tu dis 'oublie les hacks' et tu donnes 7 hacks. C'est des habits, pas des hacks. Vraiment c'est juste avoir de la discipline et une vision claire",
+    "authorName": "Pierre Lefevre",
+    "targetType": "article",
+    "targetSlug": "productivite-habitudes-dev",
+    "createdAt": "2026-02-28T11:20:00Z"
+  },
+  {
+    "content": "Comment tu construis une machine de state pour l'authentification en TypeScript sans OCaml? J'ai un trou là. Peux faire un article sur ça?",
+    "authorName": "Jean Designer",
+    "targetType": "article",
+    "targetSlug": "oauth2-implementation-typescript",
+    "createdAt": "2026-02-25T08:40:00Z"
+  },
+  {
+    "content": "iPhone 16 Pro Max c'est juste un tax sur les fanboys Apple. Le 15 suffisait pour 99% de gens. Honteux comme stratégie marketing",
+    "authorName": "Marcus Android",
+    "targetType": "article",
+    "targetSlug": "test-iphone-16-pro-max",
+    "createdAt": "2026-02-27T16:55:00Z"
+  },
+  {
+    "content": "Dark Horizon c'est trop overhyped. Génial produits mais le scénario dragus a de la longueur inutile. 3/5 stars. Regarde plutô Altered Carbon S1",
+    "authorName": "Series Expert",
+    "targetType": "article",
+    "targetSlug": "test-serie-dark-horizon",
+    "createdAt": "2026-02-26T13:25:00Z"
+  },
+  {
+    "content": "'L'Âme des Données' devrait être obligatoire pour tous les CTO. Vraiment profond. Merci de cette recommandation, je l'ai acheté hier",
+    "authorName": "Thomas Riviere",
+    "targetType": "article",
+    "targetSlug": "critique-livre-ame-donnees",
+    "createdAt": "2026-02-24T10:30:00Z"
+  },
+  {
+    "content": "Framework 16 c'est genial pour la réparabilité mais la thermals c'est vrai probleme. J'ai testée, gpu throttle en 30min. MacBook reste mieux cooling",
+    "authorName": "Laurent Desjardins",
+    "targetType": "article",
+    "targetSlug": "test-framework-16-laptop",
+    "createdAt": "2026-02-25T17:10:00Z"
+  },
+  {
+    "content": "Netflix c'est devenu trop cher. Je vais basculer sur Criterion Channel + Apple TV+. Combiné c'est moins cher et meilleur contenu séries",
+    "authorName": "Culture Pascal",
+    "targetType": "article",
+    "targetSlug": "netflix-vaut-toujours-coup",
+    "createdAt": "2026-02-28T14:45:00Z"
+  },
+  {
+    "content": "Stripe c'est pas pour tout le monde honnêtement. Super bien paye mais aussi super de stress. FAANG c'est pareil. T'encaisses des millions et tu aimes pas ta vie",
+    "authorName": "Ex-Stripe Dev",
+    "targetType": "article",
+    "targetSlug": "offre-emploi-stripe-fullstack",
+    "createdAt": "2026-02-27T09:20:00Z"
+  },
+  {
+    "content": "Pour,: L'IA remplacera certainement les humains dans certains domaines. Mais la question c'est combien temps? 20 ans? 50? Et etes-vous prets?",
+    "authorName": "David Chen",
+    "targetType": "debat",
+    "targetSlug": "debat-ia-remplace-humains",
+    "createdAt": "2026-02-26T15:20:00Z"
+  },
+  {
+    "content": "Contre: Les VCs se foutent de ta sante mentale. Ils veux du growth exponential. Seules les startup avec un CEO human achievent l'équilibre",
+    "authorName": "Sarah Goldstein",
+    "targetType": "debat",
+    "targetSlug": "debat-sante-mentale-startup",
+    "createdAt": "2026-02-28T12:10:00Z"
+  },
+  {
+    "content": "Pour: Je vis en Scandinavie et c'est vrai: zero dette et meilleure educations. L'état tire 55% des taxes mais en retour tu as la tranquillite",
+    "authorName": "Scandinavian Ole",
+    "targetType": "debat",
+    "targetSlug": "debat-education-gratuite",
+    "createdAt": "2026-02-27T11:35:00Z"
+  },
+  {
+    "content": "Contre: 4 jours c'est pas pour les service workers. C'est hyper élitiste comme idée. Parlez avec un infirmier ou un cuistot avant biller",
+    "authorName": "Union Leader",
+    "targetType": "debat",
+    "targetSlug": "debat-semaine-4-jours",
+    "createdAt": "2026-02-26T14:50:00Z"
+  },
+  {
+    "content": "Pour: L'interdiction des réseaux avant 16ans en Australie = -40% depression chez les ados. Pourquoi on ne fais pas ca partout?",
+    "authorName": "Dr. Amelie Leconte",
+    "targetType": "debat",
+    "targetSlug": "debat-reseau-social-restriction-age",
+    "createdAt": "2026-02-25T16:40:00Z"
+  },
+  {
+    "content": "Contre: Le télétravail rend les mentees une autre espèce. Sans interaction in-situ tu perdu la culture company et les amicitiés",
+    "authorName": "Marc Leclerc",
+    "targetType": "debat",
+    "targetSlug": "debat-teletravail-permanent",
+    "createdAt": "2026-02-24T13:15:00Z"
+  },
+  {
+    "content": "Pour: Télétravail= meilleur work-life balance = humains plus heureux = plus productif. C'est scientifique. Les managers qui veulent le bureau c'est du control freak",
+    "authorName": "Carole Blanc",
+    "targetType": "debat",
+    "targetSlug": "debat-teletravail-permanent",
+    "createdAt": "2026-02-27T10:25:00Z"
+  },
+  {
+    "content": "Débat: L'éducation gratuite c'est beau en théorie mais qui paie réellement? Les gens qui évitent les impôts s'en foutent",
+    "authorName": "Economist Conservative",
+    "targetType": "debat",
+    "targetSlug": "debat-education-gratuite",
+    "createdAt": "2026-02-28T09:45:00Z"
+  },
+  {
+    "content": "La vraie révolution c'est pas 4 jours ou 5. C'est quand tu peux faire du vrai travail sans reunion inutile. Sinon c'est cosmétique",
+    "authorName": "Architect Paul",
+    "targetType": "debat",
+    "targetSlug": "debat-semaine-4-jours",
+    "createdAt": "2026-02-26T12:55:00Z"
+  },
+  {
+    "content": "L'IA remplacera certains mais crérera d'autres. L'histoire le montre. On stress pour rien. Dans 10 ans on sera adapte",
+    "authorName": "Historian Lisa",
+    "targetType": "debat",
+    "targetSlug": "debat-ia-remplace-humains",
+    "createdAt": "2026-02-25T14:30:00Z"
+  }
+]

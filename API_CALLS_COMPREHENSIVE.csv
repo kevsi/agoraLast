@@ -1,0 +1,90 @@
+SOURCE_FILE|API_ENDPOINT_CALLED|HTTP_METHOD|PARAMS|STATUS
+lib/api.ts|/auth/register|POST|username, email, password|DEFINED
+lib/api.ts|/auth/login|POST|email, password|DEFINED
+lib/api.ts|/users|GET|?page, ?limit|DEFINED
+lib/api.ts|/users/{id}|GET|id|DEFINED
+lib/api.ts|/articles|GET|?zone, ?page|DEFINED
+lib/api.ts|/articles/slug/{slug}|GET|slug|DEFINED
+lib/api.ts|/articles|POST|data object|DEFINED
+lib/api.ts|/comments|GET|targetId, targetType, page, limit|DEFINED
+lib/api.ts|/comments/{id}/replies|GET|commentId|DEFINED
+lib/api.ts|/comments|POST|content, targetId, targetType, ?parentId|DEFINED
+lib/api.ts|/comments/{id}|PATCH|id, content|DEFINED
+lib/api.ts|/comments/{id}|DELETE|id|DEFINED
+lib/api.ts|/comments/{id}/like|POST|id|DEFINED
+lib/api.ts|/comments/{id}/like|DELETE|id|DEFINED
+lib/api.ts|/avis/{id}/choices|GET|articleId|DEFINED
+lib/api.ts|/avis/{id}/choices|POST|articleId, data|DEFINED
+lib/api.ts|/avis/{id}/vote|POST|articleId, choiceId|DEFINED
+lib/api.ts|/avis/{id}/results|GET|articleId|DEFINED
+lib/api.ts|/votes|POST|targetId, targetType, value|DEFINED
+lib/api.ts|/votes/target/{targetId}/{targetType}|GET|targetId, targetType|DEFINED
+lib/api.ts|/reactions|POST|targetId, targetType, type|DEFINED
+lib/api.ts|/reactions/target/{targetId}/{targetType}|GET|targetId, targetType|DEFINED
+lib/api.ts|/annonces|GET|(none)|DEFINED
+lib/api.ts|/annonces/{id}|GET|id|DEFINED
+lib/api.ts|/annonces|POST|data object|DEFINED
+lib/api.ts|/forum/debates|GET|?page|DEFINED
+lib/api.ts|/forum/debates/{id}|GET|id|DEFINED
+lib/api.ts|/forum/debates/{id}/arguments|GET|debateId|DEFINED
+lib/api.ts|/forum/debates|POST|data object|DEFINED
+lib/api.ts|/forum/arguments|POST|data object|DEFINED
+lib/api.ts|/trending/articles|GET|(none)|DEFINED
+lib/api.ts|/trending/debates|GET|(none)|DEFINED
+lib/api.ts|/trending/featured|GET|(none)|DEFINED
+lib/api.ts|/search|GET|?q|DEFINED
+lib/api.ts|/signalements|POST|data object|DEFINED
+lib/api.ts|/signalements|GET|(none)|DEFINED
+lib/api.ts|/notifications|GET|(none)|DEFINED
+lib/api.ts|/notifications/{id}/read|PUT|id|DEFINED
+lib/api.ts|/notifications/read-all|PUT|(none)|DEFINED
+lib/api.ts|/admin/stats|GET|(none)|DEFINED
+lib/api.ts|/admin/users|GET|?page, ?limit, ?search, ?role, ?status|DEFINED
+lib/api.ts|/admin/users/{id}|GET|id|DEFINED
+lib/api.ts|/admin/users/{id}/role|PATCH|id, role|DEFINED
+lib/api.ts|/admin/users/{id}/ban|PATCH|id, reason|DEFINED
+lib/api.ts|/admin/users/{id}/unban|PATCH|id|DEFINED
+lib/api.ts|/admin/users/{id}|DELETE|id|DEFINED
+lib/api.ts|/admin/articles|GET|?page, ?limit, ?zone, ?status|DEFINED
+lib/api.ts|/admin/articles/{id}/status|PATCH|id, status|DEFINED
+lib/api.ts|/admin/articles/{id}|DELETE|id|DEFINED
+lib/api.ts|/admin/annonces|GET|?page, ?limit, ?status|DEFINED
+lib/api.ts|/admin/annonces/{id}/status|PATCH|id, status|DEFINED
+lib/api.ts|/admin/annonces/{id}|DELETE|id|DEFINED
+lib/api.ts|/admin/debates|GET|?page, ?limit|DEFINED
+lib/api.ts|/admin/debates/{id}|DELETE|id|DEFINED
+lib/api.ts|/admin/signalements|GET|?page, ?limit, ?status, ?type|DEFINED
+lib/api.ts|/admin/signalements/{id}/resolve|PATCH|id, action|DEFINED
+lib/api.ts|/admin/admins|GET|(none)|DEFINED
+lib/api.ts|/admin/admins|POST|userId, role|DEFINED
+lib/api.ts|/admin/admins/{id}|DELETE|id|DEFINED
+lib/api.ts|/admin/logs|GET|?page, ?limit, ?adminId, ?action|DEFINED
+app/page.tsx|N/A - Home (uses components)|N/A|N/A|N/A
+app/pulse/page.tsx|/articles|GET|zone=pulse|CALLED
+app/pulse/[slug]/page.tsx|/articles/slug/{slug}|GET|slug param|CALLED
+app/savoir/page.tsx|/articles|GET|zone=savoir|CALLED
+app/savoir/[slug]/page.tsx|/articles/slug/{slug}|GET|slug param|CALLED
+app/avis/page.tsx|/articles|GET|zone=avis|CALLED
+app/avis/[slug]/page.tsx|/articles/slug/{slug}|GET|slug param|CALLED
+app/place/page.tsx|/annonces|GET|(none)|CALLED
+app/place/[id]/page.tsx|/annonces/{id}|GET|id param|CALLED
+app/forum/page.tsx|/forum/debates|GET|(none)|CALLED
+app/forum/[id]/page.tsx|/forum/debates/{id}|GET|id param|CALLED
+app/profil/[username]/page.tsx|/users|GET|(none)|CALLED
+app/hall-of-fame/page.tsx|/forum/debates|GET|(none)|CALLED
+app/dossiers/[slug]/page.tsx|/articles|GET|zone={slug}|CALLED
+components/comments/CommentSection.tsx|/comments|GET|targetId, targetType, page, limit|CALLED
+components/comments/CommentForm.tsx|/comments|POST|content, targetId, targetType, parentId|CALLED
+components/comments/CommentItem.tsx|/comments/{id}/like|POST|(none)|CALLED
+components/comments/CommentItem.tsx|/comments/{id}/like|DELETE|(none)|CALLED
+components/comments/CommentItem.tsx|/comments/{id}/replies|GET|(none)|CALLED
+hooks/useArticles.ts|/articles|GET|(none)|CALLED
+hooks/useTrending.ts|/trending/articles|GET|(none)|CALLED
+hooks/useLiveFeed.ts|Socket.io|WebSocket|new_article event|CALLED
+hooks/useContentSocket.ts|Socket.io|WebSocket|new_comment, comment_liked events|CALLED
+hooks/useSocket.ts|Socket.io|WebSocket|connect, disconnect|CALLED
+hooks/useAuth.ts|N/A - Context re-export|N/A|N/A|N/A
+hooks/useComments.ts|N/A - Mock data only|N/A|N/A|MOCK
+hooks/useVote.ts|N/A - Local state only|N/A|N/A|LOCAL
+hooks/useReactions.ts|N/A - Local state only|N/A|N/A|LOCAL
+hooks/useAutoRefresh.ts|N/A - Generic fetchFn param|N/A|N/A|GENERIC

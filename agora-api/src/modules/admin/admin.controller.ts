@@ -1,4 +1,16 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards, Req, ForbiddenException } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  Req,
+  ForbiddenException,
+} from '@nestjs/common';
 import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
 import { AdminGuard } from '../../shared/guards/admin.guard';
 import { Public } from '../../shared/decorators/public.decorator';
@@ -30,7 +42,7 @@ export class AdminController {
       page ? parseInt(page) : 1,
       search,
       role,
-      status
+      status,
     );
   }
 
@@ -47,7 +59,11 @@ export class AdminController {
     @Body() body: { role: Role },
     @Req() req: any,
   ) {
-    return this.adminService.updateUserRole(parseInt(id), body.role, req.user.id);
+    return this.adminService.updateUserRole(
+      parseInt(id),
+      body.role,
+      req.user.id,
+    );
   }
 
   @Patch('users/:id/ban')
@@ -57,7 +73,12 @@ export class AdminController {
     @Body() body: { reason: string; duration?: number },
     @Req() req: any,
   ) {
-    return this.adminService.banUser(parseInt(id), body.reason, body.duration, req.user.id);
+    return this.adminService.banUser(
+      parseInt(id),
+      body.reason,
+      body.duration,
+      req.user.id,
+    );
   }
 
   @Patch('users/:id/unban')
@@ -69,7 +90,11 @@ export class AdminController {
   @Delete('users/:id')
   @UseGuards(JwtAuthGuard, AdminGuard)
   async deleteUser(@Param('id') id: string, @Req() req: any) {
-    return this.adminService.deleteUser(parseInt(id), req.user.id, req.user.role);
+    return this.adminService.deleteUser(
+      parseInt(id),
+      req.user.id,
+      req.user.role,
+    );
   }
 
   // ============ ARTICLES ============
@@ -83,7 +108,7 @@ export class AdminController {
     return this.adminService.getArticles(
       page ? parseInt(page) : 1,
       zone,
-      status
+      status,
     );
   }
 
@@ -94,13 +119,21 @@ export class AdminController {
     @Body() body: { status: 'published' | 'hidden' | 'deleted' },
     @Req() req: any,
   ) {
-    return this.adminService.updateArticleStatus(parseInt(id), body.status, req.user.id);
+    return this.adminService.updateArticleStatus(
+      parseInt(id),
+      body.status,
+      req.user.id,
+    );
   }
 
   @Delete('articles/:id')
   @UseGuards(JwtAuthGuard, AdminGuard)
   async deleteArticle(@Param('id') id: string, @Req() req: any) {
-    return this.adminService.updateArticleStatus(parseInt(id), 'deleted', req.user.id);
+    return this.adminService.updateArticleStatus(
+      parseInt(id),
+      'deleted',
+      req.user.id,
+    );
   }
 
   // ============ ANNONCES ============
@@ -110,10 +143,7 @@ export class AdminController {
     @Query('page') page?: string,
     @Query('status') status?: string,
   ) {
-    return this.adminService.getAnnonces(
-      page ? parseInt(page) : 1,
-      status
-    );
+    return this.adminService.getAnnonces(page ? parseInt(page) : 1, status);
   }
 
   @Patch('annonces/:id/status')
@@ -122,7 +152,11 @@ export class AdminController {
     @Body() body: { isActive: boolean },
     @Req() req: any,
   ) {
-    return this.adminService.updateAnnonceStatus(parseInt(id), body.isActive, req.user.id);
+    return this.adminService.updateAnnonceStatus(
+      parseInt(id),
+      body.isActive,
+      req.user.id,
+    );
   }
 
   @Delete('annonces/:id')
@@ -151,7 +185,7 @@ export class AdminController {
     return this.adminService.getSignalements(
       page ? parseInt(page) : 1,
       status,
-      type
+      type,
     );
   }
 
@@ -161,7 +195,11 @@ export class AdminController {
     @Body() body: { action: 'ignore' | 'warn' | 'remove' },
     @Req() req: any,
   ) {
-    return this.adminService.resolveSignalement(parseInt(id), body.action, req.user.id);
+    return this.adminService.resolveSignalement(
+      parseInt(id),
+      body.action,
+      req.user.id,
+    );
   }
 
   // ============ ADMINS (Admin only) ============
@@ -169,7 +207,9 @@ export class AdminController {
   @UseGuards(JwtAuthGuard)
   async getAdmins(@Req() req: any) {
     if (req.user.role !== 'admin') {
-      throw new ForbiddenException('Seul l\'admin peut accéder à cette ressource');
+      throw new ForbiddenException(
+        "Seul l'admin peut accéder à cette ressource",
+      );
     }
     return this.adminService.getAdmins();
   }
@@ -181,7 +221,9 @@ export class AdminController {
     @Req() req: any,
   ) {
     if (req.user.role !== 'admin') {
-      throw new ForbiddenException('Seul l\'admin peut promouvoir un utilisateur');
+      throw new ForbiddenException(
+        "Seul l'admin peut promouvoir un utilisateur",
+      );
     }
     return this.adminService.promoteUser(body.userId, body.role, req.user.id);
   }
@@ -190,7 +232,9 @@ export class AdminController {
   @UseGuards(JwtAuthGuard)
   async demoteUser(@Param('id') id: string, @Req() req: any) {
     if (req.user.role !== 'admin') {
-      throw new ForbiddenException('Seul l\'admin peut rétrograder un utilisateur');
+      throw new ForbiddenException(
+        "Seul l'admin peut rétrograder un utilisateur",
+      );
     }
     return this.adminService.demoteUser(parseInt(id), req.user.id);
   }
@@ -205,12 +249,12 @@ export class AdminController {
     @Query('action') action?: string,
   ) {
     if (req.user.role !== 'admin') {
-      throw new ForbiddenException('Seul l\'admin peut voir les logs');
+      throw new ForbiddenException("Seul l'admin peut voir les logs");
     }
     return this.adminService.getLogs(
       page ? parseInt(page) : 1,
       adminId ? parseInt(adminId) : undefined,
-      action
+      action,
     );
   }
 }

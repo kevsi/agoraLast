@@ -17,7 +17,7 @@ export function useTextSelection(containerRef: React.RefObject<HTMLDivElement | 
     visible: false,
   });
 
-  const hideTimer = useRef<ReturnType<typeof setTimeout>>();
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleMouseUp = useCallback(() => {
     if (hideTimer.current) clearTimeout(hideTimer.current);

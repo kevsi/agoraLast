@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Param, Query, Body, ParseIntPipe, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Param,
+  Query,
+  Body,
+  ParseIntPipe,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
 import { ForumService } from './forum.service';
 import { CreateDebatDto } from './dto/create-debat.dto';
 import { CreateArgumentDto } from './dto/create-argument.dto';
@@ -11,8 +21,14 @@ export class ForumController {
 
   @Get('debates')
   @Public()
-  async findAllDebates(@Query('page') page?: string, @Query('limit') limit?: string) {
-    return this.forumService.findAllDebates(page ? parseInt(page, 10) : 1, limit ? parseInt(limit, 10) : 10);
+  async findAllDebates(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.forumService.findAllDebates(
+      page ? parseInt(page, 10) : 1,
+      limit ? parseInt(limit, 10) : 10,
+    );
   }
 
   @Get('debates/:id')
@@ -23,7 +39,10 @@ export class ForumController {
 
   @Post('debates')
   @UseGuards(JwtAuthGuard)
-  async createDebate(@Body() createDebatDto: CreateDebatDto, @Request() req: any) {
+  async createDebate(
+    @Body() createDebatDto: CreateDebatDto,
+    @Request() req: any,
+  ) {
     return this.forumService.createDebate(createDebatDto, req.user.id);
   }
 
@@ -35,7 +54,10 @@ export class ForumController {
 
   @Post('arguments')
   @UseGuards(JwtAuthGuard)
-  async createArgument(@Body() createArgumentDto: CreateArgumentDto, @Request() req: any) {
+  async createArgument(
+    @Body() createArgumentDto: CreateArgumentDto,
+    @Request() req: any,
+  ) {
     return this.forumService.createArgument(createArgumentDto, req.user.id);
   }
 

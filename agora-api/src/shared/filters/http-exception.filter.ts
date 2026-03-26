@@ -1,9 +1,18 @@
-import { ExceptionFilter, Catch, ArgumentsHost, HttpException, HttpStatus } from '@nestjs/common';
+import {
+  ExceptionFilter,
+  Catch,
+  ArgumentsHost,
+  HttpException,
+  HttpStatus,
+} from '@nestjs/common';
 import { Response } from 'express';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost) {
+    console.error('=== EXCEPTION ===', exception);
+    console.error('=== STACK ===', (exception as any)?.stack);
+
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
 
@@ -14,12 +23,12 @@ export class HttpExceptionFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       status = exception.getStatus();
       const exceptionResponse = exception.getResponse();
-      
+
       if (typeof exceptionResponse === 'object' && exceptionResponse !== null) {
         message = (exceptionResponse as any).message || message;
         errors = (exceptionResponse as any).errors;
       } else {
-        message = exceptionResponse as string;
+        message = exceptionResponse;
       }
     }
 

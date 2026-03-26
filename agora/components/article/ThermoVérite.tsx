@@ -3,7 +3,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import axios from 'axios';
+import { reliabilityAPI } from '@/lib/api';
 
 interface ThermoVériteProps {
   articleId: number;
@@ -20,10 +20,10 @@ export const ThermoVérite: React.FC<ThermoVériteProps> = ({ articleId }) => {
     // Fetch initial reliability data
     const fetchData = async () => {
       try {
-        const response = await axios.get(`/api/articles/${articleId}/reliability`);
-        setScore(response.data.score);
-        setVotes(response.data.votes);
-        setUserVote(response.data.userVote);
+        const data = await reliabilityAPI.getScore(articleId);
+        setScore(data.score);
+        setVotes(data.votes);
+        setUserVote(data.userVote);
       } catch (error) {
         console.error('Error fetching reliability data:', error);
       }
@@ -40,12 +40,17 @@ export const ThermoVérite: React.FC<ThermoVériteProps> = ({ articleId }) => {
 
     setLoading(true);
     try {
-      const response = await axios.post(`/api/articles/${articleId}/reliability`, { vote });
-      setScore(response.data.score);
-      setVotes(response.data.votes);
-      setUserVote(response.data.userVote);
-    } catch (error) {
+      const data = await reliabilityAPI.vote(articleId, vote);
+      setScore(data.score);
+      setVotes(data.votes);
+      setUserVote(data.userVote);
+    } catch (error: any) {
       console.error('Error voting:', error);
+      // If it's a token expiration error, the fetchAPI will handle redirect
+      // Otherwise, show a user-friendly message
+      if (error.message && !error.message.includes('expirée')) {
+        alert('Erreur lors du vote. Veuillez réessayer.');
+      }
     } finally {
       setLoading(false);
     }

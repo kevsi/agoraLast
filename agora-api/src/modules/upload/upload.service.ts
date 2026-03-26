@@ -4,9 +4,11 @@ import {
   Logger,
   InternalServerErrorException,
 } from '@nestjs/common';
-import { v2 as cloudinary } from 'cloudinary';
+import { ConfigService } from '@nestjs/config';
+import axios from 'axios';
+import FormData from 'form-data';
 import * as fs from 'fs';
-import * as path from 'path';
+import * as crypto from 'crypto';
 
 interface UploadResponse {
   url: string;
@@ -19,13 +21,50 @@ interface UploadResponse {
 export class UploadService {
   private readonly logger = new Logger(UploadService.name);
 
-  constructor() {
-    // Configure Cloudinary
-    cloudinary.config({
-      cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-      api_key: process.env.CLOUDINARY_API_KEY,
-      api_secret: process.env.CLOUDINARY_API_SECRET,
+  constructor(private readonly configService: ConfigService) {}
+
+  async uploadImage(
+    file: Express.Multer.File,
+  ): Promise<{ url: string; publicId: string }> {
+    if (!file || !file.buffer) {
+      throw new BadRequestException('Aucun fichier reçu ou buffer vide');
+    }
+
+    const formData = new FormData();
+    formData.append('file', file.buffer, {
+      filename: file.originalname,
+      contentType: file.mimetype,
     });
+    formData.append('upload_preset', 'agora_articles');
+    formData.append('folder', 'agora/articles');
+
+    const cloudName =
+      this.configService.get('CLOUDINARY_CLOUD_NAME') ||
+      process.env.CLOUDINARY_CLOUD_NAME;
+    if (!cloudName) {
+      throw new InternalServerErrorException('CLOUDINARY_CLOUD_NAME manquant');
+    }
+
+    try {
+      const response = await axios.post(
+        `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+        formData,
+        {
+          headers: {
+            ...formData.getHeaders(),
+          },
+        },
+      );
+
+      return {
+        url: response.data.secure_url,
+        publicId: response.data.public_id,
+      };
+    } catch (err: any) {
+      const message = err?.response?.data?.error?.message ?? err.message;
+      this.logger.error(`Cloudinary Error: ${message}`);
+      throw new InternalServerErrorException(`Cloudinary: ${message}`);
+    }
   }
 
   /**
@@ -39,13 +78,25 @@ export class UploadService {
       throw new BadRequestException('Aucun fichier fourni');
     }
 
+    const cloudName =
+      this.configService.get('CLOUDINARY_CLOUD_NAME') ||
+      process.env.CLOUDINARY_CLOUD_NAME;
+    if (!cloudName) {
+      throw new InternalServerErrorException('CLOUDINARY_CLOUD_NAME manquant');
+    }
+
     try {
-      const result = await cloudinary.uploader.upload(file.path, {
-        folder: `agora/${folder}`,
-        quality: 'auto',
-        fetch_format: 'auto',
-        transformation: [{ width: 1200, crop: 'limit' }],
-      });
+      const formData = new FormData();
+      // file.path is the local path after multer saved it (if correctly configured)
+      formData.append('file', fs.createReadStream(file.path));
+      formData.append('upload_preset', 'agora_articles');
+      formData.append('folder', `agora/${folder}`);
+
+      const response = await axios.post(
+        `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+        formData,
+        { headers: formData.getHeaders() },
+      );
 
       // Delete temporary file
       if (fs.existsSync(file.path)) {
@@ -53,20 +104,20 @@ export class UploadService {
       }
 
       return {
-        url: result.secure_url,
-        publicId: result.public_id,
-        width: result.width,
-        height: result.height,
+        url: response.data.secure_url,
+        publicId: response.data.public_id,
+        width: response.data.width,
+        height: response.data.height,
       };
-    } catch (error) {
+    } catch (error: any) {
       // Clean up temp file on error
       if (file.path && fs.existsSync(file.path)) {
         fs.unlinkSync(file.path);
       }
-      this.logger.error('Upload failed:', error);
-      throw new BadRequestException(
-        'Erreur lors du téléchargement. Vérifiez le format et la taille du fichier.',
-      );
+
+      const message = error?.response?.data?.error?.message ?? error.message;
+      this.logger.error('Upload failed with detail:', message);
+      throw new BadRequestException(`Cloudinary: ${message}`);
     }
   }
 
@@ -81,86 +132,107 @@ export class UploadService {
       throw new BadRequestException('URL invalide');
     }
 
-    // Validate URL
-    if (!imageUrl.startsWith('http://') && !imageUrl.startsWith('https://')) {
-      throw new BadRequestException(
-        'L\'URL doit commencer par http:// ou https://',
-      );
+    const cloudName =
+      this.configService.get('CLOUDINARY_CLOUD_NAME') ||
+      process.env.CLOUDINARY_CLOUD_NAME;
+    if (!cloudName) {
+      throw new InternalServerErrorException('CLOUDINARY_CLOUD_NAME manquant');
     }
 
     try {
-      // Verify it's an image by checking extension or content-type
-      const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp'];
-      const hasImageExtension = imageExtensions.some((ext) =>
-        imageUrl.toLowerCase().includes(ext),
+      const formData = new FormData();
+      formData.append('file', imageUrl);
+      formData.append('upload_preset', 'agora_articles');
+      formData.append('folder', `agora/${folder}`);
+
+      const response = await axios.post(
+        `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+        formData,
+        { headers: formData.getHeaders() },
       );
-
-      if (!hasImageExtension) {
-        // Try to fetch headers to check content-type
-        try {
-          const response = await require('axios').head(imageUrl, {
-            timeout: 5000,
-          });
-          const contentType = response.headers['content-type'];
-          if (!contentType?.includes('image')) {
-            throw new BadRequestException(
-              'Le fichier ne semble pas être une image valide',
-            );
-          }
-        } catch (err) {
-          throw new BadRequestException(
-            'Impossible de vérifier l\'URL. Assurez-vous qu\'elle pointe vers une image valide.',
-          );
-        }
-      }
-
-      const result = await cloudinary.uploader.upload(imageUrl, {
-        folder: `agora/${folder}`,
-        quality: 'auto',
-        fetch_format: 'auto',
-        resource_type: 'auto',
-        transformation: [{ width: 1200, crop: 'limit' }],
-      });
 
       return {
-        url: result.secure_url,
-        publicId: result.public_id,
-        width: result.width,
-        height: result.height,
+        url: response.data.secure_url,
+        publicId: response.data.public_id,
+        width: response.data.width,
+        height: response.data.height,
       };
     } catch (error: any) {
-      this.logger.error('URL upload failed:', error);
-
-      // Handle specific error types
-      if (error instanceof BadRequestException) {
-        throw error;
-      }
-
-      throw new BadRequestException(
-        error.message ||
-          'Erreur lors du téléchargement depuis l\'URL. L\'image doit être accessible et être un format valide.',
-      );
+      const message = error?.response?.data?.error?.message ?? error.message;
+      this.logger.error('URL upload failed:', message);
+      throw new BadRequestException(`Cloudinary: ${message}`);
     }
   }
 
   /**
-   * Delete image from Cloudinary
+   * Delete image from Cloudinary using signed deletion API
+   * Uses HMAC-SHA1 signature for authentication
    */
   async deleteImage(publicId: string): Promise<void> {
-    try {
-      await cloudinary.uploader.destroy(publicId);
-      this.logger.log(`Image supprimée: ${publicId}`);
-    } catch (error) {
-      this.logger.error(`Erreur lors de la suppression de ${publicId}:`, error);
-      throw new InternalServerErrorException(
-        'Erreur lors de la suppression de l\'image',
+    if (!publicId) {
+      throw new BadRequestException('Public ID manquant');
+    }
+
+    const cloudName =
+      this.configService.get('CLOUDINARY_CLOUD_NAME') ||
+      process.env.CLOUDINARY_CLOUD_NAME;
+    const apiKey =
+      this.configService.get('CLOUDINARY_API_KEY') ||
+      process.env.CLOUDINARY_API_KEY;
+    const apiSecret =
+      this.configService.get('CLOUDINARY_API_SECRET') ||
+      process.env.CLOUDINARY_API_SECRET;
+
+    if (!cloudName || !apiKey || !apiSecret) {
+      this.logger.error(
+        'Configuration Cloudinary incomplète pour la suppression',
       );
+      throw new InternalServerErrorException(
+        'Configuration Cloudinary incomplète',
+      );
+    }
+
+    // Generate timestamp
+    const timestamp = Math.floor(Date.now() / 1000);
+
+    // Generate signature (HMAC-SHA1)
+    const signatureString = `public_id=${publicId}&timestamp=${timestamp}${apiSecret}`;
+    const signature = crypto
+      .createHmac('sha1', apiSecret)
+      .update(signatureString)
+      .digest('hex');
+
+    try {
+      const formData = new FormData();
+      formData.append('public_id', publicId);
+      formData.append('timestamp', timestamp.toString());
+      formData.append('api_key', apiKey);
+      formData.append('signature', signature);
+
+      const response = await axios.post(
+        `https://api.cloudinary.com/v1_1/${cloudName}/image/destroy`,
+        formData,
+        {
+          headers: {
+            ...formData.getHeaders(),
+          },
+        },
+      );
+
+      if (response.data.result === 'ok') {
+        this.logger.log(`Image supprimée avec succès: ${publicId}`);
+      } else {
+        this.logger.warn(`Échec de suppression de l'image: ${response.data}`);
+      }
+    } catch (err: any) {
+      const message = err?.response?.data?.error?.message ?? err.message;
+      this.logger.error(`Cloudinary Delete Error: ${message}`);
+      // Don't throw - log but don't block the main flow
     }
   }
 
   /**
    * Download and persist NewsAPI images to Cloudinary
-   * Used by the crawler to convert temporary NewsAPI URLs to permanent ones
    */
   async downloadAndStoreNewsApiImage(newsApiUrl: string): Promise<string> {
     try {
@@ -168,7 +240,6 @@ export class UploadService {
       this.logger.log(`Image NewsAPI stockée: ${uploadResponse.url}`);
       return uploadResponse.url;
     } catch (error) {
-      // If upload fails, return original URL as fallback
       this.logger.warn(`Impossible de stocker l'image NewsAPI: ${newsApiUrl}`);
       return newsApiUrl;
     }
@@ -179,12 +250,7 @@ export class UploadService {
    */
   validateImageFile(file: Express.Multer.File): string | null {
     const maxSize = 5 * 1024 * 1024; // 5MB
-    const allowedMimes = [
-      'image/jpeg',
-      'image/png',
-      'image/webp',
-      'image/gif',
-    ];
+    const allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
     if (!file) {
       return 'Aucun fichier fourni';

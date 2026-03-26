@@ -1,8 +1,16 @@
-import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
 import { db } from '../../db';
 import { articles, avisChoices, avisVotes, users } from '../../db/schema';
 import { eq, and, isNull } from 'drizzle-orm';
-import { CreateAvisChoicesDto, VoteDto, AvisChoicesResultDto } from './dto/avis.dto';
+import {
+  CreateAvisChoicesDto,
+  VoteDto,
+  AvisChoicesResultDto,
+} from './dto/avis.dto';
 import { SocketGateway } from '../../socket/socket.gateway';
 
 const DEFAULT_CHOICE_TEMPLATES = {
@@ -14,14 +22,14 @@ const DEFAULT_CHOICE_TEMPLATES = {
     { label: 'Pas vu', emoji: '👀', color: '#6b7280' },
   ],
   produit: [
-    { label: 'Je l\'achète', emoji: '🛒', color: '#22c55e' },
+    { label: "Je l'achète", emoji: '🛒', color: '#22c55e' },
     { label: 'Peut-être', emoji: '🤔', color: '#f59e0b' },
     { label: 'Trop cher', emoji: '💸', color: '#ef4444' },
-    { label: 'Je l\'ai déjà', emoji: '✅', color: '#6b7280' },
+    { label: "Je l'ai déjà", emoji: '✅', color: '#6b7280' },
   ],
   opinion: [
-    { label: 'D\'accord', emoji: '✅', color: '#22c55e' },
-    { label: 'Pas d\'accord', emoji: '❌', color: '#ef4444' },
+    { label: "D'accord", emoji: '✅', color: '#22c55e' },
+    { label: "Pas d'accord", emoji: '❌', color: '#ef4444' },
     { label: 'Nuancé', emoji: '🤔', color: '#f59e0b' },
     { label: 'Sans opinion', emoji: '🤷', color: '#6b7280' },
   ],
@@ -48,11 +56,13 @@ export class AvisService {
     }
 
     if (article[0].authorId !== userId) {
-      throw new BadRequestException('Seul l\'auteur peut créer des choix pour cet avis');
+      throw new BadRequestException(
+        "Seul l'auteur peut créer des choix pour cet avis",
+      );
     }
 
     if (article[0].zone !== 'avis') {
-      throw new BadRequestException('Cet article n\'est pas un avis');
+      throw new BadRequestException("Cet article n'est pas un avis");
     }
 
     if (article[0].hasChoices) {
@@ -102,7 +112,10 @@ export class AvisService {
     };
   }
 
-  async getChoices(articleId: number, userId?: number): Promise<AvisChoicesResultDto> {
+  async getChoices(
+    articleId: number,
+    userId?: number,
+  ): Promise<AvisChoicesResultDto> {
     // Fetch article
     const article = await db
       .select()
@@ -117,7 +130,7 @@ export class AvisService {
     const art = article[0];
 
     if (!art.hasChoices) {
-      throw new BadRequestException('Cet avis n\'a pas de choix configurés');
+      throw new BadRequestException("Cet avis n'a pas de choix configurés");
     }
 
     // Fetch all choices
@@ -149,7 +162,9 @@ export class AvisService {
     if (userId) {
       const userVoteRecord = allVotes.find((v) => v.userId === userId);
       if (userVoteRecord) {
-        const choiceLabel = choices.find((c) => c.id === userVoteRecord.choiceId)?.label;
+        const choiceLabel = choices.find(
+          (c) => c.id === userVoteRecord.choiceId,
+        )?.label;
         userVote = {
           choiceId: userVoteRecord.choiceId,
           choiceLabel: choiceLabel || '',
@@ -159,7 +174,9 @@ export class AvisService {
 
     // Check if expired
     const now = new Date();
-    const isExpired = art.choicesDeadline ? new Date(art.choicesDeadline) <= now : false;
+    const isExpired = art.choicesDeadline
+      ? new Date(art.choicesDeadline) <= now
+      : false;
 
     // Format distribution
     const distribution = choices.map((choice) => ({
@@ -168,7 +185,10 @@ export class AvisService {
       emoji: choice.emoji,
       color: choice.color,
       count: votesByChoice[choice.id] || 0,
-      percent: totalVotes > 0 ? Math.round(((votesByChoice[choice.id] || 0) / totalVotes) * 100) : 0,
+      percent:
+        totalVotes > 0
+          ? Math.round(((votesByChoice[choice.id] || 0) / totalVotes) * 100)
+          : 0,
     }));
 
     // Calculate time remaining
@@ -211,7 +231,11 @@ export class AvisService {
     };
   }
 
-  async vote(articleId: number, dto: VoteDto, userId: number): Promise<AvisChoicesResultDto> {
+  async vote(
+    articleId: number,
+    dto: VoteDto,
+    userId: number,
+  ): Promise<AvisChoicesResultDto> {
     // Fetch article
     const article = await db
       .select()
@@ -226,7 +250,7 @@ export class AvisService {
     const art = article[0];
 
     if (!art.hasChoices) {
-      throw new BadRequestException('Cet avis n\'a pas de choix configurés');
+      throw new BadRequestException("Cet avis n'a pas de choix configurés");
     }
 
     // Check if deadline passed
@@ -239,7 +263,12 @@ export class AvisService {
     const choice = await db
       .select()
       .from(avisChoices)
-      .where(and(eq(avisChoices.id, dto.choiceId), eq(avisChoices.articleId, articleId)))
+      .where(
+        and(
+          eq(avisChoices.id, dto.choiceId),
+          eq(avisChoices.articleId, articleId),
+        ),
+      )
       .limit(1);
 
     if (!choice.length) {
@@ -250,7 +279,9 @@ export class AvisService {
     const existing = await db
       .select()
       .from(avisVotes)
-      .where(and(eq(avisVotes.articleId, articleId), eq(avisVotes.userId, userId)))
+      .where(
+        and(eq(avisVotes.articleId, articleId), eq(avisVotes.userId, userId)),
+      )
       .limit(1);
 
     if (existing.length) {
@@ -258,14 +289,12 @@ export class AvisService {
     }
 
     // Add vote
-    await db
-      .insert(avisVotes)
-      .values({
-        articleId,
-        choiceId: dto.choiceId,
-        userId,
-        createdAt: new Date(),
-      });
+    await db.insert(avisVotes).values({
+      articleId,
+      choiceId: dto.choiceId,
+      userId,
+      createdAt: new Date(),
+    });
 
     // Increment choice votes_count
     await db
@@ -291,8 +320,12 @@ export class AvisService {
     return this.getChoices(articleId);
   }
 
-  async createDefaultChoices(articleId: number, template: 'film' | 'produit' | 'opinion' = 'opinion') {
-    const choicesTemplate = DEFAULT_CHOICE_TEMPLATES[template] || DEFAULT_CHOICE_TEMPLATES.opinion;
+  async createDefaultChoices(
+    articleId: number,
+    template: 'film' | 'produit' | 'opinion' = 'opinion',
+  ) {
+    const choicesTemplate =
+      DEFAULT_CHOICE_TEMPLATES[template] || DEFAULT_CHOICE_TEMPLATES.opinion;
 
     // Only create if not already created
     const article = await db
@@ -331,7 +364,7 @@ export class AvisService {
       .update(articles)
       .set({
         hasChoices: true,
-        choicesLabel: 'Qu\'en penses-tu ?',
+        choicesLabel: "Qu'en penses-tu ?",
         choicesDeadline: deadline,
       })
       .where(eq(articles.id, articleId));

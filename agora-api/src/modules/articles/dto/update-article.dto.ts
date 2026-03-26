@@ -1,4 +1,10 @@
-import { IsString, IsOptional, IsEnum, IsUrl, IsBoolean } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsEnum,
+  IsUrl,
+  IsBoolean,
+} from 'class-validator';
 
 export enum ArticleType {
   ARTICLE = 'article',
@@ -35,4 +41,8 @@ export class UpdateArticleDto {
   @IsOptional()
   @IsBoolean()
   isFeatured?: boolean;
+
+  @IsOptional()
+  @IsEnum(ArticleType)
+  zone?: ArticleType;
 }

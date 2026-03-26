@@ -9,13 +9,17 @@ export class TrendingController {
   @Get('articles')
   @Public()
   async getTrendingArticles(@Query('limit') limit?: string) {
-    return this.trendingService.getTrendingArticles(limit ? parseInt(limit, 10) : 10);
+    return this.trendingService.getTrendingArticles(
+      limit ? parseInt(limit, 10) : 10,
+    );
   }
 
   @Get('debates')
   @Public()
   async getTrendingDebates(@Query('limit') limit?: string) {
-    return this.trendingService.getTrendingDebates(limit ? parseInt(limit, 10) : 10);
+    return this.trendingService.getTrendingDebates(
+      limit ? parseInt(limit, 10) : 10,
+    );
   }
 
   @Get('featured')

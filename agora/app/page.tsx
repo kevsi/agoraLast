@@ -60,6 +60,18 @@ interface Stats {
   debates: { total: number };
 }
 
+// Alternative interface for direct API response
+interface AdminStatsResponse {
+  totalUsers: number;
+  totalArticles: number;
+  totalAnnonces: number;
+  totalComments: number;
+  totalDebates: number;
+  activeUsers: number;
+  pendingReports: number;
+  articlesByZone?: { pulse?: number; savoir?: number; avis?: number; place?: number; forum?: number };
+}
+
 const zoneColors: Record<string, string> = {
   pulse: '#ef4444',
   savoir: '#3b82f6',
@@ -75,11 +87,8 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 // ============================================
 
 function HeroSection({ userCount }: { userCount: number }) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // Use lazy initializer - set to true initially since we're on client
+  const [mounted] = useState(() => true);
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
@@ -156,18 +165,63 @@ function HeroSection({ userCount }: { userCount: number }) {
 // SECTION 2: TICKER BAND (Dynamic from Trending)
 // ============================================
 
-function TickerBand({ articles }: { articles: Article[] }) {
-  const tickerItems = articles.length > 0 
-    ? articles.map(a => ({ text: a.title, zone: a.zone }))
-    : [];
-  
-  const items = tickerItems.length > 0 
-    ? [...tickerItems, ...tickerItems]
-    : [{ text: 'Actualités en direct sur AGORA', zone: 'pulse' }];
+function TickerBand({ articles, announcements, debates }: { articles: Article[]; announcements?: Annonce[]; debates?: Debate[] }) {
+  const [shuffledItems, setShuffledItems] = useState<{ text: string; zone: string }[]>([]);
+  const [key, setKey] = useState(0);
 
-  return (
+  // Créer les items à partir des articles et annonces
+  useEffect(() => {
+    const allItems: { text: string; zone: string }[] = [];
+    
+    // Ajouter les articles
+    if (articles && articles.length > 0) {
+      articles.forEach(a => {
+        allItems.push({ text: a.title, zone: a.zone });
+      });
+    }
+    
+    // Ajouter les annonces
+    if (announcements && announcements.length > 0) {
+      announcements.forEach(a => {
+        allItems.push({ text: a.title, zone: 'place' });
+      });
+    }
+    
+    // Ajouter les débats
+    if (debates && debates.length > 0) {
+      debates.forEach(d => {
+        allItems.push({ text: d.title, zone: 'forum' });
+      });
+    }
+
+    // Si pas de données, utiliser des messages par défaut
+    if (allItems.length === 0) {
+      allItems.push(
+        { text: 'Actualités en direct sur AGORA', zone: 'pulse' },
+        { text: 'Rejoins la communauté', zone: 'forum' },
+        { text: 'Débats actifs', zone: 'forum' },
+        { text: 'Les derniers articles', zone: 'savoir' },
+      );
+    }
+
+    // Mélanger aléatoirement
+    const shuffled = [...allItems].sort(() => Math.random() - 0.5);
+    setShuffledItems(shuffled);
+  }, [articles, announcements, debates, key]);
+
+  // Shuffle toutes les 30 secondes
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setKey(k => k + 1);
+    }, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const items = shuffledItems.length > 0 
+    ? [...shuffledItems, ...shuffledItems]
+    : [{ text: 'Actualités en direct sur AGORA', zone: 'pulse' }];  return (
     <div className="bg-[#0f0f0f] border-y border-[#1a1a1a] h-11 flex items-center overflow-hidden">
-      <div className="animate-ticker flex whitespace-nowrap">
+      <div className="animate-ticker flex whitespace-nowrap" key={key}>
         {items.map((item, idx) => (
           <span key={idx} className="inline-flex items-center px-6 text-sm text-[#888] font-medium">
             <span style={{ color: zoneColors[item.zone] }} className="mr-3">●</span>
@@ -194,11 +248,11 @@ interface ZoneData {
 
 function ZonesSection({ stats, loading }: { stats: Stats; loading: boolean }) {
   const zones: ZoneData[] = [
-    { name: 'PULSE', emoji: '📰', description: 'Actualités en direct', href: '/pulse', color: '#ef4444', articles: stats?.articles?.byZone?.pulse || 2400 },
-    { name: 'SAVOIR', emoji: '📚', description: 'Tutoriels & guides', href: '/savoir', color: '#3b82f6', articles: stats?.articles?.byZone?.savoir || 1800 },
-    { name: 'AVIS', emoji: '⭐', description: 'Tests & comparatifs', href: '/avis', color: '#8b5cf6', articles: stats?.articles?.byZone?.avis || 950 },
-    { name: 'PLACE', emoji: '🏠', description: 'Annonces & collabs', href: '/place', color: '#22c55e', articles: stats?.articles?.byZone?.place || 720 },
-    { name: 'FORUM', emoji: '🔥', description: 'Débats & discussions', href: '/forum', color: '#f59e0b', articles: stats?.articles?.byZone?.forum || 1200 },
+    { name: 'PULSE', emoji: '📰', description: 'Actualités en direct', href: '/pulse', color: '#ef4444', articles: stats?.articles?.byZone?.pulse || 0 },
+    { name: 'SAVOIR', emoji: '📚', description: 'Tutoriels & guides', href: '/savoir', color: '#3b82f6', articles: stats?.articles?.byZone?.savoir || 0 },
+    { name: 'AVIS', emoji: '⭐', description: 'Tests & comparatifs', href: '/avis', color: '#8b5cf6', articles: stats?.articles?.byZone?.avis || 0 },
+    { name: 'PLACE', emoji: '🏠', description: 'Annonces & collabs', href: '/place', color: '#22c55e', articles: stats?.articles?.byZone?.place || 0 },
+    { name: 'FORUM', emoji: '🔥', description: 'Débats & discussions', href: '/forum', color: '#f59e0b', articles: stats?.articles?.byZone?.forum || 0 },
   ];
 
   return (
@@ -222,12 +276,11 @@ function ZonesSection({ stats, loading }: { stats: Stats; loading: boolean }) {
               <Link
                 key={zone.name}
                 href={zone.href}
-                className={`group relative rounded-[20px] p-8 transition-all duration-300 hover:-translate-y-2 overflow-hidden`}
+                className="group relative rounded-[20px] p-8 transition-all duration-300 hover:-translate-y-2 overflow-hidden"
                 style={{ 
                   backgroundColor: `${zone.color}10`,
                   border: `1px solid ${zone.color}33`,
-                  height: idx === 2 ? '110%' : 'auto',
-                  minHeight: idx === 2 ? '280px' : '240px',
+                  height: '260px',
                   boxShadow: 'none',
                 }}
               >
@@ -319,7 +372,7 @@ function FeaturedSection({ articles, loading, lastUpdated, isRefreshing }: {
           /* Grille 60/40 */
           <div className="grid md:grid-cols-5 gap-6">
             {/* Grande card */}
-            <Link href={`/pulse/${featured?.slug || 'article'}`} className="md:col-span-3 relative group h-[420px] rounded-[20px] overflow-hidden">
+            <Link href={featured?.slug ? `/pulse/${featured.slug}` : '/pulse'} className="md:col-span-3 relative group h-[420px] rounded-[20px] overflow-hidden">
               {featured?.coverImage ? (
                 <Image 
                   src={featured.coverImage} 
@@ -684,9 +737,9 @@ function SocialProofSection({ stats, loading, lastUpdated, isRefreshing }: {
   }, []);
 
   const statValues = [
-    { value: stats?.users?.total || 12000, suffix: '+', label: 'membres' },
-    { value: stats?.articles?.total || 3000, suffix: '+', label: 'articles' },
-    { value: stats?.debates?.total || 850, suffix: '+', label: 'débats' },
+    { value: stats?.users?.total || 0, suffix: stats?.users?.total ? '+' : '', label: 'membres' },
+    { value: stats?.articles?.total || 0, suffix: stats?.articles?.total ? '+' : '', label: 'articles' },
+    { value: stats?.debates?.total || 0, suffix: stats?.debates?.total ? '+' : '', label: 'débats' },
   ];
 
   return (
@@ -750,7 +803,31 @@ function SocialProofSection({ stats, loading, lastUpdated, isRefreshing }: {
 // SECTION 9: HALL OF FAME
 // ============================================
 
-function HallOfFameSection({ topUsers }: { topUsers: User[] }) {
+function HallOfFameSection({ topUsers, loading }: { topUsers: User[]; loading?: boolean }) {
+  if (loading) {
+    return (
+      <section className="py-20 px-4 bg-gradient-to-br from-[#0a0a0a] to-[#0f0d00]">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-extrabold text-white mb-2" style={{ fontFamily: 'Syne, sans-serif' }}>
+              🏆 Hall of Fame — <span className="text-yellow-400">Ce mois</span>
+            </h2>
+            <p className="text-[#666]">Les contributeurs les plus actifs</p>
+          </div>
+          <div className="flex items-end justify-center gap-8 mb-12">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="flex flex-col items-center">
+                <div className="w-20 h-20 rounded-full bg-[#1a1a1a] mx-auto mb-3 animate-pulse" />
+                <div className="w-24 h-4 bg-[#1a1a1a] rounded mb-1 animate-pulse" />
+                <div className="w-16 h-3 bg-[#1a1a1a] rounded animate-pulse" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="py-20 px-4 bg-gradient-to-br from-[#0a0a0a] to-[#0f0d00]">
       <div className="max-w-4xl mx-auto">
@@ -848,13 +925,71 @@ async function fetchTrendingArticles(): Promise<Article[]> {
 
 async function fetchPublicStats(): Promise<Stats> {
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/admin/stats`, { 
-      next: { revalidate: 300 } 
+    // Fetch actual counts from the API using the same endpoint as explorer
+    // Get total articles count from articles endpoint with limit=1 to get meta.total
+    const articlesRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/articles?limit=1`, { 
+      next: { revalidate: 60 } // Reduced cache time to 1 minute for more accuracy
     });
-    if (!res.ok) throw new Error('Failed to fetch');
-    return await res.json();
+    let totalArticles = 0;
+    let articlesByZone: Record<string, number> = {};
+    
+    if (articlesRes.ok) {
+      const articlesData = await articlesRes.json();
+      totalArticles = articlesData.meta?.total || articlesData.total || 0;
+    }
+    
+    // Get counts per zone by fetching with zone filter
+    const zones = ['pulse', 'savoir', 'avis', 'place', 'forum'];
+    for (const zone of zones) {
+      try {
+        const zoneRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/articles?zone=${zone}&limit=1`, { 
+          next: { revalidate: 60 } // Reduced cache time
+        });
+        if (zoneRes.ok) {
+          const zoneData = await zoneRes.json();
+          articlesByZone[zone] = zoneData.meta?.total || zoneData.total || 0;
+        }
+      } catch {
+        articlesByZone[zone] = 0;
+      }
+    }
+    
+    // Get users count
+    const usersRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/users?limit=1`, { 
+      next: { revalidate: 60 } // Reduced cache time
+    });
+    let totalUsers = 0;
+    if (usersRes.ok) {
+      const usersData = await usersRes.json();
+      totalUsers = usersData.meta?.total || usersData.total || 0;
+    }
+    
+    // Get debates count
+    const debatesRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/forum/debates?limit=1`, { 
+      next: { revalidate: 60 } // Reduced cache time
+    });
+    let totalDebates = 0;
+    if (debatesRes.ok) {
+      const debatesData = await debatesRes.json();
+      totalDebates = debatesData.meta?.total || debatesData.debates?.length || debatesData.data?.length || 0;
+    }
+    
+    return {
+      users: { total: totalUsers },
+      articles: { 
+        total: totalArticles,
+        byZone: {
+          pulse: articlesByZone.pulse || 0,
+          savoir: articlesByZone.savoir || 0,
+          avis: articlesByZone.avis || 0,
+          place: articlesByZone.place || 0,
+          forum: articlesByZone.forum || 0,
+        }
+      },
+      debates: { total: totalDebates },
+    };
   } catch {
-    return { users: { total: 12000 }, articles: { total: 3000, byZone: { pulse: 2400, savoir: 1800, avis: 950, place: 720, forum: 1200 } }, debates: { total: 850 } };
+    return { users: { total: 0 }, articles: { total: 0, byZone: { pulse: 0, savoir: 0, avis: 0, place: 0, forum: 0 } }, debates: { total: 0 } };
   }
 }
 
@@ -901,53 +1036,25 @@ async function fetchTopUsers(): Promise<User[]> {
 // MAIN PAGE
 // ============================================
 
-const mockArticles: Article[] = [
-  { id: 1, title: 'L\'Intelligence Artificielle révolutionne le monde du travail', excerpt: 'Une étude révèle que 65% des métiers seront transformés d\'ici 2030...', slug: 'ia-revolution-travail', zone: 'pulse', author: { username: 'journaliste' }, viewCount: 1542, createdAt: '2026-03-07' },
-  { id: 2, title: 'Guide complet : Créer votre première application React', slug: 'guide-react-debutant', zone: 'savoir', author: { username: 'devmaster' }, viewCount: 890, createdAt: '2026-03-06' },
-  { id: 3, title: 'Test comparatif : MacBook Pro vs Dell XPS 15', slug: 'test-macbook-vs-dell', zone: 'avis', author: { username: 'techreviewer' }, viewCount: 1205, createdAt: '2026-03-05' },
-];
-
-const mockDebates: Debate[] = [
-  { id: 1, title: 'L\'IA va-t-elle remplacer les développeurs ?', pourCount: 342, contreCount: 189, participantCount: 531 },
-  { id: 2, title: 'Faut-il interdire les cryptomonnaies ?', pourCount: 156, contreCount: 423, participantCount: 579 },
-  { id: 3, title: 'Le travail hybride est-il efficace ?', pourCount: 278, contreCount: 312, participantCount: 590 },
-  { id: 4, title: 'Les réseaux sociaux sont-ils nocifs ?', pourCount: 198, contreCount: 267, participantCount: 465 },
-];
-
-const mockAnnonces: Annonce[] = [
-  { id: 1, title: 'Développeur Full-Stack React - Paris', category: 'job', location: 'Paris', price: '50-70k€', createdAt: '2026-03-07' },
-  { id: 2, title: 'MacBook Pro M4 - 16GB - État neuf', category: 'sale', price: '2200€', createdAt: '2026-03-06' },
-  { id: 3, title: 'Recherche cofondateur tech pour startup', category: 'collaboration', location: 'Lyon', createdAt: '2026-03-05' },
-  { id: 4, title: 'Appartement 50m² - Lyon 7ème', category: 'rent', location: 'Lyon', price: '900€/mois', createdAt: '2026-03-04' },
-  { id: 5, title: 'Designer UI/UX - Freelance', category: 'job', location: 'Remote', price: '400-600€/j', createdAt: '2026-03-03' },
-  { id: 6, title: 'iPhone 15 Pro Max - 256GB', category: 'sale', price: '1100€', createdAt: '2026-03-02' },
-];
-
-const mockTopUsers: User[] = [
-  { id: 1, username: 'superdev', score: 3240, badges: ['top-author'] },
-  { id: 2, username: 'analyste', score: 2450, badges: ['contributor'] },
-  { id: 3, username: 'chroniqueur', score: 1890, badges: ['writer'] },
-];
-
 export default function Home() {
   // Auto-refresh pour les stats (5min) - needed for Hero & Zones sections
   const statsData = useAutoRefresh({
     fetchFn: fetchPublicStats,
-    initialData: { users: { total: 12000 }, articles: { total: 3000, byZone: { pulse: 2400, savoir: 1800, avis: 950, place: 720, forum: 1200 } }, debates: { total: 850 } },
-    intervalMs: 300000,
+    initialData: { users: { total: 0 }, articles: { total: 0, byZone: { pulse: 0, savoir: 0, avis: 0, place: 0, forum: 0 } }, debates: { total: 0 } },
+    intervalMs: 120000, // Reduced to 2 minutes for more accuracy
   });
 
   // Auto-refresh pour trending (ticker + featured - uses same data for now)
   const trendingData = useAutoRefresh({
     fetchFn: fetchTrendingArticles,
-    initialData: mockArticles,
+    initialData: [],
     intervalMs: 120000,
   });
 
   // Live Feed avec Socket.io push + polling fallback
   const featuredData = useAutoRefresh({
     fetchFn: fetchDiscoverArticles,
-    initialData: mockArticles,
+    initialData: [],
     intervalMs: 60000,
   });
 
@@ -957,59 +1064,53 @@ export default function Home() {
     loadNewArticles, 
     connected 
   } = useLiveFeed({
-    initialArticles: mockArticles,
-    fetchFn: fetchDiscoverArticles,
+    initialArticles: [],
+    fetchFn: async () => {
+      try {
+        const data = await fetchDiscoverArticles();
+        // Retourner les données de l'API (vide ou non)
+        return data;
+      } catch {
+        return [];
+      }
+    },
     pollingInterval: 30000,
   });
 
-  // Débats (pas de polling pour l'instant - socket.io à venir)
-  const [debates, setDebates] = useState<Debate[]>(mockDebates);
-  const [debatesLoading, setDebatesLoading] = useState(true);
+  // Débats (polling 60s)
+  const debatesData = useAutoRefresh({
+    fetchFn: fetchDebates,
+    initialData: [],
+    intervalMs: 60000,
+  });
+
+  const debates = debatesData.data;
 
   // Annonces (polling 60s)
   const annoncesData = useAutoRefresh({
     fetchFn: fetchAnnonces,
-    initialData: mockAnnonces,
+    initialData: [],
     intervalMs: 60000,
   });
 
   // Top users (polling 5min)
-  const [topUsers, setTopUsers] = useState<User[]>(mockTopUsers);
-  const [topUsersLoading, setTopUsersLoading] = useState(true);
+  const topUsersData = useAutoRefresh({
+    fetchFn: fetchTopUsers,
+    initialData: [],
+    intervalMs: 300000,
+  });
 
-  useEffect(() => {
-    // Fetch initial debates
-    fetchDebates()
-      .then(data => {
-        // Seules les vraies données remplacent les mocks
-        if (data && data.length > 0) {
-          setDebates(data);
-        } else {
-          // Garder les mocks si aucune donnée réelle
-          setDebates(mockDebates);
-        }
-      })
-      .catch(() => {
-        // En cas d'erreur, garder les mocks
-        setDebates(mockDebates);
-      })
-      .finally(() => setDebatesLoading(false));
-  }, []);
+  const topUsers = topUsersData.data;
 
-  useEffect(() => {
-    // Fetch initial top users
-    fetchTopUsers()
-      .then(data => {
-        if (data.length > 0) setTopUsers(data);
-      })
-      .finally(() => setTopUsersLoading(false));
-  }, []);
+
+
+
 
   return (
     <main className="min-h-screen bg-[#030305]">
       <LiveBanner count={newCount} onLoad={loadNewArticles} connected={connected} />
-      <HeroSection userCount={statsData.data.users?.total || 12000} />
-      <TickerBand articles={trendingData.data} />
+      <HeroSection userCount={statsData.data.users?.total || 0} />
+      <TickerBand articles={trendingData.data} announcements={annoncesData.data} debates={debatesData.data} />
       <ZonesSection stats={statsData.data} loading={statsData.loading} />
       <FeaturedSection 
         articles={liveArticles} 
@@ -1023,7 +1124,7 @@ export default function Home() {
         lastUpdated={trendingData.lastUpdated}
         isRefreshing={trendingData.isRefreshing}
       />
-      <DebatesSection debates={debates} loading={debatesLoading} />
+      <DebatesSection debates={debates} loading={debatesData.loading} />
       <AnnoncesSection annonces={annoncesData.data} loading={annoncesData.loading} />
       <SocialProofSection 
         stats={statsData.data}
@@ -1031,7 +1132,7 @@ export default function Home() {
         lastUpdated={statsData.lastUpdated}
         isRefreshing={statsData.isRefreshing}
       />
-      <HallOfFameSection topUsers={topUsers} />
+      <HallOfFameSection topUsers={topUsers} loading={topUsersData.loading} />
     </main>
   );
 }

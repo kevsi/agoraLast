@@ -1,9 +1,18 @@
-import { pgTable, serial, integer, varchar, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+  pgTable,
+  serial,
+  integer,
+  varchar,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
 import { users } from './users.schema';
 
 export const adminLogs = pgTable('admin_logs', {
   id: serial('id').primaryKey(),
-  adminId: integer('admin_id').references(() => users.id).notNull(),
+  adminId: integer('admin_id')
+    .references(() => users.id)
+    .notNull(),
   action: varchar('action', { length: 100 }).notNull(),
   targetType: varchar('target_type', { length: 50 }).notNull(),
   targetId: integer('target_id').notNull(),

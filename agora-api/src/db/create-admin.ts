@@ -7,7 +7,7 @@ import * as bcrypt from 'bcryptjs';
 // Parse command line arguments
 const args = process.argv.slice(2);
 const getArg = (name: string): string => {
-  const arg = args.find(a => a.startsWith(`--${name}=`));
+  const arg = args.find((a) => a.startsWith(`--${name}=`));
   const value = arg ? arg.split('=')[1] : undefined;
   if (!value) {
     console.error(`Missing required argument: --${name}`);
@@ -37,16 +37,19 @@ if (!/[0-9]/.test(password)) {
 }
 
 if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
-  console.error('❌ Le mot de passe doit contenir au moins un caractère spécial');
+  console.error(
+    '❌ Le mot de passe doit contenir au moins un caractère spécial',
+  );
   process.exit(1);
 }
 
 async function createAdmin() {
   try {
     // Check if email already exists
-    const existingUser = await db.select()
+    const existingUser = await db
+      .select()
       .from(users)
-      .where(eq(users.email, email as string))
+      .where(eq(users.email, email))
       .limit(1);
 
     if (existingUser.length > 0) {
@@ -58,22 +61,25 @@ async function createAdmin() {
     const hashedPassword = await bcrypt.hash(password, 12);
 
     // Create admin user
-    const [newUser] = await db.insert(users).values({
-      username: username as string,
-      email: email as string,
-      password: hashedPassword,
-      role: 'admin',
-      displayName: username as string,
-      isVerified: true,
-    }).returning({ id: users.id, email: users.email, role: users.role });
+    const [newUser] = await db
+      .insert(users)
+      .values({
+        username: username,
+        email: email,
+        password: hashedPassword,
+        role: 'admin',
+        displayName: username,
+        isVerified: true,
+      })
+      .returning({ id: users.id, email: users.email, role: users.role });
 
     console.log(`✅ Admin créé : ${username} (${email}) — accès total`);
     console.log(`⚠️  Garde ces identifiants en sécurité !`);
     console.log(`   Rôle: ${newUser.role}`);
-    
+
     process.exit(0);
   } catch (error) {
-    console.error('❌ Erreur lors de la création de l\'admin:', error);
+    console.error("❌ Erreur lors de la création de l'admin:", error);
     process.exit(1);
   }
 }

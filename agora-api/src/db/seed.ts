@@ -1,5 +1,12 @@
 import { db } from './index';
-import { users, articles, annonces, debates, debateArguments, comments } from './schema';
+import {
+  users,
+  articles,
+  annonces,
+  debates,
+  debateArguments,
+  comments,
+} from './schema';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as bcrypt from 'bcryptjs';
@@ -94,7 +101,8 @@ async function seed() {
     const annonceSeeds = await readJsonFile<AnnonceSeed>('annonces.json');
     const debatSeeds = await readJsonFile<DebatSeed>('debats.json');
     const commentSeeds = await readJsonFile<CommentSeed>('comments.json');
-    const chaosBoardSeeds = await readJsonFile<ChaosBoardSeed>('chaos_board.json');
+    const chaosBoardSeeds =
+      await readJsonFile<ChaosBoardSeed>('chaos_board.json');
 
     // 3. Créer les utilisateurs et mapper username -> userId
     console.log('👥 Création des utilisateurs...');
@@ -102,7 +110,7 @@ async function seed() {
 
     for (const userSeed of userSeeds) {
       const hashedPassword = await bcrypt.hash(userSeed.password, 10);
-      
+
       const [insertedUser] = await db
         .insert(users)
         .values({
@@ -119,7 +127,7 @@ async function seed() {
           updatedAt: new Date(userSeed.createdAt),
         })
         .returning();
-      
+
       usernameToIdMap.set(userSeed.username, insertedUser.id);
       console.log(`  ✓ Utilisateur créé: ${userSeed.username}`);
     }
@@ -129,8 +137,10 @@ async function seed() {
     const slugToArticleIdMap = new Map<string, number>();
 
     for (const articleSeed of articleSeeds) {
-      const authorId = usernameToIdMap.get(articleSeed.authorName) || usernameToIdMap.get('agora_admin')!;
-      
+      const authorId =
+        usernameToIdMap.get(articleSeed.authorName) ||
+        usernameToIdMap.get('agora_admin')!;
+
       const [insertedArticle] = await db
         .insert(articles)
         .values({
@@ -147,7 +157,7 @@ async function seed() {
           updatedAt: new Date(articleSeed.createdAt),
         })
         .returning();
-      
+
       slugToArticleIdMap.set(articleSeed.slug, insertedArticle.id);
     }
     console.log(`  ✓ ${articleSeeds.length} articles créés`);
@@ -155,34 +165,35 @@ async function seed() {
     // 5. Créer les annonces
     console.log('\n🏪 Création des annonces...');
     const categoryMap: { [key: string]: string } = {
-      'emploi': 'job',
-      'job': 'job',
-      'vente': 'sale',
-      'sale': 'sale',
-      'collaboration': 'collaboration',
-      'immobilier': 'rent',
-      'rent': 'rent',
+      emploi: 'job',
+      job: 'job',
+      vente: 'sale',
+      sale: 'sale',
+      collaboration: 'collaboration',
+      immobilier: 'rent',
+      rent: 'rent',
     };
 
     for (const annonceSeed of annonceSeeds) {
-      const authorId = usernameToIdMap.get(annonceSeed.authorName) || usernameToIdMap.get('agora_admin')!;
-      const mappedCategory = categoryMap[annonceSeed.category.toLowerCase()] || 'other' as any;
+      const authorId =
+        usernameToIdMap.get(annonceSeed.authorName) ||
+        usernameToIdMap.get('agora_admin')!;
+      const mappedCategory =
+        categoryMap[annonceSeed.category.toLowerCase()] || ('other' as any);
 
-      await db
-        .insert(annonces)
-        .values({
-          title: annonceSeed.title,
-          description: annonceSeed.description,
-          category: mappedCategory,
-          location: annonceSeed.location,
-          price: annonceSeed.price || null,
-          status: 'active' as any,
-          authorId,
-          contactEmail: annonceSeed.contact,
-          isActive: true,
-          createdAt: new Date(annonceSeed.createdAt),
-          updatedAt: new Date(annonceSeed.createdAt),
-        });
+      await db.insert(annonces).values({
+        title: annonceSeed.title,
+        description: annonceSeed.description,
+        category: mappedCategory,
+        location: annonceSeed.location,
+        price: annonceSeed.price || null,
+        status: 'active' as any,
+        authorId,
+        contactEmail: annonceSeed.contact,
+        isActive: true,
+        createdAt: new Date(annonceSeed.createdAt),
+        updatedAt: new Date(annonceSeed.createdAt),
+      });
     }
     console.log(`  ✓ ${annonceSeeds.length} annonces créées`);
 
@@ -192,8 +203,10 @@ async function seed() {
     const slugToDebateIdMap = new Map<string, number>();
 
     for (const debatSeed of debatSeeds) {
-      const authorId = usernameToIdMap.get(debatSeed.authorName) || usernameToIdMap.get('agora_admin')!;
-      
+      const authorId =
+        usernameToIdMap.get(debatSeed.authorName) ||
+        usernameToIdMap.get('agora_admin')!;
+
       const [insertedDebate] = await db
         .insert(debates)
         .values({
@@ -201,8 +214,10 @@ async function seed() {
           description: debatSeed.description,
           status: 'open' as any,
           authorId,
-          pourCount: debatSeed.arguments.filter(a => a.side === 'pour').length,
-          contreCount: debatSeed.arguments.filter(a => a.side === 'contre').length,
+          pourCount: debatSeed.arguments.filter((a) => a.side === 'pour')
+            .length,
+          contreCount: debatSeed.arguments.filter((a) => a.side === 'contre')
+            .length,
           createdAt: new Date(debatSeed.createdAt),
           updatedAt: new Date(debatSeed.createdAt),
         })
@@ -212,43 +227,45 @@ async function seed() {
 
       // Créer les arguments
       for (const argumentSeed of debatSeed.arguments) {
-        const argAuthorId = usernameToIdMap.get(argumentSeed.authorName) || usernameToIdMap.get('agora_admin')!;
-        
-        await db
-          .insert(debateArguments)
-          .values({
-            content: argumentSeed.content,
-            side: argumentSeed.side as any,
-            debateId: insertedDebate.id,
-            authorId: argAuthorId,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-          });
-        
+        const argAuthorId =
+          usernameToIdMap.get(argumentSeed.authorName) ||
+          usernameToIdMap.get('agora_admin')!;
+
+        await db.insert(debateArguments).values({
+          content: argumentSeed.content,
+          side: argumentSeed.side as any,
+          debateId: insertedDebate.id,
+          authorId: argAuthorId,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        });
+
         totalArguments++;
       }
     }
-    console.log(`  ✓ ${debatSeeds.length} débats créés (${totalArguments} arguments)`);
+    console.log(
+      `  ✓ ${debatSeeds.length} débats créés (${totalArguments} arguments)`,
+    );
 
     // 7. Créer les commentaires
     console.log('\n💭 Création des commentaires...');
     let createdComments = 0;
 
     for (const commentSeed of commentSeeds) {
-      const authorId = usernameToIdMap.get(commentSeed.authorName) || usernameToIdMap.get('agora_admin')!;
+      const authorId =
+        usernameToIdMap.get(commentSeed.authorName) ||
+        usernameToIdMap.get('agora_admin')!;
 
       if (commentSeed.targetType === 'article') {
         const articleId = slugToArticleIdMap.get(commentSeed.targetSlug);
         if (articleId) {
-          await db
-            .insert(comments)
-            .values({
-              content: commentSeed.content,
-              authorId,
-              articleId,
-              createdAt: new Date(commentSeed.createdAt),
-              updatedAt: new Date(commentSeed.createdAt),
-            });
+          await db.insert(comments).values({
+            content: commentSeed.content,
+            authorId,
+            articleId,
+            createdAt: new Date(commentSeed.createdAt),
+            updatedAt: new Date(commentSeed.createdAt),
+          });
           createdComments++;
         }
       }
@@ -258,20 +275,22 @@ async function seed() {
     // 8. Les propositions Chaos Board
     console.log('\n🌀 Création des propositions Chaos Board...');
     for (const cbSeed of chaosBoardSeeds) {
-      const authorId = usernameToIdMap.get(cbSeed.authorName) || usernameToIdMap.get('agora_admin')!;
-      
-      await db
-        .insert(debates)
-        .values({
-          title: cbSeed.title,
-          description: cbSeed.description,
-          status: 'open' as any,
-          authorId,
-          createdAt: new Date(cbSeed.createdAt),
-          updatedAt: new Date(cbSeed.createdAt),
-        });
+      const authorId =
+        usernameToIdMap.get(cbSeed.authorName) ||
+        usernameToIdMap.get('agora_admin')!;
+
+      await db.insert(debates).values({
+        title: cbSeed.title,
+        description: cbSeed.description,
+        status: 'open' as any,
+        authorId,
+        createdAt: new Date(cbSeed.createdAt),
+        updatedAt: new Date(cbSeed.createdAt),
+      });
     }
-    console.log(`  ✓ ${chaosBoardSeeds.length} propositions Chaos Board créées`);
+    console.log(
+      `  ✓ ${chaosBoardSeeds.length} propositions Chaos Board créées`,
+    );
 
     // 9. Résumé final
     console.log('\n═══════════════════════════════════════════════════════');
@@ -280,11 +299,14 @@ async function seed() {
     console.log(`  ✅ ${userSeeds.length} utilisateurs créés`);
     console.log(`  ✅ ${articleSeeds.length} articles créés`);
     console.log(`  ✅ ${annonceSeeds.length} annonces créées`);
-    console.log(`  ✅ ${debatSeeds.length} débats créés (avec ${totalArguments} arguments)`);
+    console.log(
+      `  ✅ ${debatSeeds.length} débats créés (avec ${totalArguments} arguments)`,
+    );
     console.log(`  ✅ ${createdComments} commentaires créés`);
-    console.log(`  ✅ ${chaosBoardSeeds.length} propositions Chaos Board créées`);
+    console.log(
+      `  ✅ ${chaosBoardSeeds.length} propositions Chaos Board créées`,
+    );
     console.log('═══════════════════════════════════════════════════════\n');
-
   } catch (error) {
     console.error('❌ Erreur lors du seed:', error);
     throw error;

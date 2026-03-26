@@ -16,7 +16,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   try {
     const { id } = await params;
-    const debate = (await forumAPI.getOne(id)) as Record<string, unknown> | null;
+    const debate = (await forumAPI.getOne(id)) as unknown as Record<string, unknown> | null;
 
     if (!debate) {
       return { title: "Débat · AGORA" };
@@ -59,7 +59,7 @@ export default async function DebatDetail({ params }: Props) {
 
   try {
     console.log(`[DEBUG] Fetching debate with id: ${id}`);
-    debat = await forumAPI.getOne(id) as Record<string, unknown>;
+    debat = await forumAPI.getOne(id) as unknown as Record<string, unknown>;
     console.log(`[DEBUG] Debate fetched successfully:`, debat);
   } catch (error) {
     console.error('[ERROR] Error fetching debate:', error);
@@ -70,11 +70,12 @@ export default async function DebatDetail({ params }: Props) {
     return notFound();
   }
 
-  // Mock data for demo purposes
-  const votes = { pour: 45, contre: 55 };
-  const totalVotes = votes.pour + votes.contre;
-  const pourPercent = (votes.pour / totalVotes) * 100;
-  const contrePercent = (votes.contre / totalVotes) * 100;
+  // Use real vote data from the debate
+  const pourCount = (debat.pourCount as number) || 0;
+  const contreCount = (debat.contreCount as number) || 0;
+  const totalVotes = pourCount + contreCount;
+  const pourPercent = totalVotes > 0 ? (pourCount / totalVotes) * 100 : 50;
+  const contrePercent = totalVotes > 0 ? (contreCount / totalVotes) * 100 : 50;
 
   return (
     <div className="min-h-screen bg-gray-950">
@@ -118,7 +119,7 @@ export default async function DebatDetail({ params }: Props) {
                 <span className="text-2xl">✅</span>
               </div>
               <h2 className="text-3xl font-black text-emerald-400">POUR</h2>
-              <div className="text-2xl font-bold text-emerald-400 animate-pulse">{votes.pour}</div>
+              <div className="text-2xl font-bold text-emerald-400 animate-pulse">{pourCount}</div>
             </div>
             <div className="flex-1 bg-emerald-500/10 rounded-2xl p-6 border border-emerald-500/20 hover:border-emerald-500/40 transition-all duration-300">
               <p className="text-emerald-100 text-lg leading-relaxed">
@@ -163,7 +164,7 @@ export default async function DebatDetail({ params }: Props) {
                 <span className="text-2xl">❌</span>
               </div>
               <h2 className="text-3xl font-black text-red-400">CONTRE</h2>
-              <div className="text-2xl font-bold text-red-400 animate-pulse">{votes.contre}</div>
+              <div className="text-2xl font-bold text-red-400 animate-pulse">{contreCount}</div>
             </div>
             <div className="flex-1 bg-red-500/10 rounded-2xl p-6 border border-red-500/20 hover:border-red-500/40 transition-all duration-300">
               <p className="text-red-100 text-lg leading-relaxed">

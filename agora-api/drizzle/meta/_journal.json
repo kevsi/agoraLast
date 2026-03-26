@@ -29,6 +29,13 @@
       "when": 1740425535000,
       "tag": "0003_pale_dakota_north",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1773501414051,
+      "tag": "0004_brave_squirrel_girl",
+      "breakpoints": true
     }
   ]
 }

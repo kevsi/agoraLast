@@ -15,6 +15,7 @@ import { CommentsService } from './comments.service';
 import { CreateCommentDto, UpdateCommentDto } from './dto/create-comment.dto';
 import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
 import { Public } from '../../shared/decorators/public.decorator';
+import { AdminGuard } from '../../shared/guards/admin.guard';
 
 @Controller('comments')
 export class CommentsController {
@@ -33,19 +34,31 @@ export class CommentsController {
     const limitNum = limit ? parseInt(limit) : 10;
     const userId = req?.user?.id;
 
-    return this.commentsService.getComments(targetId, targetType, pageNum, limitNum, userId);
+    return this.commentsService.getComments(
+      targetId,
+      targetType,
+      pageNum,
+      limitNum,
+      userId,
+    );
   }
 
   @Get(':id/replies')
   @Public()
-  async getReplies(@Param('id', ParseIntPipe) id: number, @Request() req?: any) {
+  async getReplies(
+    @Param('id', ParseIntPipe) id: number,
+    @Request() req?: any,
+  ) {
     const userId = req?.user?.id;
     return this.commentsService.getReplies(id, userId);
   }
 
   @Post()
   @UseGuards(JwtAuthGuard)
-  async create(@Body() createCommentDto: CreateCommentDto, @Request() req: any) {
+  async create(
+    @Body() createCommentDto: CreateCommentDto,
+    @Request() req: any,
+  ) {
     return this.commentsService.createComment(createCommentDto, req.user.id);
   }
 
@@ -56,7 +69,11 @@ export class CommentsController {
     @Body() updateCommentDto: UpdateCommentDto,
     @Request() req: any,
   ) {
-    return this.commentsService.updateComment(id, updateCommentDto, req.user.id);
+    return this.commentsService.updateComment(
+      id,
+      updateCommentDto,
+      req.user.id,
+    );
   }
 
   @Delete(':id')
@@ -86,7 +103,16 @@ export class CommentsController {
 
   @Delete(':id/pin')
   @UseGuards(JwtAuthGuard)
-  async unpinComment(@Param('id', ParseIntPipe) id: number, @Request() req: any) {
+  async unpinComment(
+    @Param('id', ParseIntPipe) id: number,
+    @Request() req: any,
+  ) {
     return this.commentsService.unpinComment(id, req.user.id);
+  }
+
+  @Get('moderation/queue')
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  async getModerationQueue() {
+    return this.commentsService.getModerationQueue();
   }
 }

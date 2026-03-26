@@ -30,9 +30,9 @@ interface CommentItemProps {
   currentUserId?: string;
   isContentAuthor?: boolean;
   isPinned?: boolean;
-  onUpdated?: (comment: Comment) => void;
+  onUpdated?: (comment: any) => void;
   onDeleted?: (id: string) => void;
-  onPin?: (comment: Comment) => void;
+  onPin?: (comment: any) => void;
   onUnpin?: (id: string) => void;
 }
 
@@ -92,12 +92,13 @@ export function CommentItem({
     setIsLiking(true);
 
     try {
+      const commentIdNum = parseInt(comment.id, 10);
       if (userLiked) {
-        await commentsAPI.unlike(comment.id);
+        await commentsAPI.unlike(commentIdNum);
         setUserLiked(false);
         setLikesCount(Math.max(0, likesCount - 1));
       } else {
-        await commentsAPI.like(comment.id);
+        await commentsAPI.like(commentIdNum);
         setUserLiked(true);
         setLikesCount(likesCount + 1);
       }
@@ -122,16 +123,13 @@ export function CommentItem({
 
   const handlePin = useCallback(async () => {
     try {
-      await commentsAPI.pin(comment.id, {
-        targetId: Number(targetId),
-        targetType,
-      });
+      await commentsAPI.pin(comment.id);
       onPin?.(comment);
     } catch (err) {
       console.error('Pin error:', err);
       alert('Erreur épinglage');
     }
-  }, [comment, targetId, targetType, onPin]);
+  }, [comment, onPin]);
 
   const handleUnpin = useCallback(async () => {
     try {

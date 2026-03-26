@@ -1,12 +1,35 @@
-import { pgTable, serial, varchar, text, timestamp, integer, boolean, pgEnum } from 'drizzle-orm/pg-core';
+import {
+  pgTable,
+  serial,
+  varchar,
+  text,
+  timestamp,
+  integer,
+  boolean,
+  pgEnum,
+} from 'drizzle-orm/pg-core';
 import { users } from './users.schema';
 
-export const notificationTypeEnum = pgEnum('notification_type', ['comment', 'reply', 'vote', 'reaction', 'mention', 'follow', 'signalement', 'system']);
-export const notificationStatusEnum = pgEnum('notification_status', ['unread', 'read']);
+export const notificationTypeEnum = pgEnum('notification_type', [
+  'comment',
+  'reply',
+  'vote',
+  'reaction',
+  'mention',
+  'follow',
+  'signalement',
+  'system',
+]);
+export const notificationStatusEnum = pgEnum('notification_status', [
+  'unread',
+  'read',
+]);
 
 export const notifications = pgTable('notifications', {
   id: serial('id').primaryKey(),
-  userId: integer('user_id').references(() => users.id).notNull(),
+  userId: integer('user_id')
+    .references(() => users.id)
+    .notNull(),
   type: notificationTypeEnum('type').notNull(),
   title: varchar('title', { length: 255 }).notNull(),
   message: text('message').notNull(),

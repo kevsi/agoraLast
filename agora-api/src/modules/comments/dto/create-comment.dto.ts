@@ -1,9 +1,20 @@
-import { IsString, IsInt, IsOptional, MinLength, MaxLength, IsEnum } from 'class-validator';
+import {
+  IsString,
+  IsInt,
+  IsOptional,
+  MinLength,
+  MaxLength,
+  IsEnum,
+} from 'class-validator';
 
 export class CreateCommentDto {
   @IsString()
-  @MinLength(2, { message: 'Le commentaire doit contenir au moins 2 caractères' })
-  @MaxLength(1000, { message: 'Le commentaire ne peut pas dépasser 1000 caractères' })
+  @MinLength(2, {
+    message: 'Le commentaire doit contenir au moins 2 caractères',
+  })
+  @MaxLength(1000, {
+    message: 'Le commentaire ne peut pas dépasser 1000 caractères',
+  })
   content: string;
 
   @IsInt()
@@ -22,8 +33,12 @@ export class CreateCommentDto {
 
 export class UpdateCommentDto {
   @IsString()
-  @MinLength(2, { message: 'Le commentaire doit contenir au least 2 caractères' })
-  @MaxLength(1000, { message: 'Le commentaire ne peut pas dépasser 1000 caractères' })
+  @MinLength(2, {
+    message: 'Le commentaire doit contenir au least 2 caractères',
+  })
+  @MaxLength(1000, {
+    message: 'Le commentaire ne peut pas dépasser 1000 caractères',
+  })
   content: string;
 }
 

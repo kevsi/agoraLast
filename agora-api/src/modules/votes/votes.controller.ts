@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Delete, Param, Body, ParseIntPipe, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Delete,
+  Param,
+  Body,
+  ParseIntPipe,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
 import { VotesService } from './votes.service';
 import { CreateVoteDto } from './dto/create-vote.dto';
 import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
@@ -29,6 +39,10 @@ export class VotesController {
     @Body() body: { targetId: number; targetType: string },
     @Request() req: any,
   ) {
-    return this.votesService.remove(req.user.id, body.targetId, body.targetType);
+    return this.votesService.remove(
+      req.user.id,
+      body.targetId,
+      body.targetType,
+    );
   }
 }

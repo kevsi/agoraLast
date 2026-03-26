@@ -44,4 +44,6 @@ export interface Article {
   // Sharing & Stats
   sharesCount?: number;
   totalVotes?: number;
+  // Rating for AVIS (extracted from scraped content or user-provided)
+  rating?: number | null;
 }

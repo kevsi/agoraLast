@@ -26,7 +26,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [urlInput, setUrlInput] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const dragCounter = useRef(0);
+  const [isDragging, setIsDragging] = useState(false);
 
   const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
@@ -162,11 +162,11 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
 
   const handleDragEnter = (e: React.DragEvent) => {
     e.preventDefault();
-    dragCounter.current++;
+    setIsDragging(true);
   };
 
   const handleDragLeave = () => {
-    dragCounter.current--;
+    setIsDragging(false);
   };
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -175,7 +175,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
-    dragCounter.current = 0;
+    setIsDragging(false);
 
     const files = e.dataTransfer.files;
     if (files.length > 0) {
@@ -198,7 +198,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           onDragOver={handleDragOver}
           onDrop={handleDrop}
           className={`border-2 border-dashed rounded-2xl p-8 text-center transition-colors ${
-            dragCounter.current > 0
+            isDragging
               ? 'border-yellow-400 bg-yellow-400/5'
               : 'border-gray-700 bg-gray-900'
           }`}

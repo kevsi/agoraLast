@@ -101,7 +101,9 @@ export class MailService {
       this.logger.log(`[Mail] Email de bienvenue envoyé à ${user.email}`);
     } catch (error) {
       // Ne jamais bloquer l'inscription si l'email échoue
-      this.logger.warn(`[Mail] Échec envoi email de bienvenue à ${user.email}: ${error}`);
+      this.logger.warn(
+        `[Mail] Échec envoi email de bienvenue à ${user.email}: ${error}`,
+      );
     }
   }
 
@@ -183,7 +185,10 @@ export class MailService {
 
       this.logger.log(`[Mail] Email d'invitation envoyé à ${invite.email}`);
     } catch (error) {
-      this.logger.error(`[Mail] Échec envoi email d'invitation à ${invite.email}:`, error);
+      this.logger.error(
+        `[Mail] Échec envoi email d'invitation à ${invite.email}:`,
+        error,
+      );
       throw error;
     }
   }

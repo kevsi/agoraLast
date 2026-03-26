@@ -2,15 +2,8 @@
 
 import AdminTable from '@/src/components/admin/AdminTable';
 import AdminBadge from '@/src/components/admin/AdminBadge';
-import { useState } from 'react';
-
-const MOCK_ARTICLES = [
-  { id: 1, title: "L'IA va-t-elle remplacer les développeurs ?", zone: 'PULSE', author: 'john_doe', likes: 234, reports: 0, createdAt: '12.03.2026', status: 'published' },
-  { id: 2, title: 'Guide: Comment créer son premier site web', zone: 'SAVOIR', author: 'jane_smith', likes: 567, reports: 2, createdAt: '11.03.2026', status: 'published' },
-  { id: 3, title: 'Avis: Le meilleur laptop pour le développement', zone: 'AVIS', author: 'tech_review', likes: 123, reports: 5, createdAt: '10.03.2026', status: 'published' },
-  { id: 4, title: 'Annonce: Recrutement développeur fullstack', zone: 'PLACE', author: 'hr_company', likes: 45, reports: 0, createdAt: '09.03.2026', status: 'published' },
-  { id: 5, title: 'Débat: Le télétravail c\'est bien ?', zone: 'FORUM', author: 'discussion', likes: 890, reports: 12, createdAt: '08.03.2026', status: 'hidden' },
-];
+import { useState, useEffect } from 'react';
+import { adminAPI } from '@/lib/api';
 
 const ZONE_COLORS: Record<string, string> = {
   PULSE: '#ef4444',
@@ -23,9 +16,33 @@ const ZONE_COLORS: Record<string, string> = {
 export default function ArticlesPage() {
   const [zoneFilter, setZoneFilter] = useState<string>('all');
   const [search, setSearch] = useState('');
+  const [articles, setArticles] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [total, setTotal] = useState(0);
 
-  const filteredArticles = MOCK_ARTICLES.filter((article) => {
-    if (zoneFilter !== 'all' && article.zone !== zoneFilter) return false;
+  useEffect(() => {
+    fetchArticles();
+  }, [zoneFilter]);
+
+  const fetchArticles = async () => {
+    try {
+      setLoading(true);
+      const params: any = { page: 1, limit: 100 };
+      if (zoneFilter !== 'all') params.zone = zoneFilter.toLowerCase();
+      
+      const response = await adminAPI.getArticles(params);
+      setArticles(response.data || []);
+      setTotal(response.meta?.total || 0);
+    } catch (error) {
+      console.error('Error fetching articles:', error);
+      setArticles([]);
+      setTotal(0);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredArticles = articles.filter((article) => {
     if (search && !article.title.toLowerCase().includes(search.toLowerCase())) return false;
     return true;
   });
@@ -38,7 +55,7 @@ export default function ArticlesPage() {
           Articles
         </h1>
         <p style={{ fontSize: '13px', color: '#9ca3af', margin: 0 }}>
-          {MOCK_ARTICLES.length} articles au total
+          {loading ? 'Chargement...' : `${total} articles au total`}
         </p>
       </div>
 
@@ -124,27 +141,43 @@ export default function ArticlesPage() {
             render: (val) => (
               <AdminBadge
                 type="blue"
-                label={val}
+                label={val?.toUpperCase() || 'PULSE'}
                 size="sm"
               />
             ),
           },
-          { key: 'author', label: 'Auteur', width: '120px' },
-          { key: 'likes', label: 'Likes', width: '80px', align: 'center' },
+          { 
+            key: 'author', 
+            label: 'Auteur', 
+            width: '120px',
+            render: (val, row) => val?.username || row.authorId || 'Unknown'
+          },
+          { 
+            key: 'viewCount', 
+            label: 'Vues', 
+            width: '80px', 
+            align: 'center',
+            render: (val) => val || 0
+          },
           {
             key: 'reports',
             label: 'Signalements',
             width: '100px',
             align: 'center',
-            render: (val) => (
+            render: () => (
               <AdminBadge
-                type={val > 0 ? 'red' : 'gray'}
-                label={val.toString()}
+                type="gray"
+                label="0"
                 size="sm"
               />
             ),
           },
-          { key: 'createdAt', label: 'Date', width: '100px' },
+          { 
+            key: 'createdAt', 
+            label: 'Date', 
+            width: '100px',
+            render: (val) => new Date(val).toLocaleDateString('fr-FR')
+          },
           {
             key: 'status',
             label: 'Statut',

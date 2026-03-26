@@ -1,33 +1,48 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import AdminTable from '@/src/components/admin/AdminTable';
 import AdminBadge from '@/src/components/admin/AdminBadge';
 import AdminModal from '@/src/components/admin/AdminModal';
-
-const MOCK_USERS = [
-  { id: 1, username: 'john_doe', email: 'john@example.com', role: 'user', score: 1250, isActive: true, createdAt: '2024-01-15' },
-  { id: 2, username: 'jane_smith', email: 'jane@example.com', role: 'moderator', score: 3400, isActive: true, createdAt: '2024-06-20' },
-  { id: 3, username: 'admin_agora', email: 'admin@agora.com', role: 'admin', score: 5000, isActive: true, createdAt: '2024-01-01' },
-  { id: 4, username: 'banned_user', email: 'banned@example.com', role: 'user', score: 0, isActive: false, createdAt: '2025-03-01' },
-  { id: 5, username: 'creator_one', email: 'creator@example.com', role: 'user', score: 2100, isActive: true, createdAt: '2024-08-10' },
-];
+import { adminAPI } from '@/lib/api';
 
 export default function UsersPage() {
   const [filter, setFilter] = useState<string>('all');
   const [search, setSearch] = useState('');
   const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [users, setUsers] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [total, setTotal] = useState(0);
   const [actionModal, setActionModal] = useState<{ type: 'ban' | 'unban' | 'role' | null; user: any | null }>({
     type: null,
     user: null,
   });
 
-  const filteredUsers = MOCK_USERS.filter((user) => {
-    if (filter === 'banned') return !user.isActive;
-    if (filter === 'moderator') return user.role === 'moderator';
-    if (filter === 'admin') return user.role === 'admin';
-    return true;
-  }).filter((user) =>
+  useEffect(() => {
+    fetchUsers();
+  }, [filter]);
+
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      const params: any = { page: 1, limit: 100 };
+      if (filter === 'banned') params.status = 'banned';
+      if (filter === 'moderator') params.role = 'moderator';
+      if (filter === 'admin') params.role = 'admin';
+
+      const response = await adminAPI.getUsers(params);
+      setUsers(response.data || []);
+      setTotal(response.meta?.total || 0);
+    } catch (error) {
+      console.error('Error fetching users:', error);
+      setUsers([]);
+      setTotal(0);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredUsers = users.filter((user) =>
     user.username.toLowerCase().includes(search.toLowerCase()) ||
     user.email.toLowerCase().includes(search.toLowerCase())
   );
@@ -40,7 +55,7 @@ export default function UsersPage() {
           Utilisateurs
         </h1>
         <p style={{ fontSize: '13px', color: '#9ca3af', margin: 0 }}>
-          {MOCK_USERS.length} utilisateurs total
+          {loading ? 'Chargement...' : `${total} utilisateurs total`}
         </p>
       </div>
 

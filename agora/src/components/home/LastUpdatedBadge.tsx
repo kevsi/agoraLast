@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 
 interface LastUpdatedBadgeProps {
   lastUpdated: Date | null;
@@ -24,19 +24,8 @@ function formatTimeAgo(date: Date): string {
 }
 
 export function LastUpdatedBadge({ lastUpdated, isRefreshing }: LastUpdatedBadgeProps) {
-  const [timeAgo, setTimeAgo] = useState<string>('');
-
-  useEffect(() => {
-    if (!lastUpdated) return;
-
-    setTimeAgo(formatTimeAgo(lastUpdated));
-
-    const interval = setInterval(() => {
-      setTimeAgo(formatTimeAgo(lastUpdated));
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [lastUpdated]);
+  // Compute timeAgo from lastUpdated (formatTimeAgo uses Date.now() internally for dynamic updates)
+  const timeAgo = lastUpdated ? formatTimeAgo(lastUpdated) : '';
 
   return (
     <div className="flex items-center gap-2 text-xs text-[#555]">

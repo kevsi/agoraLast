@@ -16,18 +16,23 @@ export default function AdminLoginPage() {
     setLoading(true);
 
     try {
-      // Mock login - replace with real API call
-      if (email === 'admin@agora.com' && password === 'password') {
-        localStorage.setItem('admin_token', 'mock_token_12345');
-        localStorage.setItem('admin_user', JSON.stringify({
-          id: 1,
-          username: 'admin_agora',
-          email: 'admin@agora.com',
-          role: 'admin',
-        }));
+      // Real API call for admin login
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        localStorage.setItem('admin_token', data.token);
+        localStorage.setItem('admin_user', JSON.stringify(data.user));
         router.push('/admin');
       } else {
-        setError('Email ou mot de passe incorrect');
+        const errorData = await response.json();
+        setError(errorData.message || 'Email ou mot de passe incorrect');
       }
     } catch (err) {
       setError('Erreur lors de la connexion');
@@ -268,7 +273,7 @@ export default function AdminLoginPage() {
               </button>
             </form>
 
-            {/* Demo credentials */}
+            {/* Help text */}
             <p
               style={{
                 fontSize: '11px',
@@ -279,7 +284,7 @@ export default function AdminLoginPage() {
                 borderTop: '1px solid #f0f0f5',
               }}
             >
-              Demo: admin@agora.com / password
+              Contactez un administrateur pour accéder à cette interface
             </p>
           </div>
         </div>

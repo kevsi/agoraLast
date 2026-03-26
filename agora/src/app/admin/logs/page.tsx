@@ -1,59 +1,43 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import AdminTable from '@/src/components/admin/AdminTable';
 import AdminBadge from '@/src/components/admin/AdminBadge';
+import { adminAPI } from '@/lib/api';
 
-const MOCK_LOGS = [
-  {
-    id: 1,
-    admin: 'admin_agora',
-    action: 'Suppression d\'article',
-    target: 'Article: "Les enjeux du débat"',
-    details: 'Contenu signalé comme désinformation',
-    date: '2024-01-15 15:30',
-  },
-  {
-    id: 2,
-    admin: 'moderator_1',
-    action: 'Ban utilisateur',
-    target: 'Utilisateur: @spam_user',
-    details: 'Harcèlement répété',
-    date: '2024-01-15 14:20',
-  },
-  {
-    id: 3,
-    admin: 'admin_agora',
-    action: 'Édition article',
-    target: 'Article: "Système de votes"',
-    details: 'Correction de contenu',
-    date: '2024-01-15 13:15',
-  },
-  {
-    id: 4,
-    admin: 'moderator_2',
-    action: 'Avertissement commentaire',
-    target: 'Commentaire ID: 4521',
-    details: 'Langage inapproprié détecté',
-    date: '2024-01-15 11:45',
-  },
-  {
-    id: 5,
-    admin: 'admin_agora',
-    action: 'Changement rôle',
-    target: 'Utilisateur: @new_mod',
-    details: 'Promotion en modérateur',
-    date: '2024-01-15 10:30',
-  },
-  {
-    id: 6,
-    admin: 'moderator_1',
-    action: 'Suppression commentaire',
-    target: 'Commentaire ID: 4520',
-    details: 'Spam détecté',
-    date: '2024-01-14 19:20',
-  },
-];
+export default function LogsPage() {
+  const [adminFilter, setAdminFilter] = useState('Tous');
+  const [actionFilter, setActionFilter] = useState('Tous');
+  const [logs, setLogs] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [admins, setAdmins] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetchLogs();
+  }, [adminFilter, actionFilter]);
+
+  const fetchLogs = async () => {
+    try {
+      setLoading(true);
+      const params: any = { page: 1, limit: 100 };
+      if (adminFilter !== 'Tous') params.adminId = admins.find(a => a.username === adminFilter)?.id;
+      if (actionFilter !== 'Tous') params.action = actionFilter;
+      
+      const response = await adminAPI.getLogs(params);
+      setLogs(response.data || []);
+    } catch (error) {
+      console.error('Error fetching logs:', error);
+      setLogs([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredLogs = logs.filter((log) => {
+    const matchAdmin = adminFilter === 'Tous' || log.admin === adminFilter;
+    const matchAction = actionFilter === 'Tous' || log.action === actionFilter;
+    return matchAdmin && matchAction;
+  });
 
 const ACTION_COLORS: Record<string, 'red' | 'orange' | 'blue' | 'green'> = {
   'Suppression d\'article': 'red',
@@ -64,12 +48,9 @@ const ACTION_COLORS: Record<string, 'red' | 'orange' | 'blue' | 'green'> = {
   'Suppression commentaire': 'red',
 };
 
-export default function LogsPage() {
-  const [adminFilter, setAdminFilter] = useState('Tous');
-  const [actionFilter, setActionFilter] = useState('Tous');
   const [periodFilter, setPeriodFilter] = useState('7d');
 
-  const admins = ['Tous', 'admin_agora', 'moderator_1', 'moderator_2'];
+  const adminOptions = ['Tous', ...admins.map(a => a.username)];
   const actions = [
     'Tous',
     'Suppression d\'article',
@@ -80,12 +61,6 @@ export default function LogsPage() {
     'Suppression commentaire',
   ];
 
-  const filteredLogs = MOCK_LOGS.filter((log) => {
-    const matchAdmin = adminFilter === 'Tous' || log.admin === adminFilter;
-    const matchAction = actionFilter === 'Tous' || log.action === actionFilter;
-    return matchAdmin && matchAction;
-  });
-
   return (
     <div>
       {/* Header */}
@@ -94,7 +69,7 @@ export default function LogsPage() {
           Journaux d'activité
         </h1>
         <p style={{ fontSize: '13px', color: '#9ca3af', margin: 0 }}>
-          Historique de toutes les actions effectuées par les administrateurs
+          {loading ? 'Chargement...' : `${filteredLogs.length} actions trouvées`}
         </p>
       </div>
 
@@ -126,7 +101,7 @@ export default function LogsPage() {
               cursor: 'pointer',
             }}
           >
-            {admins.map((admin) => (
+            {adminOptions.map((admin) => (
               <option key={admin} value={admin}>
                 {admin === 'Tous' ? 'Tous les admins' : admin}
               </option>
@@ -282,8 +257,7 @@ export default function LogsPage() {
       {/* Results count */}
       <div style={{ marginTop: '16px' }}>
         <p style={{ fontSize: '12px', color: '#9ca3af', margin: 0 }}>
-          {filteredLogs.length} entrée{filteredLogs.length !== 1 ? 's' : ''} affich
-ée{filteredLogs.length !== 1 ? 's' : ''}
+          {loading ? 'Chargement...' : `${filteredLogs.length} entrée${filteredLogs.length !== 1 ? 's' : ''} affichée${filteredLogs.length !== 1 ? 's' : ''}`}
         </p>
       </div>
     </div>

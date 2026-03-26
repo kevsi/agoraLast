@@ -1,29 +1,61 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { db } from '../../db';
 import { notifications } from '../../db/schema';
-import { eq, desc, and } from 'drizzle-orm';
+import { eq, desc, and, sql } from 'drizzle-orm';
 
 @Injectable()
 export class NotificationsService {
   async findByUser(userId: number, page = 1, limit = 10) {
     const offset = (page - 1) * limit;
-    const all = await db.select().from(notifications)
+
+    // Get the data
+    const all = await db
+      .select()
+      .from(notifications)
       .where(eq(notifications.userId, userId))
       .orderBy(desc(notifications.createdAt))
       .limit(limit)
       .offset(offset);
-    return { data: all, meta: { total: all.length, page, limit, totalPages: Math.ceil(all.length / limit) } };
+
+    // Get total count for proper pagination
+    const [{ total }] = await db
+      .select({ total: sql<number>`count(*)::int` })
+      .from(notifications)
+      .where(eq(notifications.userId, userId));
+
+    return {
+      data: all,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
   }
 
   async findOne(id: number) {
-    const notification = await db.select().from(notifications).where(eq(notifications.id, id)).limit(1);
-    if (!notification.length) throw new NotFoundException(`Notification with ID ${id} not found`);
+    const notification = await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.id, id))
+      .limit(1);
+    if (!notification.length)
+      throw new NotFoundException(`Notification with ID ${id} not found`);
     return notification[0];
   }
 
   async create(data: {
     userId: number;
-    type: 'comment' | 'reply' | 'vote' | 'reaction' | 'mention' | 'follow' | 'signalement' | 'system';
+    type:
+      | 'comment'
+      | 'reply'
+      | 'vote'
+      | 'reaction'
+      | 'mention'
+      | 'follow'
+      | 'signalement'
+      | 'system';
     title: string;
     message: string;
     link?: string;
@@ -48,15 +80,21 @@ export class NotificationsService {
   }
 
   async markAsRead(id: number, userId: number) {
-    const updated = await db.update(notifications)
+    const updated = await db
+      .update(notifications)
       .set({ status: 'read' as any })
       .where(and(eq(notifications.id, id), eq(notifications.userId, userId)))
       .returning();
-    if (!updated.length) throw new NotFoundException(`Notification with ID ${id} not found`);
+    if (!updated.length)
+      throw new NotFoundException(`Notification with ID ${id} not found`);
     return updated[0];
   }
 
   async markAllAsRead(userId: number) {
-    return db.update(notifications).set({ status: 'read' as any }).where(eq(notifications.userId, userId)).returning();
+    return db
+      .update(notifications)
+      .set({ status: 'read' as any })
+      .where(eq(notifications.userId, userId))
+      .returning();
   }
 }

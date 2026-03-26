@@ -35,15 +35,15 @@ export default function ClientLayout({ children }: ClientLayoutProps) {
 
   // Déterminer le sidebar en fonction de la page
   const getSidebar = () => {
+    // Sidebar uniquement pour les sections principales
     if (pathname.startsWith('/pulse')) return <PulseSidebar />;
     if (pathname.startsWith('/savoir')) return <SavoirSidebar />;
     if (pathname.startsWith('/avis')) return <AvisSidebar />;
     if (pathname.startsWith('/place')) return <PlaceSidebar />;
     if (pathname.startsWith('/forum')) return <ForumSidebar />;
-    // Pages sans sidebar dédié: auth, home, etc
-    if (pathname.startsWith('/auth') || pathname === '/') return null;
-    // DefaultSidebar pour les autres pages
-    return <DefaultSidebar />;
+    
+    // Toutes les autres pages sans sidebar
+    return null;
   };
 
   const sidebar = getSidebar();

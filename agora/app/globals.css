@@ -247,6 +247,14 @@ ANIMATIONS
 .glow-place { box-shadow: 0 0 20px var(--place); }
 .glow-forum { box-shadow: 0 0 20px var(--forum); }
 
+/* Trending Cards */
+.trending-card {
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
 .backdrop-blur-glass {
   backdrop-filter: blur(20px);
   background: rgba(3, 7, 18, 0.8);

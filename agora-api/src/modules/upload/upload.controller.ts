@@ -9,8 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { extname } from 'path';
+import { memoryStorage } from 'multer';
 import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
 import { UploadService } from './upload.service';
 
@@ -21,16 +20,11 @@ export class UploadController {
 
   @Post('image')
   @UseInterceptors(
-    FileInterceptor('image', {
-      storage: diskStorage({
-        destination: './temp',
-        filename: (req, file, cb) => {
-          const unique = Date.now() + '-' + Math.round(Math.random() * 1e9);
-          cb(null, unique + extname(file.originalname));
-        },
-      }),
+    FileInterceptor('file', {
+      storage: memoryStorage(),
       limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
       fileFilter: (req, file, cb) => {
+        console.log('UPLOAD fileFilter:', file.mimetype, file.originalname);
         const allowedMimes = [
           'image/jpeg',
           'image/png',
@@ -40,24 +34,21 @@ export class UploadController {
         if (!allowedMimes.includes(file.mimetype)) {
           return cb(
             new BadRequestException(
-              'Format non supporté. JPG, PNG, WebP ou GIF uniquement.'
+              'Format non supporté. JPG, PNG, WebP ou GIF uniquement.',
             ),
-            false
+            false,
           );
         }
         cb(null, true);
       },
-    })
+    }),
   )
   async uploadImage(@UploadedFile() file: Express.Multer.File) {
     if (!file) {
       throw new BadRequestException('Aucun fichier reçu');
     }
 
-    const result = await this.uploadService.uploadFromFile(
-      file,
-      'articles',
-    );
+    const result = await this.uploadService.uploadImage(file);
 
     return {
       url: result.url,
@@ -66,17 +57,12 @@ export class UploadController {
   }
 
   @Post('image-url')
-  async uploadImageFromUrl(
-    @Body() body: { url: string },
-  ) {
+  async uploadImageFromUrl(@Body() body: { url: string }) {
     if (!body.url || typeof body.url !== 'string') {
       throw new BadRequestException('URL invalide');
     }
 
-    const result = await this.uploadService.uploadFromUrl(
-      body.url,
-      'articles',
-    );
+    const result = await this.uploadService.uploadFromUrl(body.url, 'articles');
 
     return {
       url: result.url,
@@ -85,9 +71,7 @@ export class UploadController {
   }
 
   @Delete('image')
-  async deleteImage(
-    @Body() body: { publicId: string },
-  ) {
+  async deleteImage(@Body() body: { publicId: string }) {
     if (!body.publicId || typeof body.publicId !== 'string') {
       throw new BadRequestException('publicId invalide');
     }

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 
 const links = [
+  { label: 'Explorer', href: '/articles' },
   { label: 'Pulse', href: '/pulse' },
   { label: 'Savoir', href: '/savoir' },
   { label: 'Avis', href: '/avis' },

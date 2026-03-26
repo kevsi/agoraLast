@@ -1,124 +1,207 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { db } from '../../db';
-import { users } from '../../db/schema';
-import { eq, like, or, sql, SQL } from 'drizzle-orm';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  InternalServerErrorException,
+} from '@nestjs/common';
+import { db, schema } from '../../db';
+import { eq, and, desc, sql, count, ne } from 'drizzle-orm';
+import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
-interface CreateUserDto {
-  username: string;
-  email: string;
-  password: string;
-}
+const { users } = schema;
 
 @Injectable()
 export class UsersService {
-  async create(createUserDto: CreateUserDto) {
-    const created = await db
-      .insert(users)
-      .values({
-        username: createUserDto.username,
-        email: createUserDto.email,
-        password: createUserDto.password,
-      })
-      .returning();
-    
-    return created[0];
-  }
-
-  async findAll(page = 1, limit = 10, search?: string) {
+  async findAll(page = 1, limit = 10, role?: string) {
+    limit = Math.min(limit, 50);
     const offset = (page - 1) * limit;
-    
-    // Build WHERE clause for search
-    let whereClause: SQL | undefined = undefined;
-    if (search && search.trim()) {
-      const searchPattern = `%${search.trim()}%`;
-      whereClause = or(
-        like(users.username, searchPattern),
-        like(users.email, searchPattern),
-        like(users.displayName, searchPattern)
-      );
-    }
+    const whereClause = role ? eq(users.role, role as any) : undefined;
 
-    // Query users
     const allUsers = await db
       .select({
         id: users.id,
         username: users.username,
         email: users.email,
-        displayName: users.displayName,
         avatar: users.avatar,
-        score: users.score,
+        role: users.role,
+        reputation: users.reputation,
+        isActive: users.isActive,
+        location: users.location,
+        createdAt: users.createdAt,
       })
       .from(users)
       .where(whereClause)
+      .orderBy(desc(users.reputation))
       .limit(limit)
       .offset(offset);
 
-    // Count total
     const [{ total }] = await db
       .select({ total: sql<number>`count(*)::int` })
       .from(users)
       .where(whereClause);
-    
+
     return {
       data: allUsers,
       meta: {
-        total: total || 0,
+        total,
         page,
         limit,
-        totalPages: Math.ceil((total || 0) / limit),
+        totalPages: Math.ceil(total / limit),
       },
     };
   }
 
   async findOne(id: number) {
     const user = await db.select().from(users).where(eq(users.id, id)).limit(1);
+
     if (!user.length) {
-      throw new NotFoundException(`User with ID ${id} not found`);
+      return null;
     }
+
     return user[0];
   }
 
   async findByUsername(username: string) {
-    const user = await db.select().from(users).where(eq(users.username, username)).limit(1);
+    const user = await db
+      .select()
+      .from(users)
+      .where(eq(users.username, username))
+      .limit(1);
+
     if (!user.length) {
-      throw new NotFoundException(`User ${username} not found`);
+      return null;
     }
+
     return user[0];
   }
 
   async findByEmail(email: string) {
-    const user = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    const user = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+
     if (!user.length) {
       return null;
     }
+
     return user[0];
   }
 
+  async create(createUserDto: CreateUserDto) {
+    // Check if username or email already exists
+    const existingUser = await db
+      .select()
+      .from(users)
+      .where(
+        and(
+          eq(users.username, createUserDto.username),
+          eq(users.email, createUserDto.email),
+        ),
+      )
+      .limit(1);
+
+    if (existingUser.length) {
+      throw new BadRequestException('Username or email already exists');
+    }
+
+    const [newUser] = await db
+      .insert(users)
+      .values({
+        username: createUserDto.username,
+        email: createUserDto.email,
+        password: createUserDto.password, // Should be hashed in auth service
+        role: (createUserDto.role || 'user') as 'user' | 'moderator' | 'admin',
+        reputation: 0,
+        isActive: true,
+        location: createUserDto.location,
+      })
+      .returning();
+
+    // Remove password from response
+    const { password, ...userWithoutPassword } = newUser;
+    return userWithoutPassword;
+  }
+
   async update(id: number, updateUserDto: UpdateUserDto) {
-    const updated = await db
+    const existing = await this.findOne(id);
+
+    // Check if username or email already exists (excluding current user)
+    if (updateUserDto.username || updateUserDto.email) {
+      // Check username conflict: any user with same username but DIFFERENT id
+      if (updateUserDto.username) {
+        const existingUsername = await db
+          .select()
+          .from(users)
+          .where(
+            and(eq(users.username, updateUserDto.username), ne(users.id, id)),
+          )
+          .limit(1);
+
+        if (existingUsername.length) {
+          throw new BadRequestException('Username already exists');
+        }
+      }
+
+      // Check email conflict: any user with same email but DIFFERENT id
+      if (updateUserDto.email) {
+        const existingEmail = await db
+          .select()
+          .from(users)
+          .where(and(eq(users.email, updateUserDto.email), ne(users.id, id)))
+          .limit(1);
+
+        if (existingEmail.length) {
+          throw new BadRequestException('Email already exists');
+        }
+      }
+    }
+
+    const [updatedUser] = await db
       .update(users)
-      .set({ ...updateUserDto, updatedAt: new Date() })
+      .set({
+        ...updateUserDto,
+        updatedAt: new Date(),
+      })
       .where(eq(users.id, id))
       .returning();
-    
-    if (!updated.length) {
-      throw new NotFoundException(`User with ID ${id} not found`);
-    }
-    return updated[0];
+
+    // Remove password from response
+    const { password, ...userWithoutPassword } = updatedUser;
+    return userWithoutPassword;
   }
 
   async remove(id: number) {
-    const deleted = await db.delete(users).where(eq(users.id, id)).returning();
-    if (!deleted.length) {
-      throw new NotFoundException(`User with ID ${id} not found`);
-    }
-    return deleted[0];
+    const existing = await this.findOne(id);
+
+    await db.delete(users).where(eq(users.id, id));
+
+    return { message: 'User deleted successfully' };
   }
 
   async updateReputation(userId: number, delta: number) {
-    const user = await this.findOne(userId);
-    const newScore = Math.max(0, (user.score || 0) + delta);
-    return this.update(userId, { score: newScore } as any);
+    const [updatedUser] = await db
+      .update(users)
+      .set({
+        reputation: sql`${users.reputation} + ${delta}`,
+      })
+      .where(eq(users.id, userId))
+      .returning();
+
+    if (!updatedUser) {
+      throw new NotFoundException(`User with ID ${userId} not found`);
+    }
+
+    return updatedUser;
+  }
+
+  async incrementReputation(userId: number) {
+    return this.updateReputation(userId, 1);
+  }
+
+  async decrementReputation(userId: number) {
+    return this.updateReputation(userId, -1);
   }
 }

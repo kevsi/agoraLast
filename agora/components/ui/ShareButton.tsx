@@ -41,6 +41,7 @@ export default function ShareButton({
 }: ShareButtonProps) {
   const [showPanel, setShowPanel] = useState(false);
   const [shares, setShares] = useState(sharesCount);
+  const [isHovered, setIsHovered] = useState(false);
 
   const isSmall = size === 'sm';
 
@@ -48,18 +49,42 @@ export default function ShareButton({
     <>
       <button
         onClickCapture={() => setShowPanel(true)}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
         className={`
-          flex items-center gap-2 text-[#6b7280] hover:text-white 
-          transition-colors rounded-lg
-          ${isSmall ? 'p-1.5 hover:bg-[#1a1a1a]' : 'px-3 py-2 hover:bg-[#0a0a0a] border border-[#1f1f1f]'}
+          relative flex items-center gap-2 text-gray-400 hover:text-white
+          transition-all duration-300 rounded-xl
+          ${isSmall 
+            ? 'p-2 hover:bg-gradient-to-r hover:from-yellow-400/20 hover:to-yellow-500/20 hover:border-yellow-400/30 border border-transparent' 
+            : 'px-4 py-2.5 bg-gradient-to-r from-gray-800/50 to-gray-900/50 hover:from-yellow-400/20 hover:to-yellow-500/20 border border-gray-700/50 hover:border-yellow-400/30'
+          }
+          ${isHovered ? 'scale-105 shadow-lg shadow-yellow-400/10' : 'scale-100'}
         `}
-        title="Partager"
+        title="Partager cet article"
       >
-        <span className="text-lg">🔗</span>
+        {/* Icône animée */}
+        <span className={`text-lg transition-transform duration-300 ${isHovered ? 'rotate-12 scale-110' : 'rotate-0 scale-100'}`}>
+          �
+        </span>
+        
         {!isSmall && (
           <>
             <span className="font-medium text-sm">Partager</span>
-            {shares > 0 && <span className="text-xs text-[#4b5563]">{shares}</span>}
+            
+            {/* Badge de partage avec animation */}
+            {shares > 0 && (
+              <span className="relative">
+                <span className="absolute -top-1 -right-1 w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></span>
+                <span className="text-xs text-gray-500 font-medium">
+                  {shares > 999 ? `${Math.floor(shares / 1000)}k` : shares}
+                </span>
+              </span>
+            )}
+            
+            {/* Effet de brillance au hover */}
+            {isHovered && (
+              <span className="absolute inset-0 rounded-xl bg-gradient-to-r from-yellow-400/20 to-transparent animate-pulse"></span>
+            )}
           </>
         )}
       </button>

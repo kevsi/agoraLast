@@ -34,6 +34,26 @@ export function useLiveFeed({
   const { socket, connected } = useSocket()
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
+  // ─── POLLING — callback ────────────────────────
+  const pollForUpdates = useCallback(async () => {
+    // Pause si l'onglet est caché (économie ressources)
+    if (document.hidden) return
+    try {
+      const fresh = await fetchFn()
+      const current = articles
+      const actuallyNew = fresh.filter(
+        a => !current.find(c => String(c.id) === String(a.id))
+      )
+      if (actuallyNew.length > 0) {
+        setNewArticles(prev => [...actuallyNew, ...prev])
+        setNewCount(prev => prev + actuallyNew.length)
+        setLastFetch(new Date())
+      }
+    } catch (err) {
+      console.warn('[useLiveFeed] Erreur polling :', err)
+    }
+  }, [articles, fetchFn])
+
   // ─── SOCKET.IO — push immédiat ───────────
   useEffect(() => {
     if (!socket) return
@@ -69,26 +89,7 @@ export function useLiveFeed({
     return () => {
       if (pollingRef.current) clearInterval(pollingRef.current)
     }
-  }, [connected, pollingInterval])
-
-  const pollForUpdates = useCallback(async () => {
-    // Pause si l'onglet est caché (économie ressources)
-    if (document.hidden) return
-    try {
-      const fresh = await fetchFn()
-      const current = articles
-      const actuallyNew = fresh.filter(
-        a => !current.find(c => String(c.id) === String(a.id))
-      )
-      if (actuallyNew.length > 0) {
-        setNewArticles(prev => [...actuallyNew, ...prev])
-        setNewCount(prev => prev + actuallyNew.length)
-        setLastFetch(new Date())
-      }
-    } catch (err) {
-      console.warn('[useLiveFeed] Erreur polling :', err)
-    }
-  }, [articles, fetchFn])
+  }, [connected, pollingInterval, pollForUpdates])
 
   // ─── CHARGER LES NOUVEAUX ────────────────
   const loadNewArticles = useCallback(() => {

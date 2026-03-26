@@ -62,6 +62,60 @@ export function ArticleAuthor({
     );
   }
 
+  // Article externe sans sourceName → fallback
+  if (article.isExternal) {
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', gap: sm ? 5 : 8 }}>
+        <div
+          style={{
+            width: sm ? 20 : 28,
+            height: sm ? 20 : 28,
+            borderRadius: '50%',
+            background: '#374151',
+            color: 'white',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: sm ? 9 : 11,
+            fontWeight: 800,
+          }}
+        >
+          📰
+        </div>
+        <span style={{ color: '#9ca3af', fontSize: fs, fontWeight: 600 }}>
+          Source externe
+        </span>
+        <span style={{ color: '#374151', fontSize: 11 }}>·</span>
+        <span style={{ color: '#4b5563', fontSize: sm ? 11 : 12 }}>
+          {dateRelative(article.publishedAt ?? article.createdAt)}
+        </span>
+        {article.sourceUrl && (
+          <>
+            <span style={{ color: '#374151', fontSize: 11 }}>·</span>
+            <a
+              href={article.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                color: '#6b7280',
+                fontSize: sm ? 11 : 12,
+                textDecoration: 'none',
+              }}
+              onMouseEnter={(e) =>
+                ((e.currentTarget as HTMLAnchorElement).style.color = '#facc15')
+              }
+              onMouseLeave={(e) =>
+                ((e.currentTarget as HTMLAnchorElement).style.color = '#6b7280')
+              }
+            >
+              Source ↗
+            </a>
+          </>
+        )}
+      </div>
+    );
+  }
+
   // Article AGORA → affiche l'auteur
   if (article.author) {
     return (
@@ -108,9 +162,42 @@ export function ArticleAuthor({
     );
   }
 
-  return (
-    <span style={{ color: '#4b5563', fontSize: 12 }}>
-      {dateRelative(article.createdAt)}
-    </span>
-  );
+  // Article AGORA sans auteur → affiche info générique
+  if (!article.author && !article.isExternal) {
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', gap: sm ? 5 : 8 }}>
+        <div
+          style={{
+            width: sm ? 20 : 28,
+            height: sm ? 20 : 28,
+            borderRadius: '50%',
+            background: 'linear-gradient(135deg, #facc15, #f59e0b)',
+            color: '#030305',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: sm ? 9 : 11,
+            fontWeight: 800,
+          }}
+        >
+          AG
+        </div>
+        <span style={{ color: 'white', fontSize: fs, fontWeight: 700 }}>
+          AGORA
+        </span>
+        <span style={{ color: '#374151', fontSize: 11 }}>·</span>
+        <span style={{ color: '#4b5563', fontSize: sm ? 11 : 12 }}>
+          {dateRelative(article.createdAt)}
+        </span>
+        {article.sourceName && article.sourceName !== 'Test System' && (
+          <>
+            <span style={{ color: '#374151', fontSize: 11 }}>·</span>
+            <span style={{ color: '#9ca3af', fontSize: sm ? 11 : 12 }}>
+              {article.sourceName}
+            </span>
+          </>
+        )}
+      </div>
+    );
+  }
 }

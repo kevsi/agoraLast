@@ -12,5 +12,7 @@ export const createRedisClient = () => {
     port: redisConfig.port,
     password: redisConfig.password,
     lazyConnect: true,
+    maxRetriesPerRequest: 1,
+    connectTimeout: 3000,
   });
 };

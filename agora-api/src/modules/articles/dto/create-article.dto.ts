@@ -1,4 +1,12 @@
-import { IsString, IsOptional, IsEnum, IsNumber, IsUrl, Allow } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsEnum,
+  IsNumber,
+  IsUrl,
+  Allow,
+  IsArray,
+} from 'class-validator';
 
 export enum ArticleType {
   ARTICLE = 'article',
@@ -45,4 +53,26 @@ export class CreateArticleDto {
   @IsOptional()
   @Allow()
   authorId?: number;
+
+  // Champs additionnels envoyés par le frontend
+  @IsOptional()
+  @IsNumber()
+  id?: number; // draftId pour mise à jour
+
+  @IsOptional()
+  @IsString()
+  status?: string; // 'draft' | 'published'
+
+  @IsOptional()
+  @IsString()
+  readTime?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  tags?: string[];
+
+  @IsOptional()
+  @IsString()
+  category?: string;
 }

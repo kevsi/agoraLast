@@ -1,4 +1,11 @@
-import { IsString, IsOptional, IsEnum, IsEmail, IsArray, Allow } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsEnum,
+  IsEmail,
+  IsArray,
+  Allow,
+} from 'class-validator';
 
 export enum AnnonceCategory {
   SALE = 'sale',

@@ -1,17 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import AdminTable from '@/src/components/admin/AdminTable';
 import AdminBadge from '@/src/components/admin/AdminBadge';
 import AdminModal from '@/src/components/admin/AdminModal';
-
-const MOCK_SIGNALEMENTS = [
-  { id: 1, type: 'article', content: 'Article IA', reason: 'Désinformation', reportedBy: 'marc_dupont', createdAt: '12.03.2026', status: 'pending' },
-  { id: 2, type: 'annonce', content: 'Annonce emploi', reason: 'Spam', reportedBy: 'sarah_k', createdAt: '12.03.2026', status: 'resolved' },
-  { id: 3, type: 'comment', content: 'Commentaire débat', reason: 'Harcèlement', reportedBy: 'le_pierre', createdAt: '11.03.2026', status: 'pending' },
-  { id: 4, type: 'article', content: 'Tuto React', reason: 'Plagiat', reportedBy: 'amira_b', createdAt: '11.03.2026', status: 'pending' },
-  { id: 5, type: 'comment', content: 'Insulte forum', reason: 'Insultes', reportedBy: 'tom_web', createdAt: '10.03.2026', status: 'resolved' },
-];
+import { adminAPI } from '@/lib/api';
 
 const REASON_COLORS: Record<string, string> = {
   'Désinformation': 'orange',
@@ -24,13 +17,35 @@ const REASON_COLORS: Record<string, string> = {
 export default function SignalementsPage() {
   const [tab, setTab] = useState<'pending' | 'resolved'>('pending');
   const [selectedSignalement, setSelectedSignalement] = useState<any>(null);
+  const [signalements, setSignalements] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [total, setTotal] = useState(0);
   const [actionModal, setActionModal] = useState<{ type: 'ignore' | 'warn' | 'remove' | null }>({ type: null });
 
-  const filteredSignalements = MOCK_SIGNALEMENTS.filter((s) =>
-    tab === 'pending' ? s.status === 'pending' : s.status === 'resolved'
-  );
+  useEffect(() => {
+    fetchSignalements();
+  }, [tab]);
 
-  const pendingCount = MOCK_SIGNALEMENTS.filter((s) => s.status === 'pending').length;
+  const fetchSignalements = async () => {
+    try {
+      setLoading(true);
+      const params: any = { page: 1, limit: 100 };
+      if (tab === 'pending') params.status = 'pending';
+      if (tab === 'resolved') params.status = 'resolved';
+      
+      const response = await adminAPI.getSignalements(params);
+      setSignalements(response.data || []);
+      setTotal(response.meta?.total || 0);
+    } catch (error) {
+      console.error('Error fetching signalements:', error);
+      setSignalements([]);
+      setTotal(0);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const pendingCount = tab === 'pending' ? total : 0;
 
   return (
     <div>
@@ -40,7 +55,7 @@ export default function SignalementsPage() {
           Signalements
         </h1>
         <p style={{ fontSize: '13px', color: '#9ca3af', margin: 0 }}>
-          {pendingCount} signalements en attente
+          {loading ? 'Chargement...' : `${pendingCount} signalements en attente`}
         </p>
       </div>
 
@@ -185,7 +200,7 @@ export default function SignalementsPage() {
             ),
           },
         ]}
-        data={filteredSignalements}
+        data={signalements}
       />
 
       {/* Modal */}

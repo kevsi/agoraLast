@@ -10,10 +10,15 @@ export class AdminLoggerMiddleware implements NestMiddleware {
       const adminId = (req as any).user?.id || 'anonymous';
       const method = req.method;
       const url = req.url;
-      const ip = req.ip || (req.headers['x-forwarded-for'] as string)?.split(',')[0] || 'unknown';
+      const ip =
+        req.ip ||
+        (req.headers['x-forwarded-for'] as string)?.split(',')[0] ||
+        'unknown';
       const userAgent = req.headers['user-agent'] || 'unknown';
 
-      console.log(`[ADMIN] ${timestamp} | Admin: ${adminId} | ${method} ${url} | IP: ${ip} | UA: ${userAgent.substring(0, 50)}`);
+      console.log(
+        `[ADMIN] ${timestamp} | Admin: ${adminId} | ${method} ${url} | IP: ${ip} | UA: ${userAgent.substring(0, 50)}`,
+      );
     }
     next();
   }

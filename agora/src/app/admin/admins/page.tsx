@@ -1,20 +1,34 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import AdminTable from '@/src/components/admin/AdminTable';
 import AdminBadge from '@/src/components/admin/AdminBadge';
 import AdminModal from '@/src/components/admin/AdminModal';
-
-const MOCK_ADMINS = [
-  { id: 1, username: 'admin_agora', email: 'admin@agora.com', role: 'admin', createdAt: '2024-01-01' },
-  { id: 2, username: 'moderator_1', email: 'mod1@agora.com', role: 'moderator', createdAt: '2024-02-15' },
-  { id: 3, username: 'moderator_2', email: 'mod2@agora.com', role: 'moderator', createdAt: '2024-03-20' },
-];
+import { adminAPI } from '@/lib/api';
 
 export default function AdminsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [searchUser, setSearchUser] = useState('');
   const [selectedRole, setSelectedRole] = useState<'moderator' | 'admin'>('moderator');
+  const [admins, setAdmins] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchAdmins();
+  }, []);
+
+  const fetchAdmins = async () => {
+    try {
+      setLoading(true);
+      const response = await adminAPI.getAdmins();
+      setAdmins(response || []);
+    } catch (error) {
+      console.error('Error fetching admins:', error);
+      setAdmins([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div>
@@ -24,7 +38,7 @@ export default function AdminsPage() {
           Gestion des admins
         </h1>
         <p style={{ fontSize: '13px', color: '#9ca3af', margin: 0 }}>
-          Gérez les administrateurs et modérateurs de la plateforme
+          {loading ? 'Chargement...' : `${admins.length} administrateurs`}
         </p>
       </div>
 
@@ -203,7 +217,7 @@ export default function AdminsPage() {
             ),
           },
         ]}
-        data={MOCK_ADMINS}
+        data={admins}
       />
 
       {/* Modal */}

@@ -8,12 +8,9 @@ export class HallOfFameController {
 
   @Get()
   @Public()
-  async getHallOfFame(
-    @Query('period') period?: 'week' | 'month' | 'alltime',
-  ) {
-    const validPeriod = period && ['week', 'month', 'alltime'].includes(period)
-      ? period
-      : 'week';
+  async getHallOfFame(@Query('period') period?: 'week' | 'month' | 'alltime') {
+    const validPeriod =
+      period && ['week', 'month', 'alltime'].includes(period) ? period : 'week';
     return this.hallOfFameService.getHallOfFame(validPeriod);
   }
 }

@@ -1,4 +1,10 @@
-import { pgTable, serial, varchar, integer, timestamp } from 'drizzle-orm/pg-core';
+import {
+  pgTable,
+  serial,
+  varchar,
+  integer,
+  timestamp,
+} from 'drizzle-orm/pg-core';
 
 export const hallOfFameArchives = pgTable('hall_of_fame_archives', {
   id: serial('id').primaryKey(),

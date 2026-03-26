@@ -1,4 +1,11 @@
-import { IsString, IsInt, IsArray, IsDateString, IsOptional, ValidateNested } from 'class-validator';
+import {
+  IsString,
+  IsInt,
+  IsArray,
+  IsDateString,
+  IsOptional,
+  ValidateNested,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class ChoiceItemDto {

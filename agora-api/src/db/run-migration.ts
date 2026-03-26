@@ -4,7 +4,7 @@ const pool = new Pool({
   user: 'postgres',
   password: 'ALEX123',
   host: 'localhost',
-  port: 5432,
+  port: 5433,
   database: 'agora',
 });
 
@@ -75,10 +75,10 @@ async function runMigration() {
   const client = await pool.connect();
   try {
     console.log('[Migration] Starting database schema updates...');
-    
+
     // Execute the SQL
     await client.query(sql);
-    
+
     console.log('[Migration] ✅ All schema updates completed successfully!');
   } catch (error) {
     console.error('[Migration] ❌ Error executing migration:', error);

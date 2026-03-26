@@ -1,7 +1,20 @@
-import { pgTable, serial, varchar, text, timestamp, integer, boolean, pgEnum } from 'drizzle-orm/pg-core';
+import {
+  pgTable,
+  serial,
+  varchar,
+  text,
+  timestamp,
+  integer,
+  boolean,
+  pgEnum,
+} from 'drizzle-orm/pg-core';
 import { users } from './users.schema';
 
-export const debateStatusEnum = pgEnum('debate_status', ['open', 'closed', 'archived']);
+export const debateStatusEnum = pgEnum('debate_status', [
+  'open',
+  'closed',
+  'archived',
+]);
 export const argumentSideEnum = pgEnum('argument_side', ['pour', 'contre']);
 
 export const debates = pgTable('debates', {
@@ -9,7 +22,9 @@ export const debates = pgTable('debates', {
   title: varchar('title', { length: 255 }).notNull(),
   description: text('description'),
   status: debateStatusEnum('status').default('open').notNull(),
-  authorId: integer('author_id').references(() => users.id).notNull(),
+  authorId: integer('author_id')
+    .references(() => users.id)
+    .notNull(),
   viewCount: integer('view_count').default(0).notNull(),
   sharesCount: integer('shares_count').default(0).notNull(),
   pourCount: integer('pour_count').default(0).notNull(),
@@ -23,8 +38,12 @@ export const debateArguments = pgTable('arguments', {
   id: serial('id').primaryKey(),
   content: text('content').notNull(),
   side: argumentSideEnum('side').notNull(),
-  debateId: integer('debate_id').references(() => debates.id).notNull(),
-  authorId: integer('author_id').references(() => users.id).notNull(),
+  debateId: integer('debate_id')
+    .references(() => debates.id)
+    .notNull(),
+  authorId: integer('author_id')
+    .references(() => users.id)
+    .notNull(),
   isDeleted: boolean('is_deleted').default(false).notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),

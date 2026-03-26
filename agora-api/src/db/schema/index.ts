@@ -1,4 +1,6 @@
 export * from './users.schema';
+export * from './messages.schema';
+export * from './badges.schema';
 export * from './articles.schema';
 export * from './comments.schema';
 export * from './comment-likes.schema';
@@ -13,6 +15,8 @@ export * from './signalements.schema';
 export * from './notifications.schema';
 export * from './invitations.schema';
 export * from './admin-logs.schema';
+export * from './collections.schema';
+export * from './tags.schema';
 // Engagement features
 export * from './reliability-votes.schema';
 export * from './verdict-votes.schema';

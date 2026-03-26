@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Param, Body, UseGuards, Request, ParseIntPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Param,
+  Body,
+  UseGuards,
+  Request,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { AvisService } from './avis.service';
 import { CreateAvisChoicesDto, VoteDto } from './dto/avis.dto';
 import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
@@ -10,7 +19,10 @@ export class AvisController {
 
   @Get(':articleId/choices')
   @Public()
-  async getChoices(@Param('articleId', ParseIntPipe) articleId: number, @Request() req?: any) {
+  async getChoices(
+    @Param('articleId', ParseIntPipe) articleId: number,
+    @Request() req?: any,
+  ) {
     const userId = req?.user?.id;
     return this.avisService.getChoices(articleId, userId);
   }

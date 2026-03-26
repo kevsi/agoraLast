@@ -107,7 +107,7 @@ export default async function ArticleDetail({ params }: Props) {
         <h1 className="text-4xl font-bold text-white mb-4">{article.title}</h1>
 
         {/* Encadré source externe */}
-        {article.isExternal && (
+        {article.isExternal && article.sourceUrl && (
           <div
             style={{
               background: '#0f0f0f',

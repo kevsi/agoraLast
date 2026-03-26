@@ -1,4 +1,5 @@
 import { Controller, Post, Body, UseGuards, Request } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { Public } from '../../shared/decorators/public.decorator';
 import { RegisterDto } from './dto/register.dto';
@@ -8,6 +9,14 @@ import { AdminGuard } from '../../shared/guards/admin.guard';
 
 interface InviteDto {
   email: string;
+}
+
+interface RefreshDto {
+  refreshToken: string;
+}
+
+interface LogoutDto {
+  refreshToken: string;
 }
 
 @Controller('auth')
@@ -24,6 +33,18 @@ export class AuthController {
   @Public()
   async login(@Body() loginDto: LoginDto) {
     return this.authService.login(loginDto);
+  }
+
+  @Post('refresh')
+  @Public()
+  async refresh(@Body() refreshDto: RefreshDto) {
+    return this.authService.refresh(refreshDto.refreshToken);
+  }
+
+  @Post('logout')
+  @UseGuards(JwtAuthGuard)
+  async logout(@Body() logoutDto: LogoutDto, @Request() req: any) {
+    return this.authService.logout(req.user.id, logoutDto.refreshToken);
   }
 
   @Post('invite')

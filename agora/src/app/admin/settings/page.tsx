@@ -3,24 +3,16 @@
 import { useState } from 'react';
 import AdminModal from '@/src/components/admin/AdminModal';
 
-export default function SettingsPage() {
-  const [maintenanceMode, setMaintenanceMode] = useState(false);
-  const [emailNotifications, setEmailNotifications] = useState(true);
-  const [twoFactorAuth, setTwoFactorAuth] = useState(false);
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [resetModalOpen, setResetModalOpen] = useState(false);
+interface SettingRowProps {
+  label: string;
+  description: string;
+  enabled: boolean;
+  onChange: (val: boolean) => void;
+}
 
-  const SettingRow = ({
-    label,
-    description,
-    enabled,
-    onChange,
-  }: {
-    label: string;
-    description: string;
-    enabled: boolean;
-    onChange: (val: boolean) => void;
-  }) => (
+// SettingRow must be declared outside the component to avoid re-creation on each render
+function SettingRow({ label, description, enabled, onChange }: SettingRowProps) {
+  return (
     <div
       style={{
         display: 'flex',
@@ -66,6 +58,14 @@ export default function SettingsPage() {
       </button>
     </div>
   );
+}
+
+export default function SettingsPage() {
+  const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [emailNotifications, setEmailNotifications] = useState(true);
+  const [twoFactorAuth, setTwoFactorAuth] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [resetModalOpen, setResetModalOpen] = useState(false);
 
   return (
     <div>

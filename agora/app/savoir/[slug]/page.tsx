@@ -5,7 +5,6 @@ import { Article } from '@/types/article';
 import { notFound } from 'next/navigation';
 import { RichTextRenderer } from '@/components/editor/RichTextRenderer';
 import { DifficultyVote } from '@/components/article/DifficultyVote';
-import { ProgressBar } from '@/components/article/ProgressBar';
 import CommentSection from '@/components/comments/CommentSection';
 import ShareButton from '@/components/ui/ShareButton';
 
@@ -77,17 +76,13 @@ export default async function TutoDetail({ params }: Props) {
     return notFound();
   }
   
-  // Calculate mock progress based on content length
-  const progress = Math.min(100, Math.floor(article.content.length / 50));
-  
   return (
     <div className="max-w-4xl mx-auto py-8 px-4">
       <article className="prose lg:prose-xl dark:prose-invert">
-        <div className="flex items-center justify-between gap-4 mb-8 pb-4 border-b border-gray-800">
-          <div className="flex items-center gap-4 text-sm text-gray-400">
-            <span>Par utilisateur #{article.authorId}</span>
-            <span>•</span>
+        <div className="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-800">
+          <div className="flex items-center gap-3 text-sm text-gray-500">
             <span>{new Date(article.createdAt).toLocaleDateString('fr-FR')}</span>
+            {article.readTime && <><span>•</span><span>{article.readTime} min</span></>}
           </div>
           <ShareButton
             type="tuto"
@@ -97,27 +92,17 @@ export default async function TutoDetail({ params }: Props) {
             excerpt={article.excerpt}
             coverImage={article.coverImage}
             sharesCount={article.sharesCount ?? 0}
-            size="md"
-            meta={{ difficulty: article.difficultyLevel || undefined, readTime: article.readTime ? String(article.readTime) : undefined }}
+            size="sm"
           />
         </div>
 
-        <h1 className="text-4xl font-bold text-white mb-4">{article.title}</h1>
+        <h1 className="text-3xl font-bold text-white mb-6">{article.title}</h1>
 
         {/* Difficulty Vote - Niveau de difficulté */}
-        <div className="my-6 p-4 bg-gray-900/50 rounded-xl border border-gray-800">
+        <div className="mb-6">
           <DifficultyVote articleId={String(article.id)} />
         </div>
 
-        {/* Progress Bar */}
-        <div className="my-6">
-          <div className="flex justify-between text-sm text-gray-400 mb-2">
-            <span>Progression du tuto</span>
-            <span>{progress}%</span>
-          </div>
-          <ProgressBar progress={progress} />
-        </div>
-        
         <div className="mt-8">
           <RichTextRenderer content={article.content} />
         </div>

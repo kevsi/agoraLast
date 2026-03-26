@@ -13,13 +13,16 @@ export interface PaginatedResult<T> {
   };
 }
 
-export const getPaginationParams = (page?: number, limit?: number): PaginationParams => {
+export const getPaginationParams = (
+  page?: number,
+  limit?: number,
+): PaginationParams => {
   const defaultPage = 1;
   const defaultLimit = 10;
-  
+
   const validPage = page && page > 0 ? page : defaultPage;
   const validLimit = limit && limit > 0 ? Math.min(limit, 100) : defaultLimit;
-  
+
   return {
     page: validPage,
     limit: validLimit,

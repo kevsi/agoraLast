@@ -34,7 +34,7 @@ export class EngagementController {
   ) {
     const id = parseInt(articleId);
     if (isNaN(id)) throw new BadRequestException('Invalid article ID');
-    
+
     return this.engagementService.voteReliability(id, req.user.id, dto);
   }
 
@@ -43,13 +43,10 @@ export class EngagementController {
    * Get reliability score for article
    */
   @Get(':id/reliability')
-  async getReliability(
-    @Param('id') articleId: string,
-    @Request() req: any,
-  ) {
+  async getReliability(@Param('id') articleId: string, @Request() req: any) {
     const id = parseInt(articleId);
     if (isNaN(id)) throw new BadRequestException('Invalid article ID');
-    
+
     return this.engagementService.getReliabilityScore(id, req.user?.id);
   }
 
@@ -68,7 +65,7 @@ export class EngagementController {
   ) {
     const id = parseInt(articleId);
     if (isNaN(id)) throw new BadRequestException('Invalid article ID');
-    
+
     return this.engagementService.voteVerdict(id, req.user.id, dto);
   }
 
@@ -77,13 +74,10 @@ export class EngagementController {
    * Get verdict score for article
    */
   @Get(':id/verdict')
-  async getVerdict(
-    @Param('id') articleId: string,
-    @Request() req: any,
-  ) {
+  async getVerdict(@Param('id') articleId: string, @Request() req: any) {
     const id = parseInt(articleId);
     if (isNaN(id)) throw new BadRequestException('Invalid article ID');
-    
+
     return this.engagementService.getVerdictScore(id, req.user?.id);
   }
 
@@ -102,7 +96,7 @@ export class EngagementController {
   ) {
     const id = parseInt(articleId);
     if (isNaN(id)) throw new BadRequestException('Invalid article ID');
-    
+
     return this.engagementService.voteDifficulty(id, req.user.id, dto);
   }
 
@@ -111,13 +105,10 @@ export class EngagementController {
    * Get difficulty level for article
    */
   @Get(':id/difficulty')
-  async getDifficulty(
-    @Param('id') articleId: string,
-    @Request() req: any,
-  ) {
+  async getDifficulty(@Param('id') articleId: string, @Request() req: any) {
     const id = parseInt(articleId);
     if (isNaN(id)) throw new BadRequestException('Invalid article ID');
-    
+
     return this.engagementService.getDifficultyScore(id, req.user?.id);
   }
 
@@ -136,7 +127,7 @@ export class EngagementController {
   ) {
     const id = parseInt(articleId);
     if (isNaN(id)) throw new BadRequestException('Invalid article ID');
-    
+
     return this.engagementService.setEmotionalReaction(id, req.user.id, dto);
   }
 
@@ -151,7 +142,7 @@ export class EngagementController {
   ) {
     const id = parseInt(articleId);
     if (isNaN(id)) throw new BadRequestException('Invalid article ID');
-    
+
     return this.engagementService.getEmotionalReactions(id, req.user?.id);
   }
 }

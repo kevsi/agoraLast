@@ -2,7 +2,9 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import * as schema from './schema';
 
-const connectionString = process.env.DATABASE_URL || 'postgresql://postgres:ALEX123@localhost:5432/agora';
+const connectionString =
+  process.env.DATABASE_URL ||
+  'postgresql://postgres:ALEX123@localhost:5433/agora';
 
 const pool = new Pool({
   connectionString,

@@ -6,13 +6,14 @@ import { io, Socket } from 'socket.io-client'
 let globalSocket: Socket | null = null
 
 export function useSocket() {
-  const [connected, setConnected] = useState(false)
+  // Use lazy initializer to check global socket state during initial render
+  const [connected, setConnected] = useState(() => globalSocket?.connected ?? false)
   const socketRef = useRef<Socket | null>(null)
 
   useEffect(() => {
     if (globalSocket?.connected) {
       socketRef.current = globalSocket
-      setConnected(true)
+      // Initial state already set via lazy initializer, no need to call setConnected
       return
     }
 
@@ -38,7 +39,7 @@ export function useSocket() {
       console.log('[Socket] Déconnecté')
     })
 
-    socket.on('connect_error', (err: any) => {
+    socket.on('connect_error', (err: Error) => {
       console.warn('[Socket] Erreur connexion :', err.message)
     })
 
@@ -51,5 +52,7 @@ export function useSocket() {
     }
   }, [])
 
-  return { socket: socketRef.current, connected }
+  // Return socket ref and connected state directly
+  // Consumer should access socketRef.current for the socket instance
+  return { socketRef, connected }
 }

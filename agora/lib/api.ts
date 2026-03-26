@@ -1,3 +1,30 @@
+import type {
+  Article,
+  AuthUser,
+  AuthResponse,
+  Comment,
+  PaginationMeta,
+  PaginatedResponse,
+  AvisChoice,
+  AvisChoicesResult,
+  Annonce,
+  Debat,
+  DebateArgument,
+  Notification,
+  Report,
+  AdminStats,
+  UserWithStats,
+  SearchResults,
+  TrendingArticle,
+  TrendingDebate,
+  Vote,
+  Reaction,
+  ReliabilityScore,
+  Dossier,
+  Badge,
+  UserBadge,
+} from '@/types';
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
 async function fetchAPI<T>(
@@ -17,6 +44,22 @@ async function fetchAPI<T>(
     ...options,
   });
 
+  if (res.status === 401) {
+    // Token expired or invalid - clear localStorage and dispatch event for auth update
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('agora_token');
+      localStorage.removeItem('agora_user');
+      // Dispatch custom event to notify auth context to update state
+      window.dispatchEvent(new Event('agora:tokenExpired'));
+      // Only redirect if not already on login page
+      if (!window.location.pathname.includes('/auth/login')) {
+        window.location.href = '/auth/login?reason=token_expired';
+      }
+    }
+    const error = await res.json();
+    throw new Error(error.message || 'Session expirée. Veuillez vous reconnecter.');
+  }
+
   if (!res.ok) {
     const error = await res.json();
     throw new Error(error.message || 'Erreur API');
@@ -28,13 +71,13 @@ async function fetchAPI<T>(
 // ── Auth ──────────────────────────────────────────────
 export const authAPI = {
   register: (data: { username: string; email: string; password: string }) =>
-    fetchAPI<{ accessToken: string; user: unknown }>('/auth/register', { 
+    fetchAPI<AuthResponse>('/auth/register', { 
       method: 'POST', 
       body: JSON.stringify(data) 
     }),
 
   login: (data: { email: string; password: string }) =>
-    fetchAPI<{ accessToken: string; user: unknown }>('/auth/login', { 
+    fetchAPI<AuthResponse>('/auth/login', { 
       method: 'POST', 
       body: JSON.stringify(data) 
     }),
@@ -44,59 +87,72 @@ export const authAPI = {
 export const usersAPI = {
   getAll: (params?: { page?: number; limit?: number; search?: string }) => {
     const query = new URLSearchParams(params as Record<string, string>).toString();
-    return fetchAPI<{ data: unknown[]; meta: unknown }>(`/users${query ? `?${query}` : ''}`);
+    return fetchAPI<PaginatedResponse<AuthUser>>(`/users${query ? `?${query}` : ''}`);
   },
-  getOne: (id: string) => fetchAPI<unknown>(`/users/${id}`),
+  getOne: (id: string) => fetchAPI<AuthUser>(`/users/${id}`),
   search: (query: string, limit = 5) =>
-    fetchAPI<{ data: unknown[]; meta: unknown }>(`/users?search=${encodeURIComponent(query)}&limit=${limit}`),
+    fetchAPI<PaginatedResponse<AuthUser>>(`/users?search=${encodeURIComponent(query)}&limit=${limit}`),
 };
 
 // ── Articles ──────────────────────────────────────────
 export const articlesAPI = {
-  getAll: (params?: { zone?: string; page?: number }) => {
+  getAll: (params?: { zone?: string; category?: string; sourceName?: string; page?: number; authorId?: number }) => {
     const query = new URLSearchParams(params as Record<string, string>).toString();
-    return fetchAPI<{ data: unknown[]; meta: unknown }>(`/articles${query ? `?${query}` : ''}`);
+    return fetchAPI<PaginatedResponse<Article>>(`/articles${query ? `?${query}` : ''}`);
   },
-  getOne: (slug: string) => fetchAPI<unknown>(`/articles/slug/${slug}`),
-  create: (data: unknown) =>
-    fetchAPI('/articles', { method: 'POST', body: JSON.stringify(data) }),
+  getOne: (slug: string) => fetchAPI<Article>(`/articles/slug/${slug}`),
+  create: (data: Partial<Article>) =>
+    fetchAPI<Article>('/articles', { method: 'POST', body: JSON.stringify(data) }),
   share: (id: number) =>
     fetchAPI<{ sharesCount: number }>(`/articles/${id}/share`, { method: 'POST' }),
+  getByUser: (userId: number) =>
+    fetchAPI<PaginatedResponse<Article>>(`/articles?authorId=${userId}`),
+};
+
+// ── Reliability (Thermometer of Truth) ─────────────────────
+export const reliabilityAPI = {
+  getScore: (articleId: number) =>
+    fetchAPI<ReliabilityScore>(`/articles/${articleId}/reliability`),
+  vote: (articleId: number, vote: 'fiable' | 'douteux' | 'faux') =>
+    fetchAPI<ReliabilityScore>(`/articles/${articleId}/reliability`, { 
+      method: 'POST', 
+      body: JSON.stringify({ vote }) 
+    }),
 };
 
 // ── Comments ──────────────────────────────────────────
 export const commentsAPI = {
-  getAll: (targetId: number, targetType: string, page = 1, limit = 10) =>
-    fetchAPI<any>(`/comments?targetId=${targetId}&targetType=${targetType}&page=${page}&limit=${limit}`),
+  getAll: (targetId: number, targetType: string, page = 1, limit = 10, sort = 'newest') =>
+    fetchAPI<PaginatedResponse<Comment>>(`/comments?targetId=${targetId}&targetType=${targetType}&page=${page}&limit=${limit}&sort=${sort}`),
 
   getReplies: (commentId: number) =>
-    fetchAPI<any>(`/comments/${commentId}/replies`),
+    fetchAPI<Comment[]>(`/comments/${commentId}/replies`),
 
   create: (data: { content: string; targetId: number; targetType: string; parentId?: number }) =>
-    fetchAPI<any>('/comments', { method: 'POST', body: JSON.stringify(data) }),
+    fetchAPI<Comment>('/comments', { method: 'POST', body: JSON.stringify(data) }),
 
-  update: (id: number, content: string) =>
-    fetchAPI<any>(`/comments/${id}`, { method: 'PATCH', body: JSON.stringify({ content }) }),
+  update: (id: number | string, content: string) =>
+    fetchAPI<Comment>(`/comments/${id}`, { method: 'PATCH', body: JSON.stringify({ content }) }),
 
-  delete: (id: number) =>
-    fetchAPI<any>(`/comments/${id}`, { method: 'DELETE' }),
+  delete: (id: number | string) =>
+    fetchAPI<void>(`/comments/${id}`, { method: 'DELETE' }),
 
-  like: (id: number) =>
-    fetchAPI<any>(`/comments/${id}/like`, { method: 'POST' }),
+  like: (id: number | string) =>
+    fetchAPI<Comment>(`/comments/${id}/like`, { method: 'POST' }),
 
-  unlike: (id: number) =>
-    fetchAPI<any>(`/comments/${id}/like`, { method: 'DELETE' }),
+  unlike: (id: number | string) =>
+    fetchAPI<Comment>(`/comments/${id}/like`, { method: 'DELETE' }),
 
   // Pinning
-  pin: (id: number) =>
-    fetchAPI<any>(`/comments/${id}/pin`, { method: 'POST' }),
+  pin: (id: number | string) =>
+    fetchAPI<Comment>(`/comments/${id}/pin`, { method: 'POST' }),
 
-  unpin: (id: number) =>
-    fetchAPI<any>(`/comments/${id}/pin`, { method: 'DELETE' }),
+  unpin: (id: number | string) =>
+    fetchAPI<Comment>(`/comments/${id}/pin`, { method: 'DELETE' }),
 
   // Reporting
-  report: (id: number, data: { reason: string; details?: string }) =>
-    fetchAPI<any>('/signalements', {
+  report: (id: number | string, data: { reason: string; details?: string }) =>
+    fetchAPI<Report>('/signalements', {
       method: 'POST',
       body: JSON.stringify({
         targetId: id,
@@ -108,90 +164,97 @@ export const commentsAPI = {
 
   // Legacy
   getByArticle: (articleId: string) => 
-    fetchAPI<any>(`/comments?targetId=${articleId}&targetType=article`),
+    fetchAPI<PaginatedResponse<Comment>>(`/comments?targetId=${articleId}&targetType=article`),
 };
 
 // ── Avis ──────────────────────────────────────────────
 export const avisAPI = {
   getChoices: (articleId: number) =>
-    fetchAPI<any>(`/avis/${articleId}/choices`),
+    fetchAPI<AvisChoice[]>(`/avis/${articleId}/choices`),
 
-  createChoices: (articleId: number, data: any) =>
-    fetchAPI<any>(`/avis/${articleId}/choices`, { method: 'POST', body: JSON.stringify(data) }),
+  createChoices: (articleId: number, data: { label: string; emoji: string; color: string }[]) =>
+    fetchAPI<AvisChoice[]>(`/avis/${articleId}/choices`, { method: 'POST', body: JSON.stringify(data) }),
 
   vote: (articleId: number, choiceId: number) =>
-    fetchAPI<any>(`/avis/${articleId}/vote`, { method: 'POST', body: JSON.stringify({ choiceId }) }),
+    fetchAPI<AvisChoicesResult>(`/avis/${articleId}/vote`, { method: 'POST', body: JSON.stringify({ choiceId }) }),
 
   getResults: (articleId: number) =>
-    fetchAPI<any>(`/avis/${articleId}/results`),
+    fetchAPI<AvisChoicesResult>(`/avis/${articleId}/results`),
 };
 
 // ── Votes ─────────────────────────────────────────────
 export const votesAPI = {
   vote: (data: { targetId: string; targetType: string; value: number }) =>
-    fetchAPI('/votes', { method: 'POST', body: JSON.stringify(data) }),
+    fetchAPI<Vote>('/votes', { method: 'POST', body: JSON.stringify(data) }),
   getByTarget: (targetId: string, targetType: string) => 
-    fetchAPI<unknown[]>(`/votes/target/${targetId}/${targetType}`),
+    fetchAPI<Vote[]>(`/votes/target/${targetId}/${targetType}`),
 };
 
 // ── Reactions ─────────────────────────────────────────
 export const reactionsAPI = {
   react: (data: { targetId: string; targetType: string; type: string }) =>
-    fetchAPI('/reactions', { method: 'POST', body: JSON.stringify(data) }),
+    fetchAPI<Reaction>('/reactions', { method: 'POST', body: JSON.stringify(data) }),
   getByTarget: (targetId: string, targetType: string) => 
-    fetchAPI<unknown[]>(`/reactions/target/${targetId}/${targetType}`),
+    fetchAPI<Reaction[]>(`/reactions/target/${targetId}/${targetType}`),
 };
 
 // ── Annonces ─────────────────────────────────────────
 export const annoncesAPI = {
-  getAll: () => fetchAPI<{ data: unknown[]; meta: unknown }>('/annonces'),
-  getOne: (id: string | number) => fetchAPI<unknown>(`/annonces/${id}`),
+  getAll: (params?: { authorId?: number }) => {
+    const query = params?.authorId ? `?authorId=${params.authorId}` : '';
+    return fetchAPI<PaginatedResponse<Annonce>>(`/annonces${query}`);
+  },
+  getOne: (id: string | number) => fetchAPI<Annonce>(`/annonces/${id}`),
   share: (id: number) =>
     fetchAPI<{ sharesCount: number }>(`/annonces/${id}/share`, { method: 'POST' }),
-  create: (data: unknown) =>
-    fetchAPI('/annonces', { method: 'POST', body: JSON.stringify(data) }),
+  create: (data: Partial<Annonce>) =>
+    fetchAPI<Annonce>('/annonces', { method: 'POST', body: JSON.stringify(data) }),
+  getByUser: (userId: number) =>
+    fetchAPI<PaginatedResponse<Annonce>>(`/annonces?authorId=${userId}`),
 };
 
 // ── Forum ─────────────────────────────────────────────
 export const forumAPI = {
-  getDebates: (params?: { page?: number }) => {
+  getDebates: (params?: { page?: number; authorId?: number }) => {
     const query = new URLSearchParams(params as Record<string, string>).toString();
-    return fetchAPI<{ data: unknown[]; meta: unknown }>(`/forum/debates${query ? `?${query}` : ''}`);
+    return fetchAPI<PaginatedResponse<Debat>>(`/forum/debates${query ? `?${query}` : ''}`);
   },
-  getOne: (id: string) => fetchAPI<unknown>(`/forum/debates/${id}`),
-  getArguments: (debateId: string) => fetchAPI<unknown[]>(`/forum/debates/${debateId}/arguments`),
+  getOne: (id: string) => fetchAPI<Debat>(`/forum/debates/${id}`),
+  getArguments: (debateId: string) => fetchAPI<DebateArgument[]>(`/forum/debates/${debateId}/arguments`),
   share: (id: number) =>
     fetchAPI<{ sharesCount: number }>(`/forum/debates/${id}/share`, { method: 'POST' }),
-  createDebate: (data: unknown) =>
-    fetchAPI('/forum/debates', { method: 'POST', body: JSON.stringify(data) }),
-  createArgument: (data: unknown) =>
-    fetchAPI('/forum/arguments', { method: 'POST', body: JSON.stringify(data) }),
+  createDebate: (data: Partial<Debat>) =>
+    fetchAPI<Debat>('/forum/debates', { method: 'POST', body: JSON.stringify(data) }),
+  createArgument: (data: Partial<DebateArgument>) =>
+    fetchAPI<DebateArgument>('/forum/arguments', { method: 'POST', body: JSON.stringify(data) }),
+  getByUser: (userId: number) =>
+    fetchAPI<PaginatedResponse<Debat>>(`/forum/debates?authorId=${userId}`),
 };
 
 // ── Trending ──────────────────────────────────────────
 export const trendingAPI = {
-  getArticles: () => fetchAPI<unknown[]>('/trending/articles'),
-  getDebates: () => fetchAPI<unknown[]>('/trending/debates'),
-  getFeatured: () => fetchAPI<unknown[]>('/trending/featured'),
+  getArticles: () => fetchAPI<TrendingArticle[]>('/trending/articles'),
+  getDebates: () => fetchAPI<TrendingDebate[]>('/trending/debates'),
+  getFeatured: () => fetchAPI<Article[]>('/trending/featured'),
 };
 
 // ── Search ────────────────────────────────────────────
 export const searchAPI = {
-  search: (q: string) => fetchAPI<{ articles: unknown[]; debates: unknown[]; annonces: unknown[]; users: unknown[] }>(`/search?q=${encodeURIComponent(q)}`),
+  search: (q: string) => fetchAPI<SearchResults>(`/search?q=${encodeURIComponent(q)}`),
 };
 
 // ── Signalements ─────────────────────────────────────
 export const signalementsAPI = {
-  create: (data: unknown) =>
-    fetchAPI('/signalements', { method: 'POST', body: JSON.stringify(data) }),
-  getAll: () => fetchAPI<{ data: unknown[]; meta: unknown }>('/signalements'),
+  create: (data: Partial<Report>) =>
+    fetchAPI<Report>('/signalements', { method: 'POST', body: JSON.stringify(data) }),
+  getAll: () => fetchAPI<PaginatedResponse<Report>>('/signalements'),
 };
 
 // ── Notifications ───────────────────────────────────
 export const notificationsAPI = {
-  getAll: () => fetchAPI<{ data: unknown[] }>('/notifications'),
-  markAsRead: (id: string) => fetchAPI<unknown>(`/notifications/${id}/read`, { method: 'PUT' }),
-  markAllAsRead: () => fetchAPI('/notifications/read-all', { method: 'PUT' }),
+  getAll: () => fetchAPI<PaginatedResponse<Notification>>('/notifications'),
+  markAsRead: (id: string) => fetchAPI<Notification>(`/notifications/${id}/read`, { method: 'PUT' }),
+  markAllAsRead: () => fetchAPI<void>('/notifications/read-all', { method: 'PUT' }),
 };
 
 // Legacy exports for backward compatibility
@@ -225,65 +288,65 @@ export function searchAll(query: string) {
 
 // ── Admin ────────────────────────────────────────────
 export const adminAPI = {
-  getStats: () => fetchAPI<any>('/admin/stats'),
+  getStats: () => fetchAPI<AdminStats>('/admin/stats'),
   
   // Users
   getUsers: (params?: { page?: number; limit?: number; search?: string; role?: string; status?: string }) => {
     const query = new URLSearchParams(params as Record<string, string>).toString();
-    return fetchAPI<any>(`/admin/users${query ? `?${query}` : ''}`);
+    return fetchAPI<PaginatedResponse<UserWithStats>>(`/admin/users${query ? `?${query}` : ''}`);
   },
-  getUser: (id: string) => fetchAPI<any>(`/admin/users/${id}`),
+  getUser: (id: string) => fetchAPI<UserWithStats>(`/admin/users/${id}`),
   updateUserRole: (id: string, role: string) => 
-    fetchAPI<any>(`/admin/users/${id}/role`, { method: 'PATCH', body: JSON.stringify({ role }) }),
+    fetchAPI<UserWithStats>(`/admin/users/${id}/role`, { method: 'PATCH', body: JSON.stringify({ role }) }),
   banUser: (id: string, reason: string) => 
-    fetchAPI<any>(`/admin/users/${id}/ban`, { method: 'PATCH', body: JSON.stringify({ reason }) }),
+    fetchAPI<UserWithStats>(`/admin/users/${id}/ban`, { method: 'PATCH', body: JSON.stringify({ reason }) }),
   unbanUser: (id: string) => 
-    fetchAPI<any>(`/admin/users/${id}/unban`, { method: 'PATCH' }),
+    fetchAPI<UserWithStats>(`/admin/users/${id}/unban`, { method: 'PATCH' }),
   deleteUser: (id: string) => 
-    fetchAPI<any>(`/admin/users/${id}`, { method: 'DELETE' }),
+    fetchAPI<void>(`/admin/users/${id}`, { method: 'DELETE' }),
   
   // Articles
   getArticles: (params?: { page?: number; limit?: number; zone?: string; status?: string }) => {
     const query = new URLSearchParams(params as Record<string, string>).toString();
-    return fetchAPI<any>(`/admin/articles${query ? `?${query}` : ''}`);
+    return fetchAPI<PaginatedResponse<Article>>(`/admin/articles${query ? `?${query}` : ''}`);
   },
   updateArticleStatus: (id: string, status: string) => 
-    fetchAPI<any>(`/admin/articles/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+    fetchAPI<Article>(`/admin/articles/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   deleteArticle: (id: string) => 
-    fetchAPI<any>(`/admin/articles/${id}`, { method: 'DELETE' }),
+    fetchAPI<void>(`/admin/articles/${id}`, { method: 'DELETE' }),
   
   // Annonces
   getAnnonces: (params?: { page?: number; limit?: number; status?: string }) => {
     const query = new URLSearchParams(params as Record<string, string>).toString();
-    return fetchAPI<any>(`/admin/annonces${query ? `?${query}` : ''}`);
+    return fetchAPI<PaginatedResponse<Annonce>>(`/admin/annonces${query ? `?${query}` : ''}`);
   },
   updateAnnonceStatus: (id: string, status: string) => 
-    fetchAPI<any>(`/admin/annonces/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+    fetchAPI<Annonce>(`/admin/annonces/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   deleteAnnonce: (id: string) => 
-    fetchAPI<any>(`/admin/annonces/${id}`, { method: 'DELETE' }),
+    fetchAPI<void>(`/admin/annonces/${id}`, { method: 'DELETE' }),
   
   // Debates
   getDebates: (params?: { page?: number; limit?: number }) => {
     const query = new URLSearchParams(params as Record<string, string>).toString();
-    return fetchAPI<any>(`/admin/debates${query ? `?${query}` : ''}`);
+    return fetchAPI<PaginatedResponse<Debat>>(`/admin/debates${query ? `?${query}` : ''}`);
   },
   deleteDebate: (id: string) => 
-    fetchAPI<any>(`/admin/debates/${id}`, { method: 'DELETE' }),
+    fetchAPI<void>(`/admin/debates/${id}`, { method: 'DELETE' }),
   
   // Signalements
   getSignalements: (params?: { page?: number; limit?: number; status?: string; type?: string }) => {
     const query = new URLSearchParams(params as Record<string, string>).toString();
-    return fetchAPI<any>(`/admin/signalements${query ? `?${query}` : ''}`);
+    return fetchAPI<PaginatedResponse<Report>>(`/admin/signalements${query ? `?${query}` : ''}`);
   },
   resolveSignalement: (id: string, action: string) => 
-    fetchAPI<any>(`/admin/signalements/${id}/resolve`, { method: 'PATCH', body: JSON.stringify({ action }) }),
+    fetchAPI<Report>(`/admin/signalements/${id}/resolve`, { method: 'PATCH', body: JSON.stringify({ action }) }),
   
   // Admins
-  getAdmins: () => fetchAPI<any[]>('/admin/admins'),
+  getAdmins: () => fetchAPI<AuthUser[]>('/admin/admins'),
   promoteUser: (userId: number, role: string) => 
-    fetchAPI<any>('/admin/admins', { method: 'POST', body: JSON.stringify({ userId, role }) }),
+    fetchAPI<AuthUser>('/admin/admins', { method: 'POST', body: JSON.stringify({ userId, role }) }),
   demoteAdmin: (id: string) => 
-    fetchAPI<any>(`/admin/admins/${id}`, { method: 'DELETE' }),
+    fetchAPI<AuthUser>(`/admin/admins/${id}`, { method: 'DELETE' }),
   
   // Logs
   getLogs: (params?: { page?: number; limit?: number; adminId?: number; action?: string }) => {

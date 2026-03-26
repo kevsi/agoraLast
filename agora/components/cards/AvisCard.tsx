@@ -4,7 +4,7 @@ import Link from 'next/link';
 export interface AvisCardProps {
   title: string;
   slug: string;
-  rating: number; // 1-5
+  rating?: number | null; // 1-5, optional - only show stars if rating exists
   excerpt: string;
 }
 
@@ -14,11 +14,14 @@ export const AvisCard: React.FC<AvisCardProps> = ({
   rating,
   excerpt,
 }) => {
-  const stars = Array.from({ length: 5 }, (_, i) => (
-    <span key={i} className={`transition-colors duration-300 ${i < rating ? 'text-yellow-400 group-hover:text-yellow-300' : 'text-gray-600'}`}>
+  // Only show stars if rating is defined and between 1-5
+  const hasRating = typeof rating === 'number' && rating >= 1 && rating <= 5;
+  
+  const stars = hasRating ? Array.from({ length: 5 }, (_, i) => (
+    <span key={i} className={`transition-colors duration-300 ${i < rating! ? 'text-yellow-400 group-hover:text-yellow-300' : 'text-gray-600'}`}>
       ★
     </span>
-  ));
+  )) : null;
 
   return (
     <Link
@@ -32,7 +35,10 @@ export const AvisCard: React.FC<AvisCardProps> = ({
       </div>
       <div className="pt-8">
         <h3 className="text-lg font-bold text-white mb-2 group-hover:text-purple-400 transition-colors duration-300">{title}</h3>
-        <div className="mt-1 text-sm flex gap-1 group-hover:scale-110 transition-transform duration-300">{stars}</div>
+        {stars && <div className="mt-1 text-sm flex gap-1 group-hover:scale-110 transition-transform duration-300">{stars}</div>}
+        {!stars && hasRating === false && (
+          <div className="mt-1 text-xs text-gray-500 italic">Note bientôt disponible</div>
+        )}
         <p className="mt-3 text-gray-300 line-clamp-3 group-hover:text-gray-200 transition-colors">{excerpt}</p>
       </div>
       <div className="absolute bottom-0 left-4 right-4 h-0.5 bg-purple-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left rounded-full" />

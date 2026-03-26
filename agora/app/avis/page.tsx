@@ -7,7 +7,7 @@ export default async function AvisPage() {
   let avis: Article[] = [];
   
   try {
-    const res = await articlesAPI.getAll({ zone: 'avis' }) as { data: Article[]; meta: unknown };
+    const res = await articlesAPI.getAll({ zone: 'avis', category: 'AVIS' }) as { data: Article[]; meta: unknown };
     avis = res.data || [];
   } catch (error) {
     console.error('Error fetching avis articles:', error);
@@ -60,7 +60,7 @@ export default async function AvisPage() {
               <div key={a.slug} className="stagger-item" style={{ animationDelay: `${(idx + 3) * 100}ms` }}>
                 <AvisCard
                   {...a}
-                  rating={4}
+                  rating={a.rating ?? undefined}
                 />
               </div>
             ))}

@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Put, Param, Query, Body, ParseIntPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Param,
+  Query,
+  Body,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { SignalementsService } from './signalements.service';
 import { CreateSignalementDto } from './dto/create-signalement.dto';
 
@@ -8,7 +17,10 @@ export class SignalementsController {
 
   @Get()
   async findAll(@Query('page') page?: string, @Query('limit') limit?: string) {
-    return this.signalementsService.findAll(page ? parseInt(page, 10) : 1, limit ? parseInt(limit, 10) : 10);
+    return this.signalementsService.findAll(
+      page ? parseInt(page, 10) : 1,
+      limit ? parseInt(limit, 10) : 10,
+    );
   }
 
   @Get(':id')
@@ -22,7 +34,10 @@ export class SignalementsController {
   }
 
   @Put(':id/status')
-  async updateStatus(@Param('id', ParseIntPipe) id: number, @Body() body: { status: string }) {
+  async updateStatus(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: { status: string },
+  ) {
     return this.signalementsService.updateStatus(id, body.status);
   }
 }

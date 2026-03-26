@@ -62,6 +62,7 @@ export const Footer: React.FC = () => {
             <h5 className="text-sm font-black text-gray-300 mb-4 uppercase tracking-wide">Zones</h5>
             <ul className="space-y-2 text-sm">
               {[
+                { label: 'Explorer', href: '/articles' },
                 { label: 'Actualités', href: '/pulse' },
                 { label: 'Tutoriels', href: '/savoir' },
                 { label: 'Avis', href: '/avis' },

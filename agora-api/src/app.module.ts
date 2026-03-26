@@ -22,18 +22,26 @@ import { FeedModule } from './modules/feed/feed.module';
 import { HallOfFameModule } from './modules/hall-of-fame/hall-of-fame.module';
 import { UploadModule } from './modules/upload/upload.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { ReliabilityModule } from './modules/reliatibility/reliability.module';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { BadgesModule } from './modules/badges/badges.module';
+import { CollectionsModule } from './modules/collections/collections.module';
+import { MessagesModule } from './modules/messages/messages.module';
 import { SocketGateway } from './socket/socket.gateway';
+import { GeminiModule } from './modules/gemini/gemini.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: 'agora-api/.env',
+      envFilePath: ['.env.local', '.env', 'agora-api/.env'],
     }),
-    ThrottlerModule.forRoot([{
-      ttl: 60000,
-      limit: 100,
-    }]),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 100,
+      },
+    ]),
     ScheduleModule.forRoot(),
     AuthModule,
     UsersModule,
@@ -55,6 +63,12 @@ import { SocketGateway } from './socket/socket.gateway';
     HallOfFameModule,
     UploadModule,
     AdminModule,
+    ReliabilityModule,
+    AnalyticsModule,
+    BadgesModule,
+    CollectionsModule,
+    MessagesModule,
+    GeminiModule,
   ],
   providers: [SocketGateway],
 })

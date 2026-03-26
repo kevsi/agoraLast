@@ -29,7 +29,9 @@ export interface HallOfFameResponse {
 
 @Injectable()
 export class HallOfFameService {
-  async getHallOfFame(period: 'week' | 'month' | 'alltime' = 'week'): Promise<HallOfFameResponse> {
+  async getHallOfFame(
+    period: 'week' | 'month' | 'alltime' = 'week',
+  ): Promise<HallOfFameResponse> {
     const now = new Date();
     let startDate: Date;
 
@@ -47,26 +49,29 @@ export class HallOfFameService {
     }
 
     // Get top users by score
-    const topUsersQuery = period === 'alltime'
-      ? db.select({
-          id: users.id,
-          username: users.username,
-          avatar: users.avatar,
-          score: users.score,
-        })
-        .from(users)
-        .orderBy(desc(users.score))
-        .limit(10)
-      : db.select({
-          id: users.id,
-          username: users.username,
-          avatar: users.avatar,
-          score: users.score,
-        })
-        .from(users)
-        .where(gte(users.createdAt, startDate))
-        .orderBy(desc(users.score))
-        .limit(10);
+    const topUsersQuery =
+      period === 'alltime'
+        ? db
+            .select({
+              id: users.id,
+              username: users.username,
+              avatar: users.avatar,
+              score: users.score,
+            })
+            .from(users)
+            .orderBy(desc(users.score))
+            .limit(10)
+        : db
+            .select({
+              id: users.id,
+              username: users.username,
+              avatar: users.avatar,
+              score: users.score,
+            })
+            .from(users)
+            .where(gte(users.createdAt, startDate))
+            .orderBy(desc(users.score))
+            .limit(10);
 
     const topUsersRaw = await topUsersQuery;
 
@@ -81,28 +86,31 @@ export class HallOfFameService {
     }));
 
     // Get top articles
-    const topArticlesQuery = period === 'alltime'
-      ? db.select({
-          id: articles.id,
-          title: articles.title,
-          slug: articles.slug,
-          zone: articles.zone,
-          reliabilityScore: articles.reliabilityScore,
-        })
-        .from(articles)
-        .orderBy(desc(articles.reliabilityScore))
-        .limit(5)
-      : db.select({
-          id: articles.id,
-          title: articles.title,
-          slug: articles.slug,
-          zone: articles.zone,
-          reliabilityScore: articles.reliabilityScore,
-        })
-        .from(articles)
-        .where(gte(articles.publishedAt, startDate))
-        .orderBy(desc(articles.reliabilityScore))
-        .limit(5);
+    const topArticlesQuery =
+      period === 'alltime'
+        ? db
+            .select({
+              id: articles.id,
+              title: articles.title,
+              slug: articles.slug,
+              zone: articles.zone,
+              reliabilityScore: articles.reliabilityScore,
+            })
+            .from(articles)
+            .orderBy(desc(articles.reliabilityScore))
+            .limit(5)
+        : db
+            .select({
+              id: articles.id,
+              title: articles.title,
+              slug: articles.slug,
+              zone: articles.zone,
+              reliabilityScore: articles.reliabilityScore,
+            })
+            .from(articles)
+            .where(gte(articles.publishedAt, startDate))
+            .orderBy(desc(articles.reliabilityScore))
+            .limit(5);
 
     const topArticlesRaw = await topArticlesQuery;
 

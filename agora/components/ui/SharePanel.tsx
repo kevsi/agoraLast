@@ -162,132 +162,169 @@ export default function SharePanel({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  let showTwitter = ['article', 'tuto', 'avis', 'debat'].includes(type);
-  let showLinkedIn = ['article', 'tuto'].includes(type);
-  let showFacebook = ['article', 'avis', 'annonce'].includes(type);
+  const showTwitter = ['article', 'tuto', 'avis', 'debat'].includes(type);
+  const showLinkedIn = ['article', 'tuto'].includes(type);
+  const showFacebook = ['article', 'avis', 'annonce'].includes(type);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center" onClick={onClose}>
       <div
-        className="absolute inset-0 bg-black/40 backdrop-blur"
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
         onClick={onClose}
       />
       <div
-        className="relative w-full max-w-sm rounded-2xl border border-[#1a1a1a] bg-[#0f0f0f] p-6 shadow-2xl"
+        className="relative w-full max-w-md rounded-2xl border border-gray-800/50 bg-gradient-to-br from-gray-900 to-gray-950 p-6 shadow-2xl shadow-black/50"
         onClick={(e) => e.stopPropagation()}
         style={{
-          animation: 'scaleIn 0.2s ease-out',
+          animation: 'scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
         }}
       >
-        {/* Header */}
+        {/* Header avec icône */}
         <div className="mb-6 flex items-center justify-between">
-          <h2 className="font-syne text-xl font-800 text-white">Partager</h2>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400 to-yellow-500 flex items-center justify-center shadow-lg shadow-yellow-400/20">
+              <span className="text-lg">🚀</span>
+            </div>
+            <div>
+              <h2 className="font-bold text-xl text-white">Partager</h2>
+              <p className="text-xs text-gray-500">Faire connaître cet article</p>
+            </div>
+          </div>
           <button
             onClick={onClose}
-            className="text-[#6b7280] hover:text-white transition-colors"
+            className="w-8 h-8 rounded-lg text-gray-500 hover:text-white hover:bg-gray-800/50 transition-all duration-200 flex items-center justify-center"
           >
             ✕
           </button>
         </div>
 
-        {/* Preview Card */}
-        <div className="mb-6 flex gap-3 rounded-lg bg-[#0a0a0a] p-3 border border-[#1a1a1a]">
-          {coverImage && (
+        {/* Preview Card améliorée */}
+        <div className="mb-6 flex gap-3 rounded-xl bg-gradient-to-r from-gray-800/30 to-gray-900/30 p-4 border border-gray-700/50 backdrop-blur-sm">
+          {coverImage ? (
             <img
               src={coverImage}
               alt={title}
-              className="w-15 h-15 rounded object-cover flex-shrink-0"
+              className="w-16 h-16 rounded-lg object-cover flex-shrink-0 shadow-lg"
             />
+          ) : (
+            <div className="w-16 h-16 rounded-lg bg-gradient-to-br from-yellow-400/20 to-yellow-500/20 flex items-center justify-center flex-shrink-0">
+              <span className="text-2xl">📄</span>
+            </div>
           )}
           <div className="min-w-0 flex-1">
-            <p className="font-medium text-white truncate text-sm">{title}</p>
+            <p className="font-semibold text-white text-sm line-clamp-2">{title}</p>
             {meta && (
-              <p className="text-xs text-[#6b7280] truncate mt-1">
-                {meta.difficulty && `${meta.difficulty} · `}
-                {meta.price && `${meta.price}€ · `}
-                {meta.readTime}
+              <p className="text-xs text-gray-400 truncate mt-1">
+                {meta.difficulty && `📊 ${meta.difficulty} · `}
+                {meta.price && `💰 ${meta.price}€ · `}
+                {meta.readTime && `⏱️ ${meta.readTime}`}
               </p>
             )}
+            <p className="text-xs text-yellow-400/60 mt-1">🔗 {url.slice(0, 40)}...</p>
           </div>
         </div>
 
-        {/* URL Input */}
-        <div className="mb-6 flex items-center gap-2 rounded-lg border border-[#1f1f1f] bg-[#141414] px-3 py-2">
-          <input
-            type="text"
-            value={url}
-            readOnly
-            className="flex-1 bg-transparent text-sm text-[#9ca3af] outline-none"
-          />
-          <button
-            onClick={copyLink}
-            className="text-xs font-medium text-[#facc15] hover:text-[#fbbf24] transition"
-          >
-            {copied ? '✓' : 'Copier'}
-          </button>
+        {/* URL Input avec design moderne */}
+        <div className="mb-6 relative">
+          <div className="flex items-center gap-2 rounded-xl border border-gray-700/50 bg-gray-800/30 px-4 py-3 backdrop-blur-sm">
+            <span className="text-gray-500 text-sm">🔗</span>
+            <input
+              type="text"
+              value={url}
+              readOnly
+              className="flex-1 bg-transparent text-sm text-gray-300 outline-none"
+            />
+            <button
+              onClick={copyLink}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
+                copied 
+                  ? 'bg-green-500/20 text-green-400 border border-green-400/30' 
+                  : 'bg-yellow-400/20 text-yellow-400 border border-yellow-400/30 hover:bg-yellow-400/30'
+              }`}
+            >
+              {copied ? '✓ Copié!' : '📋 Copier'}
+            </button>
+          </div>
         </div>
 
-        {/* Share Buttons */}
-        <div className="mb-6 grid grid-cols-2 gap-2">
-          {/* WhatsApp */}
-          <button
-            onClick={shareToWhatsApp}
-            className="flex items-center gap-2 rounded-lg border border-[#25D366]/20 bg-[#25D366]/5 px-3 py-2 text-xs font-medium text-[#25D366] hover:bg-[#25D366]/10 transition"
-          >
-            <span>💬</span> WhatsApp
-          </button>
-
-          {/* Copy (always show, second priority after WhatsApp) */}
-          <button
-            onClick={copyLink}
-            className="flex items-center gap-2 rounded-lg border border-[#facc15]/20 bg-[#facc15]/5 px-3 py-2 text-xs font-medium text-[#facc15] hover:bg-[#facc15]/10 transition"
-          >
-            <span>🔗</span> {copied ? 'Copié!' : 'Copier'}
-          </button>
-
-          {/* Twitter */}
-          {showTwitter && (
+        {/* Share Buttons avec design moderne */}
+        <div className="mb-6">
+          <p className="text-xs text-gray-500 mb-3 font-medium">Partager sur</p>
+          <div className="grid grid-cols-2 gap-3">
+            {/* WhatsApp */}
             <button
-              onClick={shareToTwitter}
-              className="flex items-center gap-2 rounded-lg border border-[#1DA1F2]/20 bg-[#1DA1F2]/5 px-3 py-2 text-xs font-medium text-[#1DA1F2] hover:bg-[#1DA1F2]/10 transition"
+              onClick={shareToWhatsApp}
+              className="group flex items-center gap-3 rounded-xl border border-green-500/20 bg-gradient-to-r from-green-500/10 to-green-600/10 px-4 py-3 text-sm font-medium text-green-400 hover:from-green-500/20 hover:to-green-600/20 transition-all duration-200 hover:scale-105"
             >
-              <span>𝕏</span> Twitter
+              <span className="text-lg group-hover:scale-110 transition-transform">💬</span>
+              <span>WhatsApp</span>
             </button>
-          )}
 
-          {/* LinkedIn */}
-          {showLinkedIn && (
+            {/* Twitter/X */}
+            {showTwitter && (
+              <button
+                onClick={shareToTwitter}
+                className="group flex items-center gap-3 rounded-xl border border-blue-500/20 bg-gradient-to-r from-blue-500/10 to-blue-600/10 px-4 py-3 text-sm font-medium text-blue-400 hover:from-blue-500/20 hover:to-blue-600/20 transition-all duration-200 hover:scale-105"
+              >
+                <span className="text-lg group-hover:scale-110 transition-transform">𝕏</span>
+                <span>Twitter</span>
+              </button>
+            )}
+
+            {/* LinkedIn */}
+            {showLinkedIn && (
+              <button
+                onClick={shareToLinkedIn}
+                className="group flex items-center gap-3 rounded-xl border border-blue-600/20 bg-gradient-to-r from-blue-600/10 to-blue-700/10 px-4 py-3 text-sm font-medium text-blue-500 hover:from-blue-600/20 hover:to-blue-700/20 transition-all duration-200 hover:scale-105"
+              >
+                <span className="text-lg group-hover:scale-110 transition-transform">💼</span>
+                <span>LinkedIn</span>
+              </button>
+            )}
+
+            {/* Facebook */}
+            {showFacebook && (
+              <button
+                onClick={shareToFacebook}
+                className="group flex items-center gap-3 rounded-xl border border-blue-700/20 bg-gradient-to-r from-blue-700/10 to-blue-800/10 px-4 py-3 text-sm font-medium text-blue-600 hover:from-blue-700/20 hover:to-blue-800/20 transition-all duration-200 hover:scale-105"
+              >
+                <span className="text-lg group-hover:scale-110 transition-transform">f</span>
+                <span>Facebook</span>
+              </button>
+            )}
+
+            {/* Telegram */}
             <button
-              onClick={shareToLinkedIn}
-              className="flex items-center gap-2 rounded-lg border border-[#0A66C2]/20 bg-[#0A66C2]/5 px-3 py-2 text-xs font-medium text-[#0A66C2] hover:bg-[#0A66C2]/10 transition"
+              onClick={shareToTelegram}
+              className="group flex items-center gap-3 rounded-xl border border-sky-500/20 bg-gradient-to-r from-sky-500/10 to-sky-600/10 px-4 py-3 text-sm font-medium text-sky-400 hover:from-sky-500/20 hover:to-sky-600/20 transition-all duration-200 hover:scale-105"
             >
-              <span>💼</span> LinkedIn
+              <span className="text-lg group-hover:scale-110 transition-transform">✈️</span>
+              <span>Telegram</span>
             </button>
-          )}
 
-          {/* Facebook */}
-          {showFacebook && (
+            {/* Copy Link (toujours visible) */}
             <button
-              onClick={shareToFacebook}
-              className="flex items-center gap-2 rounded-lg border border-[#1877F2]/20 bg-[#1877F2]/5 px-3 py-2 text-xs font-medium text-[#1877F2] hover:bg-[#1877F2]/10 transition"
+              onClick={copyLink}
+              className={`group flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium transition-all duration-200 hover:scale-105 ${
+                copied
+                  ? 'border-green-400/30 bg-gradient-to-r from-green-400/10 to-green-500/10 text-green-400'
+                  : 'border-yellow-400/30 bg-gradient-to-r from-yellow-400/10 to-yellow-500/10 text-yellow-400 hover:from-yellow-400/20 hover:to-yellow-500/20'
+              }`}
             >
-              <span>f</span> Facebook
+              <span className={`text-lg group-hover:scale-110 transition-transform ${copied ? 'animate-bounce' : ''}`}>
+                {copied ? '✅' : '🔗'}
+              </span>
+              <span>{copied ? 'Copié!' : 'Lien'}</span>
             </button>
-          )}
-
-          {/* Telegram */}
-          <button
-            onClick={shareToTelegram}
-            className="flex items-center gap-2 rounded-lg border border-[#2AABEE]/20 bg-[#2AABEE]/5 px-3 py-2 text-xs font-medium text-[#2AABEE] hover:bg-[#2AABEE]/10 transition"
-          >
-            <span>✈️</span> Telegram
-          </button>
+          </div>
         </div>
 
-        {/* Share Count */}
+        {/* Share Count avec design moderne */}
         {shares > 0 && (
-          <div className="text-center text-xs text-[#6b7280]">
-            Partagé {shares.toLocaleString()} fois
+          <div className="text-center p-3 rounded-lg bg-gradient-to-r from-yellow-400/10 to-yellow-500/10 border border-yellow-400/20">
+            <p className="text-xs text-yellow-400 font-medium">
+              🚀 Déjà partagé {shares.toLocaleString()} fois
+            </p>
           </div>
         )}
       </div>
@@ -295,7 +332,7 @@ export default function SharePanel({
       <style jsx>{`
         @keyframes scaleIn {
           from {
-            transform: scale(0.95);
+            transform: scale(0.9);
             opacity: 0;
           }
           to {

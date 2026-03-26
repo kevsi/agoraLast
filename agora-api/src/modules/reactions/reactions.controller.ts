@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Delete, Param, Body, ParseIntPipe, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Delete,
+  Param,
+  Body,
+  ParseIntPipe,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
 import { ReactionsService } from './reactions.service';
 import { CreateReactionDto } from './dto/create-reaction.dto';
 import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
@@ -19,7 +29,10 @@ export class ReactionsController {
 
   @Post()
   @UseGuards(JwtAuthGuard)
-  async create(@Body() createReactionDto: CreateReactionDto, @Request() req: any) {
+  async create(
+    @Body() createReactionDto: CreateReactionDto,
+    @Request() req: any,
+  ) {
     return this.reactionsService.create(createReactionDto, req.user.id);
   }
 
@@ -29,6 +42,10 @@ export class ReactionsController {
     @Body() body: { targetId: number; targetType: string },
     @Request() req: any,
   ) {
-    return this.reactionsService.remove(req.user.id, body.targetId, body.targetType);
+    return this.reactionsService.remove(
+      req.user.id,
+      body.targetId,
+      body.targetType,
+    );
   }
 }

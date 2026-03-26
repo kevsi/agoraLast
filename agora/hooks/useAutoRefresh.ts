@@ -65,7 +65,7 @@ export function useAutoRefresh<T>({
     if (enabled) {
       fetchData(false);
     }
-  }, [enabled]);
+  }, [enabled, fetchData]);
 
   // Polling interval
   useEffect(() => {

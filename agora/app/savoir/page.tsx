@@ -7,7 +7,8 @@ export default async function SavoirPage() {
   let tutorials: Article[] = [];
   
   try {
-    const res = await articlesAPI.getAll({ zone: 'savoir' }) as { data: Article[]; meta: unknown };
+    // Fetch only TUTORIELS for Savoir page
+    const res = await articlesAPI.getAll({ zone: 'savoir', category: 'TUTORIELS' }) as { data: Article[]; meta: unknown };
     tutorials = res.data || [];
   } catch (error) {
     console.error('Error fetching savoir tutorials:', error);

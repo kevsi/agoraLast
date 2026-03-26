@@ -1,19 +1,47 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { db } from '../../db';
-import { articles, reliabilityVotes, verdictVotes, difficultyVotes, emotionalReactions, users } from '../../db/schema';
+import {
+  articles,
+  reliabilityVotes,
+  verdictVotes,
+  difficultyVotes,
+  emotionalReactions,
+  users,
+} from '../../db/schema';
 import { eq, and, count, sql } from 'drizzle-orm';
-import { ReliabilityVoteDto, ReliabilityResponseDto } from './dto/reliability-vote.dto';
+import {
+  ReliabilityVoteDto,
+  ReliabilityResponseDto,
+} from './dto/reliability-vote.dto';
 import { VerdictVoteDto, VerdictResponseDto } from './dto/verdict-vote.dto';
-import { DifficultyVoteDto, DifficultyResponseDto } from './dto/difficulty-vote.dto';
-import { EmotionalReactionDto, EmotionalReactionsResponseDto } from './dto/emotional-reaction.dto';
+import {
+  DifficultyVoteDto,
+  DifficultyResponseDto,
+} from './dto/difficulty-vote.dto';
+import {
+  EmotionalReactionDto,
+  EmotionalReactionsResponseDto,
+} from './dto/emotional-reaction.dto';
 
 @Injectable()
 export class EngagementService {
   /**
    * #12 Thermometer of Truth - Post reliability vote
    */
-  async voteReliability(articleId: number, userId: number, dto: ReliabilityVoteDto) {
-    const article = await db.select().from(articles).where(eq(articles.id, articleId)).limit(1);
+  async voteReliability(
+    articleId: number,
+    userId: number,
+    dto: ReliabilityVoteDto,
+  ) {
+    const article = await db
+      .select()
+      .from(articles)
+      .where(eq(articles.id, articleId))
+      .limit(1);
     if (!article.length) {
       throw new NotFoundException('Article not found');
     }
@@ -22,14 +50,24 @@ export class EngagementService {
     const existing = await db
       .select()
       .from(reliabilityVotes)
-      .where(and(eq(reliabilityVotes.articleId, articleId), eq(reliabilityVotes.userId, userId)))
+      .where(
+        and(
+          eq(reliabilityVotes.articleId, articleId),
+          eq(reliabilityVotes.userId, userId),
+        ),
+      )
       .limit(1);
 
     if (existing.length) {
       // Delete old vote to allow replacement
       await db
         .delete(reliabilityVotes)
-        .where(and(eq(reliabilityVotes.articleId, articleId), eq(reliabilityVotes.userId, userId)));
+        .where(
+          and(
+            eq(reliabilityVotes.articleId, articleId),
+            eq(reliabilityVotes.userId, userId),
+          ),
+        );
     }
 
     // Insert new vote
@@ -51,8 +89,15 @@ export class EngagementService {
   /**
    * Get reliability score for an article
    */
-  async getReliabilityScore(articleId: number, userId?: number): Promise<ReliabilityResponseDto> {
-    const article = await db.select().from(articles).where(eq(articles.id, articleId)).limit(1);
+  async getReliabilityScore(
+    articleId: number,
+    userId?: number,
+  ): Promise<ReliabilityResponseDto> {
+    const article = await db
+      .select()
+      .from(articles)
+      .where(eq(articles.id, articleId))
+      .limit(1);
     if (!article.length) {
       throw new NotFoundException('Article not found');
     }
@@ -62,14 +107,32 @@ export class EngagementService {
       const vote = await db
         .select()
         .from(reliabilityVotes)
-        .where(and(eq(reliabilityVotes.articleId, articleId), eq(reliabilityVotes.userId, userId)))
+        .where(
+          and(
+            eq(reliabilityVotes.articleId, articleId),
+            eq(reliabilityVotes.userId, userId),
+          ),
+        )
         .limit(1);
       userVote = vote.length ? vote[0].vote : null;
+    }
+
+    // Ajout breakdown (fiable, douteux, faux)
+    const allVotes = await db
+      .select({ vote: reliabilityVotes.vote })
+      .from(reliabilityVotes)
+      .where(eq(reliabilityVotes.articleId, articleId));
+    const breakdown = { fiable: 0, douteux: 0, faux: 0 };
+    for (const v of allVotes) {
+      if (v.vote === 'fiable') breakdown.fiable++;
+      else if (v.vote === 'douteux') breakdown.douteux++;
+      else if (v.vote === 'faux') breakdown.faux++;
     }
 
     return {
       score: article[0].reliabilityScore || 0,
       votes: article[0].reliabilityVotes || 0,
+      breakdown,
       userVote,
     };
   }
@@ -78,20 +141,31 @@ export class EngagementService {
    * #14 Verdict of the People - Post verdict vote
    */
   async voteVerdict(articleId: number, userId: number, dto: VerdictVoteDto) {
-    const article = await db.select().from(articles).where(eq(articles.id, articleId)).limit(1);
+    const article = await db
+      .select()
+      .from(articles)
+      .where(eq(articles.id, articleId))
+      .limit(1);
     if (!article.length) {
       throw new NotFoundException('Article not found');
     }
 
     if (!article[0].verdictQuestion) {
-      throw new BadRequestException('This article does not have a verdict question');
+      throw new BadRequestException(
+        'This article does not have a verdict question',
+      );
     }
 
     // Check if user already voted
     const existing = await db
       .select()
       .from(verdictVotes)
-      .where(and(eq(verdictVotes.articleId, articleId), eq(verdictVotes.userId, userId)))
+      .where(
+        and(
+          eq(verdictVotes.articleId, articleId),
+          eq(verdictVotes.userId, userId),
+        ),
+      )
       .limit(1);
 
     if (existing.length) {
@@ -99,7 +173,12 @@ export class EngagementService {
       await db
         .update(verdictVotes)
         .set({ choice: dto.choice })
-        .where(and(eq(verdictVotes.articleId, articleId), eq(verdictVotes.userId, userId)));
+        .where(
+          and(
+            eq(verdictVotes.articleId, articleId),
+            eq(verdictVotes.userId, userId),
+          ),
+        );
     } else {
       // Insert new vote
       await db.insert(verdictVotes).values({
@@ -121,8 +200,15 @@ export class EngagementService {
   /**
    * Get verdict score for an article
    */
-  async getVerdictScore(articleId: number, userId?: number): Promise<VerdictResponseDto> {
-    const article = await db.select().from(articles).where(eq(articles.id, articleId)).limit(1);
+  async getVerdictScore(
+    articleId: number,
+    userId?: number,
+  ): Promise<VerdictResponseDto> {
+    const article = await db
+      .select()
+      .from(articles)
+      .where(eq(articles.id, articleId))
+      .limit(1);
     if (!article.length) {
       throw new NotFoundException('Article not found');
     }
@@ -132,13 +218,19 @@ export class EngagementService {
       const vote = await db
         .select()
         .from(verdictVotes)
-        .where(and(eq(verdictVotes.articleId, articleId), eq(verdictVotes.userId, userId)))
+        .where(
+          and(
+            eq(verdictVotes.articleId, articleId),
+            eq(verdictVotes.userId, userId),
+          ),
+        )
         .limit(1);
       userVote = vote.length ? vote[0].choice : null;
     }
 
     const total = (article[0].verdictOui || 0) + (article[0].verdictNon || 0);
-    const percentOui = total > 0 ? Math.round(((article[0].verdictOui || 0) / total) * 100) : 0;
+    const percentOui =
+      total > 0 ? Math.round(((article[0].verdictOui || 0) / total) * 100) : 0;
     const percentNon = 100 - percentOui;
 
     return {
@@ -155,8 +247,16 @@ export class EngagementService {
   /**
    * #20 Difficulty Level - Vote on difficulty
    */
-  async voteDifficulty(articleId: number, userId: number, dto: DifficultyVoteDto) {
-    const article = await db.select().from(articles).where(eq(articles.id, articleId)).limit(1);
+  async voteDifficulty(
+    articleId: number,
+    userId: number,
+    dto: DifficultyVoteDto,
+  ) {
+    const article = await db
+      .select()
+      .from(articles)
+      .where(eq(articles.id, articleId))
+      .limit(1);
     if (!article.length) {
       throw new NotFoundException('Article not found');
     }
@@ -165,7 +265,12 @@ export class EngagementService {
     const existing = await db
       .select()
       .from(difficultyVotes)
-      .where(and(eq(difficultyVotes.articleId, articleId), eq(difficultyVotes.userId, userId)))
+      .where(
+        and(
+          eq(difficultyVotes.articleId, articleId),
+          eq(difficultyVotes.userId, userId),
+        ),
+      )
       .limit(1);
 
     if (existing.length) {
@@ -173,7 +278,12 @@ export class EngagementService {
       await db
         .update(difficultyVotes)
         .set({ level: dto.level as any })
-        .where(and(eq(difficultyVotes.articleId, articleId), eq(difficultyVotes.userId, userId)));
+        .where(
+          and(
+            eq(difficultyVotes.articleId, articleId),
+            eq(difficultyVotes.userId, userId),
+          ),
+        );
     } else {
       // Insert new vote
       await db.insert(difficultyVotes).values({
@@ -195,8 +305,15 @@ export class EngagementService {
   /**
    * Get difficulty score for an article
    */
-  async getDifficultyScore(articleId: number, userId?: number): Promise<DifficultyResponseDto> {
-    const article = await db.select().from(articles).where(eq(articles.id, articleId)).limit(1);
+  async getDifficultyScore(
+    articleId: number,
+    userId?: number,
+  ): Promise<DifficultyResponseDto> {
+    const article = await db
+      .select()
+      .from(articles)
+      .where(eq(articles.id, articleId))
+      .limit(1);
     if (!article.length) {
       throw new NotFoundException('Article not found');
     }
@@ -206,7 +323,12 @@ export class EngagementService {
       const vote = await db
         .select()
         .from(difficultyVotes)
-        .where(and(eq(difficultyVotes.articleId, articleId), eq(difficultyVotes.userId, userId)))
+        .where(
+          and(
+            eq(difficultyVotes.articleId, articleId),
+            eq(difficultyVotes.userId, userId),
+          ),
+        )
         .limit(1);
       userVote = vote.length ? vote[0].level : null;
     }
@@ -227,9 +349,9 @@ export class EngagementService {
       avance: 0,
     };
 
-    votes.forEach(v => {
+    votes.forEach((v) => {
       if (v.level in distribution) {
-        distribution[v.level as keyof typeof distribution] = v.count;
+        distribution[v.level] = v.count;
       }
     });
 
@@ -244,9 +366,17 @@ export class EngagementService {
   /**
    * #25 Emotional Reactions - React to article
    */
-  async setEmotionalReaction(articleId: number, userId: number, dto: EmotionalReactionDto) {
+  async setEmotionalReaction(
+    articleId: number,
+    userId: number,
+    dto: EmotionalReactionDto,
+  ) {
     // Check if article exists
-    const article = await db.select().from(articles).where(eq(articles.id, articleId)).limit(1);
+    const article = await db
+      .select()
+      .from(articles)
+      .where(eq(articles.id, articleId))
+      .limit(1);
     if (!article.length) {
       throw new NotFoundException('Article not found');
     }
@@ -255,18 +385,28 @@ export class EngagementService {
     const existing = await db
       .select()
       .from(emotionalReactions)
-      .where(and(eq(emotionalReactions.articleId, articleId), eq(emotionalReactions.userId, userId)))
+      .where(
+        and(
+          eq(emotionalReactions.articleId, articleId),
+          eq(emotionalReactions.userId, userId),
+        ),
+      )
       .limit(1);
 
     if (existing.length) {
       // Update existing reaction
       await db
         .update(emotionalReactions)
-        .set({ 
+        .set({
           reactionType: dto.reactionType as any,
           updatedAt: new Date(),
         })
-        .where(and(eq(emotionalReactions.articleId, articleId), eq(emotionalReactions.userId, userId)));
+        .where(
+          and(
+            eq(emotionalReactions.articleId, articleId),
+            eq(emotionalReactions.userId, userId),
+          ),
+        );
     } else {
       // Insert new reaction
       await db.insert(emotionalReactions).values({
@@ -282,7 +422,10 @@ export class EngagementService {
   /**
    * Get emotional reactions for an article
    */
-  async getEmotionalReactions(articleId: number, userId?: number): Promise<EmotionalReactionsResponseDto> {
+  async getEmotionalReactions(
+    articleId: number,
+    userId?: number,
+  ): Promise<EmotionalReactionsResponseDto> {
     const reactions = await db
       .select({
         type: emotionalReactions.reactionType,
@@ -299,9 +442,9 @@ export class EngagementService {
       confused: 0,
     };
 
-    reactions.forEach(r => {
+    reactions.forEach((r) => {
       if (r.type in counts) {
-        counts[r.type as keyof typeof counts] = r.count;
+        counts[r.type] = r.count;
       }
     });
 
@@ -310,13 +453,18 @@ export class EngagementService {
       const userReact = await db
         .select()
         .from(emotionalReactions)
-        .where(and(eq(emotionalReactions.articleId, articleId), eq(emotionalReactions.userId, userId)))
+        .where(
+          and(
+            eq(emotionalReactions.articleId, articleId),
+            eq(emotionalReactions.userId, userId),
+          ),
+        )
         .limit(1);
       userReaction = userReact.length ? userReact[0].reactionType : null;
     }
 
     const total = Object.values(counts).reduce((a, b) => a + b, 0);
-    const dominant = Object.entries(counts).sort(([,a], [,b]) => b - a)[0];
+    const dominant = Object.entries(counts).sort(([, a], [, b]) => b - a)[0];
 
     return {
       mindblown: counts.mindblown,
@@ -345,8 +493,9 @@ export class EngagementService {
     let totalScore = 0;
     let totalVotes = 0;
 
-    votes.forEach(v => {
-      const voteValue = v.vote === 'fiable' ? 100 : v.vote === 'douteux' ? 50 : 0;
+    votes.forEach((v) => {
+      const voteValue =
+        v.vote === 'fiable' ? 100 : v.vote === 'douteux' ? 50 : 0;
       totalScore += voteValue * v.count;
       totalVotes += v.count;
     });
@@ -379,7 +528,7 @@ export class EngagementService {
     let ouiCount = 0;
     let nonCount = 0;
 
-    votes.forEach(v => {
+    votes.forEach((v) => {
       if (v.choice === 'oui') {
         ouiCount = v.count;
       } else if (v.choice === 'non') {
@@ -390,7 +539,11 @@ export class EngagementService {
     // Check if Non > 60% and notify author
     const total = ouiCount + nonCount;
     if (total > 0 && nonCount / total > 0.6) {
-      const article = await db.select().from(articles).where(eq(articles.id, articleId)).limit(1);
+      const article = await db
+        .select()
+        .from(articles)
+        .where(eq(articles.id, articleId))
+        .limit(1);
       if (article.length) {
         // TODO: Send notification to author
         // "La majorité n'est pas d'accord avec toi — tu dois répondre !"
@@ -424,7 +577,7 @@ export class EngagementService {
     let maxCount = 0;
     let totalVotes = 0;
 
-    votes.forEach(v => {
+    votes.forEach((v) => {
       totalVotes += v.count;
       if (v.count > maxCount) {
         maxCount = v.count;
@@ -446,7 +599,11 @@ export class EngagementService {
    * Add score points to user
    */
   private async addUserScore(userId: number, points: number) {
-    const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+    const user = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
     if (!user.length) return;
 
     const newScore = (user[0].score || 0) + points;
@@ -454,7 +611,8 @@ export class EngagementService {
     // Determine badges to award based on score
     const badges = [...(user[0].badges || [])];
     if (newScore >= 10 && !badges.includes('Nouveau')) badges.push('Nouveau');
-    if (newScore >= 50 && !badges.includes('Contributeur')) badges.push('Contributeur');
+    if (newScore >= 50 && !badges.includes('Contributeur'))
+      badges.push('Contributeur');
     if (newScore >= 150 && !badges.includes('Actif')) badges.push('Actif');
     if (newScore >= 300 && !badges.includes('Expert')) badges.push('Expert');
     if (newScore >= 500 && !badges.includes('Légende')) badges.push('Légende');

@@ -37,7 +37,7 @@ export function CommentSection({ targetId, targetType }: CommentSectionProps) {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [sort, setSort] = useState<'recent' | 'popular'>('recent');
-  const observerTarget = useRef<HTMLDivElement>(null);
+  const observerTarget = useRef<HTMLButtonElement>(null);
 
   const fetchComments = useCallback(
     async (p = 1, s = sort, append = false) => {

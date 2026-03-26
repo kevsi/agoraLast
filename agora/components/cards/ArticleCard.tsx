@@ -43,10 +43,10 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
   };
 
   return (
-    <div
-      className="block bg-gray-800 rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl hover:shadow-red-500/30 hover:translate-y-[-8px] transition-all duration-500 group data-[zone=pulse]:hover:shadow-red-500/40"
-      data-zone="pulse"
-    >
+      <div
+        className="block bg-gray-800 rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl hover:shadow-red-500/30 hover:translate-y-[-8px] transition-all duration-500 group data-[zone=pulse]:hover:shadow-red-500/40 min-h-[400px]"
+        data-zone="pulse"
+      >
       <Link
         href={`/pulse/${slug}`}
         className="block"

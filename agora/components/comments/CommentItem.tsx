@@ -1,27 +1,12 @@
 'use client';
 
-import { useState, useCallback, useState as useStateRef } from 'react';
-import { commentsAPI } from '@/lib/api';
+import { useState, useCallback } from 'react';
 import Link from 'next/link';
-import CommentForm from './CommentForm';
-
-interface Comment {
-  id: string;
-  content: string;
-  authorId: string;
-  author?: {
-    username: string;
-    avatar?: string;
-    reputation?: number;
-  };
-  likesCount: number;
-  repliesCount: number;
-  createdAt: string;
-  updatedAt?: string;
-  deletedAt?: string | null;
-  userLiked?: boolean;
-  pinnedAt?: string | null;
-}
+import { EyeOff, Flag, Heart, Loader2, Pin } from 'lucide-react';
+import { commentsAPI } from '@/lib/api';
+import { buttonStyles } from '@/components/ui/button-styles';
+import { cn } from '@/lib/utils';
+import type { CommentView as Comment } from '@/types/comment-view';
 
 interface CommentItemProps {
   comment: Comment;
@@ -30,9 +15,9 @@ interface CommentItemProps {
   currentUserId?: string;
   isContentAuthor?: boolean;
   isPinned?: boolean;
-  onUpdated?: (comment: any) => void;
+  onUpdated?: (comment: Comment) => void;
   onDeleted?: (id: string) => void;
-  onPin?: (comment: any) => void;
+  onPin?: (comment: Comment) => void;
   onUnpin?: (id: string) => void;
 }
 
@@ -51,21 +36,9 @@ function formatDate(dateString: string): string {
   return date.toLocaleDateString('fr-FR');
 }
 
-export function CommentItem({
-  comment,
-  targetId,
-  targetType,
-  currentUserId,
-  isContentAuthor = false,
-  isPinned = false,
-  onUpdated,
-  onDeleted,
-  onPin,
-  onUnpin,
-}: CommentItemProps) {
+export function CommentItem({ comment, isPinned = false }: CommentItemProps) {
   const [userLiked, setUserLiked] = useState(comment.userLiked || false);
   const [likesCount, setLikesCount] = useState(comment.likesCount);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [isLiking, setIsLiking] = useState(false);
   const [showReportForm, setShowReportForm] = useState(false);
   const [reportReason, setReportReason] = useState('');
@@ -75,15 +48,11 @@ export function CommentItem({
     new Set(
       typeof window !== 'undefined'
         ? JSON.parse(localStorage.getItem('hiddenComments') || '[]')
-        : []
-    )
+        : [],
+    ),
   );
 
   const isDeleted = !!comment.deletedAt;
-  const isOwn = currentUserId === comment.authorId;
-  const canDelete = isOwn || isContentAuthor;
-  const canPin = isContentAuthor;
-  const canEdit = isOwn && !isDeleted && new Date().getTime() - new Date(comment.createdAt).getTime() < 86400000;
   const isHidden = hiddenComments.has(comment.id);
   const avatarInitial = comment.author?.username?.charAt(0).toUpperCase() || '?';
 
@@ -109,42 +78,19 @@ export function CommentItem({
     }
   }, [userLiked, likesCount, comment.id, isLiking]);
 
-  const handleDelete = useCallback(async () => {
-    if (!confirm('Supprimer ce commentaire ?')) return;
-
-    try {
-      await commentsAPI.delete(comment.id);
-      onDeleted?.(comment.id);
-    } catch (err) {
-      console.error('Delete error:', err);
-      alert('Erreur suppression');
-    }
-  }, [comment.id, onDeleted]);
-
-  const handlePin = useCallback(async () => {
-    try {
-      await commentsAPI.pin(comment.id);
-      onPin?.(comment);
-    } catch (err) {
-      console.error('Pin error:', err);
-      alert('Erreur épinglage');
-    }
-  }, [comment, onPin]);
-
-  const handleUnpin = useCallback(async () => {
-    try {
-      await commentsAPI.unpin(comment.id);
-      onUnpin?.(comment.id);
-    } catch (err) {
-      console.error('Unpin error:', err);
-      alert('Erreur dépinglage');
-    }
-  }, [comment.id, onUnpin]);
-
   const handleHide = useCallback(() => {
     setHiddenComments(prev => {
       const newSet = new Set(prev);
       newSet.add(comment.id);
+      localStorage.setItem('hiddenComments', JSON.stringify(Array.from(newSet)));
+      return newSet;
+    });
+  }, [comment.id]);
+
+  const handleUnhide = useCallback(() => {
+    setHiddenComments(prev => {
+      const newSet = new Set(prev);
+      newSet.delete(comment.id);
       localStorage.setItem('hiddenComments', JSON.stringify(Array.from(newSet)));
       return newSet;
     });
@@ -174,43 +120,16 @@ export function CommentItem({
     }
   }, [reportReason, reportDetails, comment.id]);
 
-  const handleCopyLink = useCallback(() => {
-    const url = `${window.location.href}#comment-${comment.id}`;
-    navigator.clipboard.writeText(url);
-    alert('Lien copié !');
-  }, [comment.id]);
-
-  const handleShare = useCallback(() => {
-    if (navigator.share) {
-      navigator.share({
-        title: 'AGORA - Commentaire',
-        text: comment.content.slice(0, 100),
-        url: `${window.location.href}#comment-${comment.id}`,
-      });
-    }
-  }, [comment.content, comment.id]);
-
   if (isHidden && !isDeleted) {
     return (
-      <div style={{ padding: '12px 0', borderBottom: '1px solid #111' }}>
-        <div
-          style={{
-            color: '#6b7280',
-            fontSize: 13,
-            textAlign: 'center',
-            cursor: 'pointer',
-          }}
-          onClick={() => {
-            setHiddenComments(prev => {
-              const newSet = new Set(prev);
-              newSet.delete(comment.id);
-              localStorage.setItem('hiddenComments', JSON.stringify(Array.from(newSet)));
-              return newSet;
-            });
-          }}
+      <div className="border-b border-line py-3">
+        <button
+          type="button"
+          onClick={handleUnhide}
+          className="w-full text-center text-xs text-ink-subtle transition-colors duration-150 hover:text-ink-muted"
         >
-          [Commentaire masqué] • Cliquer pour afficher
-        </div>
+          Commentaire masqué · cliquer pour afficher
+        </button>
       </div>
     );
   }
@@ -218,241 +137,113 @@ export function CommentItem({
   // Rendu si supprimé
   if (isDeleted) {
     return (
-      <div style={{ padding: '12px 0', borderBottom: '1px solid #111' }}>
-        <div
-          style={{
-            color: '#6b7280',
-            fontSize: 13,
-            fontStyle: 'italic',
-          }}
-        >
-          Commentaire supprimé • {formatDate(comment.deletedAt || comment.createdAt)}
-        </div>
+      <div className="border-b border-line py-3">
+        <p className="text-xs italic text-ink-subtle">
+          Commentaire supprimé · {formatDate(comment.deletedAt || comment.createdAt)}
+        </p>
       </div>
     );
   }
 
   return (
-    <div
-      id={`comment-${comment.id}`}
-      style={{
-        display: 'flex',
-        gap: 12,
-        padding: '16px 0',
-        borderBottom: '1px solid #111',
-        position: 'relative',
-      }}
-    >
+    <div id={`comment-${comment.id}`} className="relative flex gap-3 border-b border-line py-4">
       {/* Avatar */}
-      <div
-        style={{
-          width: 38,
-          height: 38,
-          borderRadius: '50%',
-          background: '#1a1a1a',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          color: 'white',
-          fontWeight: 700,
-          fontSize: 14,
-          flexShrink: 0,
-        }}
-      >
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-3 text-xs font-semibold text-ink">
         {avatarInitial}
-      </div>
+      </span>
 
       {/* Contenu */}
-      <div style={{ flex: 1, minWidth: 0 }}>
+      <div className="min-w-0 flex-1">
         {/* En-tête */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            marginBottom: 4,
-            flexWrap: 'wrap',
-          }}
-        >
+        <div className="mb-1 flex flex-wrap items-center gap-2">
           <Link
             href={`/profil/${comment.author?.username}`}
-            style={{
-              fontWeight: 700,
-              color: 'white',
-              fontSize: 13,
-              textDecoration: 'none',
-            }}
+            className="text-sm font-semibold text-ink transition-colors duration-150 hover:text-accent"
           >
             {comment.author?.username}
           </Link>
 
-          {comment.author?.reputation && comment.author.reputation > 0 && (
-            <span
-              style={{
-                background: '#facc1520',
-                color: '#facc15',
-                padding: '2px 8px',
-                borderRadius: 4,
-                fontSize: 11,
-                fontWeight: 700,
-              }}
-            >
+          {comment.author?.reputation && comment.author.reputation > 0 ? (
+            <span className="rounded-xs bg-accent/10 px-2 py-0.5 text-[0.6875rem] font-semibold tabular-nums text-accent">
               +{comment.author.reputation}
             </span>
-          )}
+          ) : null}
 
-          <span style={{ color: '#6b7280', fontSize: 12 }}>
-            {formatDate(comment.createdAt)}
-          </span>
+          <span className="text-xs text-ink-subtle">{formatDate(comment.createdAt)}</span>
 
-          {comment.updatedAt && (
-            <span style={{ color: '#4b5563', fontSize: 11, fontStyle: 'italic' }}>
-              modifié
+          {comment.updatedAt ? (
+            <span className="text-[0.6875rem] italic text-ink-subtle">modifié</span>
+          ) : null}
+
+          {isPinned ? (
+            <span className="inline-flex items-center gap-1 rounded-xs bg-accent/10 px-2 py-0.5 text-[0.6875rem] font-semibold text-accent">
+              <Pin aria-hidden="true" className="size-3" />
+              Épinglé
             </span>
-          )}
-
-          {isPinned && (
-            <span
-              style={{
-                background: '#facc1510',
-                color: '#facc15',
-                padding: '2px 8px',
-                borderRadius: 4,
-                fontSize: 11,
-                fontWeight: 700,
-              }}
-            >
-              📌
-            </span>
-          )}
+          ) : null}
         </div>
 
         {/* Contenu */}
-        <p
-          style={{
-            color: '#d1d5db',
-            fontSize: 14,
-            lineHeight: 1.6,
-            margin: '8px 0',
-            wordBreak: 'break-word',
-          }}
-        >
-          {comment.content}
-        </p>
+        <p className="my-2 break-words text-sm leading-relaxed text-ink-muted">{comment.content}</p>
 
         {/* Actions */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 16,
-            marginTop: 12,
-            fontSize: 13,
-          }}
-        >
-          {/* Like */}
+        <div className="mt-3 flex items-center gap-4">
           <button
+            type="button"
             onClick={handleLike}
             disabled={isLiking}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: userLiked ? '#ef4444' : '#6b7280',
-              cursor: isLiking ? 'wait' : 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              fontWeight: 600,
-              fontSize: 13,
-              transition: 'all 200ms ease',
-              animation: userLiked ? 'bounceHeart 600ms ease' : 'none',
-            }}
+            aria-pressed={userLiked}
+            aria-label={userLiked ? 'Retirer le like' : 'Aimer ce commentaire'}
+            className={cn(
+              'inline-flex items-center gap-1.5 text-xs font-medium transition-colors duration-150',
+              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+              'disabled:pointer-events-none disabled:opacity-50',
+              userLiked ? 'text-zone-pulse' : 'text-ink-subtle hover:text-ink-muted',
+            )}
           >
-            <span style={{ fontSize: 16 }}>{userLiked ? '❤️' : '🤍'}</span>
-            {likesCount}
+            <Heart
+              aria-hidden="true"
+              className={cn('size-4', userLiked && 'fill-zone-pulse')}
+            />
+            <span className="tabular-nums">{likesCount}</span>
           </button>
 
-          {/* Hide */}
           <button
+            type="button"
             onClick={handleHide}
             title="Masquer ce commentaire"
-            style={{
-              background: 'none',
-              border: 'none',
-              color: '#6b7280',
-              cursor: 'pointer',
-              fontSize: 16,
-              transition: 'color 200ms ease',
-            }}
-            onMouseEnter={e => {
-              (e.target as HTMLButtonElement).style.color = '#facc15';
-            }}
-            onMouseLeave={e => {
-              (e.target as HTMLButtonElement).style.color = '#6b7280';
-            }}
+            className="text-ink-subtle transition-colors duration-150 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            🙈
+            <EyeOff aria-hidden="true" className="size-4" />
+            <span className="sr-only">Masquer ce commentaire</span>
           </button>
 
-          {/* Report */}
           <button
+            type="button"
             onClick={() => setShowReportForm(!showReportForm)}
             title="Signaler ce commentaire"
-            style={{
-              background: 'none',
-              border: 'none',
-              color: '#6b7280',
-              cursor: 'pointer',
-              fontSize: 16,
-              transition: 'color 200ms ease',
-            }}
-            onMouseEnter={e => {
-              (e.target as HTMLButtonElement).style.color = '#ef4444';
-            }}
-            onMouseLeave={e => {
-              (e.target as HTMLButtonElement).style.color = '#6b7280';
-            }}
+            aria-expanded={showReportForm}
+            className="text-ink-subtle transition-colors duration-150 hover:text-zone-pulse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            🚩
+            <Flag aria-hidden="true" className="size-4" />
+            <span className="sr-only">Signaler ce commentaire</span>
           </button>
         </div>
 
-        {/* Formulaire signalement */}
+        {/* Formulaire de signalement */}
         {showReportForm && (
-          <div
-            style={{
-              marginTop: 12,
-              padding: 12,
-              background: '#0f0f0f',
-              border: '1px solid #1a1a1a',
-              borderRadius: 8,
-            }}
-          >
-            <div style={{ marginBottom: 8 }}>
-              <label
-                style={{
-                  display: 'block',
-                  fontSize: 12,
-                  color: '#9ca3af',
-                  marginBottom: 4,
-                }}
-              >
+          <div className="mt-3 rounded-md border border-line bg-surface-2 p-3">
+            <div className="mb-2">
+              <label htmlFor={`report-reason-${comment.id}`} className="mb-1 block text-xs text-ink-muted">
                 Motif
               </label>
               <select
+                id={`report-reason-${comment.id}`}
                 value={reportReason}
                 onChange={e => setReportReason(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '6px 8px',
-                  background: '#1a1a1a',
-                  border: '1px solid #2d2d2d',
-                  color: 'white',
-                  borderRadius: 4,
-                  fontSize: 12,
-                }}
+                className="w-full rounded-sm border border-line bg-surface-1 px-2 py-1.5 text-xs text-ink outline-none focus:border-accent"
               >
-                <option value="">-- Sélectionner --</option>
+                <option value="">— Sélectionner —</option>
                 <option value="spam">Spam</option>
                 <option value="hate">Discours haineux</option>
                 <option value="harassment">Harcèlement</option>
@@ -461,84 +252,45 @@ export function CommentItem({
               </select>
             </div>
 
-            <div style={{ marginBottom: 8 }}>
-              <label
-                style={{
-                  display: 'block',
-                  fontSize: 12,
-                  color: '#9ca3af',
-                  marginBottom: 4,
-                }}
-              >
+            <div className="mb-2">
+              <label htmlFor={`report-details-${comment.id}`} className="mb-1 block text-xs text-ink-muted">
                 Détails (optionnel)
               </label>
               <textarea
+                id={`report-details-${comment.id}`}
                 value={reportDetails}
                 onChange={e => setReportDetails(e.target.value)}
-                placeholder="Explique pourquoi..."
-                style={{
-                  width: '100%',
-                  padding: '8px',
-                  background: '#1a1a1a',
-                  border: '1px solid #2d2d2d',
-                  color: 'white',
-                  borderRadius: 4,
-                  fontSize: 12,
-                  minHeight: 60,
-                  fontFamily: 'inherit',
-                }}
+                placeholder="Explique pourquoi…"
+                className="min-h-15 w-full rounded-sm border border-line bg-surface-1 px-2 py-1.5 text-xs text-ink outline-none placeholder:text-ink-subtle focus:border-accent"
               />
             </div>
 
-            <div
-              style={{
-                display: 'flex',
-                gap: 8,
-              }}
-            >
+            <div className="flex gap-2">
               <button
+                type="button"
                 onClick={handleReport}
                 disabled={isSubmittingReport}
-                style={{
-                  padding: '6px 12px',
-                  background: '#ef4444',
-                  border: 'none',
-                  color: 'white',
-                  borderRadius: 4,
-                  cursor: isSubmittingReport ? 'wait' : 'pointer',
-                  fontSize: 12,
-                  fontWeight: 600,
-                }}
+                className={cn(
+                  'inline-flex h-8 items-center gap-1.5 rounded-sm border border-zone-pulse/40 px-3 text-xs font-medium text-zone-pulse',
+                  'transition-colors duration-150 hover:bg-zone-pulse/10',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                  'disabled:pointer-events-none disabled:opacity-50',
+                )}
               >
-                {isSubmittingReport ? '⏳' : '🚩'} Signaler
+                {isSubmittingReport ? (
+                  <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
+                ) : (
+                  <Flag aria-hidden="true" className="size-3.5" />
+                )}
+                Signaler
               </button>
-              <button
-                onClick={() => setShowReportForm(false)}
-                style={{
-                  padding: '6px 12px',
-                  background: 'transparent',
-                  border: '1px solid #2d2d2d',
-                  color: '#9ca3af',
-                  borderRadius: 4,
-                  cursor: 'pointer',
-                  fontSize: 12,
-                }}
-              >
+              <button type="button" onClick={() => setShowReportForm(false)} className={buttonStyles('ghost', 'sm')}>
                 Annuler
               </button>
             </div>
           </div>
         )}
       </div>
-
-      <style>{`
-        @keyframes bounceHeart {
-          0%, 100% { transform: scale(1); }
-          25% { transform: scale(1.3); }
-          50% { transform: scale(1); }
-          75% { transform: scale(1.2); }
-        }
-      `}</style>
     </div>
   );
 }

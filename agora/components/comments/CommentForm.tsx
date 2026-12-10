@@ -1,16 +1,20 @@
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
+import Link from 'next/link';
+import { Lightbulb, Loader2, Send } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { commentsAPI, usersAPI } from '@/lib/api';
-import Link from 'next/link';
+import { buttonStyles } from '@/components/ui/button-styles';
+import { cn } from '@/lib/utils';
+import type { CommentView as Comment } from '@/types/comment-view';
 
 interface CommentFormProps {
   targetId: string;
   targetType: string;
   parentId?: string;
   replyTo?: string;
-  onSuccess: (comment: any) => void;
+  onSuccess: (comment: Comment) => void;
   onCancel?: () => void;
   collapsible?: boolean;
 }
@@ -26,7 +30,6 @@ export function CommentForm({
   parentId,
   replyTo,
   onSuccess,
-  onCancel,
   collapsible = false,
 }: CommentFormProps) {
   const { isAuthenticated, user } = useAuth();
@@ -53,36 +56,34 @@ export function CommentForm({
   }, [content]);
 
   // Détecte @ et fetch suggestions
-  const handleAtMention = useCallback(
-    async (text: string) => {
-      const lastAtIndex = text.lastIndexOf('@');
-      if (lastAtIndex === -1) {
-        setShowMentions(false);
-        return;
-      }
+  const handleAtMention = useCallback(async (text: string) => {
+    const lastAtIndex = text.lastIndexOf('@');
+    if (lastAtIndex === -1) {
+      setShowMentions(false);
+      return;
+    }
 
-      const afterAt = text.slice(lastAtIndex + 1);
-      // Si on a un espace ou caractère non-alphanumériques après @, on ferme
-      if (/[\s!@#$%^&*()+=[\]{};:'",.<>/?\\|`~]/.test(afterAt)) {
-        setShowMentions(false);
-        return;
-      }
+    const afterAt = text.slice(lastAtIndex + 1);
+    // Si on a un espace ou caractère non-alphanumériques après @, on ferme
+    if (/[\s!@#$%^&*()+=[\]{};:'",.<>/?\\|`~]/.test(afterAt)) {
+      setShowMentions(false);
+      return;
+    }
 
-      setMentionQuery(afterAt);
-      if (afterAt.length > 1) {
-        try {
-          const results = await usersAPI.search(afterAt, 5);
-          setMentionSuggestions((results as any)?.data || results || []);
-          setShowMentions(true);
-          setMentionIndex(-1);
-        } catch (err) {
-          console.error('Mention search error:', err);
-          setShowMentions(false);
-        }
+    setMentionQuery(afterAt);
+    if (afterAt.length > 1) {
+      try {
+        const results = await usersAPI.search(afterAt, 5);
+        const payload = results as unknown as { data?: UserMention[] } | UserMention[];
+        setMentionSuggestions(Array.isArray(payload) ? payload : payload.data ?? []);
+        setShowMentions(true);
+        setMentionIndex(-1);
+      } catch (err) {
+        console.error('Mention search error:', err);
+        setShowMentions(false);
       }
-    },
-    []
-  );
+    }
+  }, []);
 
   const handleMentionSelect = useCallback(
     (username: string) => {
@@ -95,23 +96,21 @@ export function CommentForm({
       setMentionQuery('');
       textareaRef.current?.focus();
     },
-    [content, mentionQuery]
+    [content, mentionQuery],
   );
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     // Ctrl+Enter submit
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
-      if (isValid) handleSubmit(e as any);
+      if (isValid) handleSubmit(e);
     }
 
     // Navigation mentions
     if (showMentions && mentionSuggestions.length > 0) {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setMentionIndex(prev =>
-          prev < mentionSuggestions.length - 1 ? prev + 1 : prev
-        );
+        setMentionIndex(prev => (prev < mentionSuggestions.length - 1 ? prev + 1 : prev));
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         setMentionIndex(prev => (prev > 0 ? prev - 1 : -1));
@@ -138,13 +137,13 @@ export function CommentForm({
     handleAtMention(newContent);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault();
     if (!isValid || !isAuthenticated) return;
 
     setLoading(true);
     try {
-      const comment = await commentsAPI.create({
+      const created = await commentsAPI.create({
         content,
         targetId: Number(targetId),
         targetType,
@@ -152,7 +151,22 @@ export function CommentForm({
       });
       setText('');
       setExpanded(!collapsible);
-      onSuccess(comment);
+      // L'API renvoie des ids numériques : on projette vers la forme attendue par l'UI.
+      onSuccess({
+        id: String(created.id),
+        content: created.content,
+        authorId: String(created.authorId),
+        likesCount: created.likesCount ?? 0,
+        repliesCount: created.repliesCount ?? 0,
+        createdAt: created.createdAt,
+        author: created.author
+          ? {
+              username: created.author.username,
+              avatar: created.author.avatarUrl,
+              reputation: created.author.reputation,
+            }
+          : undefined,
+      });
     } catch (err) {
       console.error('Comment error:', err);
       alert('Erreur publication');
@@ -163,160 +177,78 @@ export function CommentForm({
 
   if (!isAuthenticated) {
     return (
-      <div
-        style={{
-          padding: 16,
-          background: '#0f0f0f',
-          border: '1px solid #1a1a1a',
-          borderRadius: 12,
-          textAlign: 'center',
-          color: '#9ca3af',
-          fontSize: 13,
-        }}
-      >
-        <Link href="/auth/login" style={{ color: '#facc15', fontWeight: 700, textDecoration: 'none' }}>
+      <p className="rounded-md border border-line bg-surface-2 px-4 py-3 text-center text-sm text-ink-muted">
+        <Link href="/auth/login" className="font-semibold text-accent hover:underline">
           Connecte-toi
-        </Link>
-        {' '}pour commenter
-      </div>
+        </Link>{' '}
+        pour commenter
+      </p>
     );
   }
 
+  const avatarInitial = user?.username?.charAt(0).toUpperCase();
+
   return (
-    <form
-      onSubmit={handleSubmit}
-      style={{
-        padding: 16,
-        background: '#0f0f0f',
-        border: '1px solid #1a1a1a',
-        borderRadius: 12,
-        marginBottom: 24,
-      }}
-    >
-      {/* En-tête collapsible */}
+    <form onSubmit={handleSubmit} className="rounded-md border border-line bg-surface-2 p-4">
+      {/* En-tête replié */}
       {collapsible && !expanded && (
         <button
           type="button"
           onClick={() => setExpanded(true)}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            width: '100%',
-            background: 'none',
-            border: 'none',
-            color: '#6b7280',
-            cursor: 'pointer',
-            fontSize: 13,
-          }}
+          className="flex w-full items-center gap-3 text-left text-sm text-ink-muted transition-colors duration-150 hover:text-ink"
         >
-          <div
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: '50%',
-              background: '#1a1a1a',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 700,
-              color: '#facc15',
-            }}
-          >
-            {user?.username?.charAt(0).toUpperCase()}
-          </div>
-          <span>Ajoute un commentaire...</span>
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-3 text-xs font-semibold text-accent">
+            {avatarInitial}
+          </span>
+          <span>Ajoute un commentaire…</span>
         </button>
       )}
 
       {expanded && (
         <div>
-          {/* Avatar + textarea */}
-          <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
-            <div
-              style={{
-                width: 38,
-                height: 38,
-                borderRadius: '50%',
-                background: '#1a1a1a',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontWeight: 700,
-                color: '#facc15',
-                flexShrink: 0,
-              }}
-            >
-              {user?.username?.charAt(0).toUpperCase()}
-            </div>
+          {/* Avatar + zone de saisie */}
+          <div className="mb-3 flex gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-3 text-xs font-semibold text-accent">
+              {avatarInitial}
+            </span>
 
-            <div style={{ flex: 1, position: 'relative' }}>
+            <div className="relative flex-1">
+              <label htmlFor="comment-content" className="sr-only">
+                Ton commentaire
+              </label>
               <textarea
+                id="comment-content"
                 ref={textareaRef}
                 value={content}
                 onChange={handleChange}
                 onKeyDown={handleKeyDown}
-                placeholder={isReply ? `Réponds à @${replyTo}...` : 'Ajoute un commentaire... (@ pour mentionner)'}
+                placeholder={isReply ? `Réponds à @${replyTo}…` : 'Ajoute un commentaire… (@ pour mentionner)'}
                 disabled={loading}
-                style={{
-                  width: '100%',
-                  minHeight: 80,
-                  padding: '12px',
-                  background: '#141414',
-                  border: '1px solid #1a1a1a',
-                  color: 'white',
-                  borderRadius: 8,
-                  fontFamily: 'inherit',
-                  fontSize: 13,
-                  resize: 'none',
-                  outline: 'none',
-                  transition: 'all 200ms ease',
-                }}
-                onFocus={e => {
-                  e.currentTarget.style.borderColor = '#facc1540';
-                }}
-                onBlur={e => {
-                  e.currentTarget.style.borderColor = '#1a1a1a';
-                }}
+                className="min-h-20 w-full resize-none rounded-md border border-line bg-surface-1 p-3 text-sm text-ink outline-none transition-colors duration-150 placeholder:text-ink-subtle focus:border-accent disabled:opacity-60"
               />
 
-              {/* Dropdown mentions */}
+              {/* Suggestions de mention */}
               {showMentions && mentionSuggestions.length > 0 && (
                 <div
                   ref={mentionRef}
-                  style={{
-                    position: 'absolute',
-                    bottom: '100%',
-                    left: 12,
-                    right: 12,
-                    background: '#1a1a1a',
-                    border: '1px solid #2d2d2d',
-                    borderRadius: 8,
-                    maxHeight: 200,
-                    overflowY: 'auto',
-                    zIndex: 10,
-                    marginBottom: 4,
-                  }}
+                  role="listbox"
+                  aria-label="Membres à mentionner"
+                  className="absolute bottom-full left-3 right-3 z-10 mb-1 max-h-50 overflow-y-auto rounded-md border border-line bg-surface-3"
                 >
-                  {mentionSuggestions.map((user, i) => (
+                  {mentionSuggestions.map((mention, i) => (
                     <button
-                      key={user.id}
+                      key={mention.id}
                       type="button"
-                      onClick={() => handleMentionSelect(user.username)}
-                      style={{
-                        width: '100%',
-                        padding: '10px 12px',
-                        background: i === mentionIndex ? '#2d2d2d' : 'transparent',
-                        border: 'none',
-                        color: i === mentionIndex ? '#facc15' : '#d1d5db',
-                        textAlign: 'left',
-                        cursor: 'pointer',
-                        fontSize: 12,
-                        borderBottom: i < mentionSuggestions.length - 1 ? '1px solid #111' : 'none',
-                        transition: 'all 150ms ease',
-                      }}
+                      role="option"
+                      aria-selected={i === mentionIndex}
+                      onClick={() => handleMentionSelect(mention.username)}
+                      className={cn(
+                        'w-full px-3 py-2.5 text-left text-xs transition-colors duration-150',
+                        i < mentionSuggestions.length - 1 && 'border-b border-line',
+                        i === mentionIndex ? 'bg-surface-2 text-accent' : 'text-ink-muted hover:text-ink',
+                      )}
                     >
-                      @{user.username}
+                      @{mention.username}
                     </button>
                   ))}
                 </div>
@@ -324,24 +256,18 @@ export function CommentForm({
             </div>
           </div>
 
-          {/* Pied de page */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <div
-              style={{
-                fontSize: 12,
-                color: charCount > 900 ? '#ef4444' : '#6b7280',
-              }}
+          {/* Pied : compteur + actions */}
+          <div className="flex items-center justify-between gap-3">
+            <span
+              className={cn(
+                'text-xs tabular-nums',
+                charCount > 900 ? 'text-zone-pulse' : 'text-ink-subtle',
+              )}
             >
-              {charCount}/1000 {charCount > 900 && '❌'}
-            </div>
+              {charCount}/1000
+            </span>
 
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div className="flex items-center gap-2">
               {collapsible && (
                 <button
                   type="button"
@@ -350,60 +276,33 @@ export function CommentForm({
                     setText('');
                   }}
                   disabled={loading}
-                  style={{
-                    padding: '8px 16px',
-                    background: 'transparent',
-                    border: '1px solid #1f1f1f',
-                    color: '#6b7280',
-                    borderRadius: 8,
-                    cursor: loading ? 'wait' : 'pointer',
-                    fontSize: 12,
-                    fontWeight: 600,
-                  }}
+                  className={buttonStyles('ghost', 'sm')}
                 >
                   Annuler
                 </button>
               )}
-              <button
-                type="submit"
-                disabled={!isValid || loading}
-                style={{
-                  padding: '8px 16px',
-                  background: isValid && !loading ? '#facc15' : '#6b5d00',
-                  color: '#030305',
-                  border: 'none',
-                  borderRadius: 8,
-                  cursor: isValid && !loading ? 'pointer' : 'not-allowed',
-                  fontSize: 12,
-                  fontWeight: 700,
-                  transition: 'all 150ms ease',
-                  opacity: isValid && !loading ? 1 : 0.5,
-                }}
-              >
-                {loading ? '⏳ Publication...' : '✓ Publier'}
+              <button type="submit" disabled={!isValid || loading} className={buttonStyles('primary', 'sm')}>
+                {loading ? (
+                  <>
+                    <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
+                    Publication…
+                  </>
+                ) : (
+                  <>
+                    <Send aria-hidden="true" className="size-3.5" />
+                    Publier
+                  </>
+                )}
               </button>
             </div>
           </div>
 
-          {/* Hint Ctrl+Enter */}
-          <div
-            style={{
-              fontSize: 11,
-              color: '#4b5563',
-              marginTop: 8,
-              fontStyle: 'italic',
-            }}
-          >
-            💡 Ctrl+Entrée pour publier
-          </div>
+          <p className="mt-2 flex items-center gap-1.5 text-[0.6875rem] italic text-ink-subtle">
+            <Lightbulb aria-hidden="true" className="size-3" />
+            Ctrl+Entrée pour publier
+          </p>
         </div>
       )}
-
-      <style>{`
-        textarea:focus {
-          border-color: #facc1540;
-        }
-      `}</style>
     </form>
   );
 }

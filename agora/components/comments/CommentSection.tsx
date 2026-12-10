@@ -1,32 +1,24 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { ChevronDown, Clock, Flame, Loader2, MessageSquare, Pin } from 'lucide-react';
 import { commentsAPI } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
+import { buttonStyles } from '@/components/ui/button-styles';
+import { cn } from '@/lib/utils';
+import type { CommentView as Comment } from '@/types/comment-view';
 import CommentForm from './CommentForm';
 import CommentItem from './CommentItem';
-
-interface Comment {
-  id: string;
-  content: string;
-  authorId: string;
-  targetId: string;
-  targetType: string;
-  parentId?: string | null;
-  depth: 0 | 1;
-  likesCount: number;
-  repliesCount: number;
-  deletedAt?: string | null;
-  createdAt: string;
-  userLiked?: boolean;
-  author?: { username: string; avatar?: string };
-  pinnedAt?: string | null;
-}
 
 interface CommentSectionProps {
   targetId: string | number;
   targetType: string;
 }
+
+const SORTS = [
+  { key: 'recent', label: 'Récents', Icon: Clock },
+  { key: 'popular', label: 'Populaires', Icon: Flame },
+] as const;
 
 export function CommentSection({ targetId, targetType }: CommentSectionProps) {
   const { user, isAuthenticated } = useAuth();
@@ -44,23 +36,15 @@ export function CommentSection({ targetId, targetType }: CommentSectionProps) {
       if (p === 1) setLoading(true);
       else setLoadingMore(true);
       try {
-        const response = await commentsAPI.getAll(
-          Number(targetId),
-          targetType,
-          p,
-          10,
-          s
-        );
+        const response = await commentsAPI.getAll(Number(targetId), targetType, p, 10, s);
         // L'API renvoie des ids numériques ; le composant travaille en string.
         const data = response as unknown as { data: Comment[]; total: number };
         if (append) {
           setComments(prev => [...prev, ...(data.data || [])]);
         } else {
-          const mainComments = (data.data || []).filter(
-            (c: Comment) => !c.pinnedAt
-          );
+          const mainComments = (data.data || []).filter((c: Comment) => !c.pinnedAt);
           const pinned = (data.data || []).find((c: Comment) => c.pinnedAt);
-          
+
           setComments(mainComments);
           if (pinned) setPinnedComment(pinned);
         }
@@ -73,7 +57,7 @@ export function CommentSection({ targetId, targetType }: CommentSectionProps) {
         setLoadingMore(false);
       }
     },
-    [targetId, targetType, sort]
+    [targetId, targetType, sort],
   );
 
   useEffect(() => {
@@ -86,18 +70,12 @@ export function CommentSection({ targetId, targetType }: CommentSectionProps) {
   }, []);
 
   const handleCommentUpdated = useCallback((updated: Comment) => {
-    setComments(prev =>
-      prev.map(c => (c.id === updated.id ? updated : c))
-    );
+    setComments(prev => prev.map(c => (c.id === updated.id ? updated : c)));
   }, []);
 
   const handleCommentDeleted = useCallback((id: string) => {
     setComments(prev =>
-      prev.map(c =>
-        c.id === id
-          ? { ...c, deletedAt: new Date().toISOString() }
-          : c
-      )
+      prev.map(c => (c.id === id ? { ...c, deletedAt: new Date().toISOString() } : c)),
     );
     setTotal(prev => Math.max(0, prev - 1));
   }, []);
@@ -107,11 +85,11 @@ export function CommentSection({ targetId, targetType }: CommentSectionProps) {
     setComments(prev => prev.filter(c => c.id !== comment.id));
   }, []);
 
-  const handleUnpin = useCallback((id: string) => {
+  const handleUnpin = useCallback(() => {
     setPinnedComment(null);
   }, []);
 
-  // Highlight d'ancre si présente
+  // Surlignage temporaire du commentaire ciblé par l'ancre (couleurs = tokens, jamais de hex)
   useEffect(() => {
     const hash = window.location.hash;
     if (!hash.startsWith('#comment-')) return;
@@ -120,14 +98,16 @@ export function CommentSection({ targetId, targetType }: CommentSectionProps) {
     const timer = setTimeout(() => {
       const el = document.getElementById(`comment-${commentId}`);
       if (!el) return;
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.style.outline = '2px solid #facc15';
-      el.style.background = '#facc1508';
-      el.style.borderRadius = '12px';
-      el.style.transition = 'outline 1s ease, background 1s ease';
+      el.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'center',
+      });
+      el.style.outline = '2px solid var(--accent)';
+      el.style.outlineOffset = '4px';
+      el.style.borderRadius = 'var(--radius-md)';
+      el.style.transition = 'outline 1s ease';
       setTimeout(() => {
         el.style.outline = '2px solid transparent';
-        el.style.background = 'transparent';
       }, 2000);
     }, 800);
 
@@ -138,75 +118,38 @@ export function CommentSection({ targetId, targetType }: CommentSectionProps) {
   const hasMore = page < totalPages;
 
   return (
-    <section style={{ marginTop: 48 }}>
-      {/* En-tête */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 24,
-          flexWrap: 'wrap',
-          gap: 16,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontSize: 20 }}>💬</span>
-          <h3
-            style={{
-              fontFamily: "'Syne', sans-serif",
-              fontWeight: 800,
-              fontSize: 20,
-              color: 'white',
-              margin: 0,
-            }}
-          >
+    <section>
+      {/* En-tête : compte + tri */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
+          <MessageSquare aria-hidden="true" className="size-5 text-accent" />
+          <h3 className="text-h4 font-semibold text-ink">
             {total} commentaire{total > 1 ? 's' : ''}
           </h3>
         </div>
 
-        {/* Tabs de tri */}
-        <div
-          style={{
-            display: 'flex',
-            gap: 0,
-            background: '#0f0f0f',
-            border: '1px solid #1a1a1a',
-            borderRadius: 10,
-            overflow: 'hidden',
-          }}
-        >
-          {(['recent', 'popular'] as const).map(s => (
+        <div className="flex overflow-hidden rounded-sm border border-line" role="group" aria-label="Trier les commentaires">
+          {SORTS.map(({ key, label, Icon }) => (
             <button
-              key={s}
-              onClick={() => setSort(s)}
-              style={{
-                padding: '8px 16px',
-                background: sort === s ? '#1a1a1a' : 'transparent',
-                border: 'none',
-                color: sort === s ? 'white' : '#6b7280',
-                cursor: 'pointer',
-                fontWeight: sort === s ? 700 : 500,
-                fontSize: 13,
-                transition: 'all 150ms ease',
-              }}
+              key={key}
+              type="button"
+              onClick={() => setSort(key)}
+              aria-pressed={sort === key}
+              className={cn(
+                'inline-flex h-9 items-center gap-1.5 px-4 text-xs transition-colors duration-150 ease-out',
+                'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
+                sort === key ? 'bg-surface-3 font-semibold text-ink' : 'text-ink-muted hover:text-ink',
+              )}
             >
-              {s === 'recent' ? '🕐 Récents' : '🔥 Populaires'}
+              <Icon aria-hidden="true" className="size-3.5" />
+              {label}
             </button>
           ))}
         </div>
       </div>
 
-      {/* Séparateur gradient */}
-      <div
-        style={{
-          height: 1,
-          background: 'linear-gradient(90deg, #facc15 0%, transparent 60%)',
-          marginBottom: 24,
-        }}
-      />
+      <div className="mb-6 h-px bg-line" />
 
-      {/* Formulaire si connecté */}
       {isAuthenticated ? (
         <CommentForm
           targetId={String(targetId)}
@@ -215,120 +158,41 @@ export function CommentSection({ targetId, targetType }: CommentSectionProps) {
           collapsible
         />
       ) : (
-        <div
-          style={{
-            padding: 16,
-            background: '#0f0f0f',
-            border: '1px solid #1a1a1a',
-            borderRadius: 12,
-            textAlign: 'center',
-            color: '#6b7280',
-            fontSize: 14,
-            marginBottom: 24,
-          }}
-        >
-          <a href="/login" style={{ color: '#facc15', fontWeight: 700, textDecoration: 'none' }}>
+        <p className="mb-6 rounded-md border border-line bg-surface-2 px-4 py-3 text-center text-sm text-ink-muted">
+          <a href="/login" className="font-semibold text-accent hover:underline">
             Connecte-toi
-          </a>
-          {' '}pour commenter
-        </div>
+          </a>{' '}
+          pour commenter
+        </p>
       )}
 
-      {/* Liste */}
       {loading && page === 1 ? (
-        // Skeleton x3
         <div>
           {Array.from({ length: 3 }).map((_, i) => (
-            <div
-              key={i}
-              style={{
-                display: 'flex',
-                gap: 12,
-                padding: '16px 0',
-                borderBottom: '1px solid #111',
-              }}
-            >
-              <div
-                style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: '50%',
-                  background: '#1a1a1a',
-                  flexShrink: 0,
-                  animation: 'shimmer 1.5s infinite',
-                }}
-              />
-              <div style={{ flex: 1 }}>
-                <div
-                  style={{
-                    height: 12,
-                    width: '30%',
-                    background: '#1a1a1a',
-                    borderRadius: 4,
-                    marginBottom: 8,
-                  }}
-                />
-                <div
-                  style={{
-                    height: 10,
-                    width: '80%',
-                    background: '#141414',
-                    borderRadius: 4,
-                    marginBottom: 6,
-                  }}
-                />
-                <div
-                  style={{
-                    height: 10,
-                    width: '60%',
-                    background: '#141414',
-                    borderRadius: 4,
-                  }}
-                />
+            <div key={i} className="flex animate-pulse gap-3 border-b border-line py-4">
+              <div className="size-9 shrink-0 rounded-full bg-surface-3" />
+              <div className="flex-1">
+                <div className="mb-2 h-3 w-[30%] rounded-xs bg-surface-3" />
+                <div className="mb-1.5 h-2.5 w-[80%] rounded-xs bg-surface-2" />
+                <div className="h-2.5 w-[60%] rounded-xs bg-surface-2" />
               </div>
             </div>
           ))}
         </div>
       ) : comments.length === 0 && !pinnedComment ? (
-        <div
-          style={{
-            textAlign: 'center',
-            padding: '40px 20px',
-            background: '#0a0a0a',
-            borderRadius: 16,
-            border: '1px solid #1a1a1a',
-          }}
-        >
-          <div style={{ fontSize: 40, marginBottom: 12 }}>💬</div>
-          <div style={{ color: 'white', fontWeight: 700, marginBottom: 8 }}>
-            Sois le premier à commenter
-          </div>
-          <div style={{ color: '#4b5563', fontSize: 13 }}>
-            Partage ton avis sur ce contenu
-          </div>
+        <div className="rounded-md border border-dashed border-line px-5 py-10 text-center">
+          <MessageSquare aria-hidden="true" className="mx-auto size-7 text-ink-subtle" />
+          <p className="mt-4 font-semibold text-ink">Sois le premier à commenter</p>
+          <p className="mt-1 text-sm text-ink-muted">Partage ton avis sur ce contenu</p>
         </div>
       ) : (
         <div>
-          {/* Commentaire épinglé */}
           {pinnedComment && (
-            <div style={{ marginBottom: 16 }}>
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  background: '#facc1510',
-                  border: '1px solid #facc1520',
-                  borderRadius: 99,
-                  padding: '4px 12px',
-                  fontSize: 11,
-                  color: '#facc15',
-                  fontWeight: 700,
-                  marginBottom: 8,
-                }}
-              >
-                📌 Épinglé
-              </div>
+            <div className="mb-4">
+              <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-[0.6875rem] font-semibold text-accent">
+                <Pin aria-hidden="true" className="size-3" />
+                Épinglé
+              </span>
               <CommentItem
                 comment={pinnedComment}
                 targetId={String(targetId)}
@@ -343,15 +207,12 @@ export function CommentSection({ targetId, targetType }: CommentSectionProps) {
             </div>
           )}
 
-          {/* Commentaires normaux */}
           {comments.map((comment, index) => (
             <div
               key={comment.id}
               id={`comment-${comment.id}`}
-              style={{
-                animation: `fadeUp 300ms ease ${index * 40}ms both`,
-                borderBottom: '1px solid #111',
-              }}
+              className="animate-fadeInUp border-b border-line"
+              style={{ animationDelay: `${index * 40}ms` }}
             >
               <CommentItem
                 comment={comment}
@@ -366,54 +227,31 @@ export function CommentSection({ targetId, targetType }: CommentSectionProps) {
             </div>
           ))}
 
-          {/* Voir plus */}
           {hasMore && (
-            <div style={{ textAlign: 'center', marginTop: 24 }}>
+            <div className="mt-6 text-center">
               <button
+                type="button"
                 onClick={() => fetchComments(page + 1, sort, true)}
                 disabled={loadingMore}
                 ref={observerTarget}
-                style={{
-                  padding: '10px 28px',
-                  background: 'transparent',
-                  border: '1px solid #1f1f1f',
-                  color: '#6b7280',
-                  borderRadius: 10,
-                  cursor: loadingMore ? 'wait' : 'pointer',
-                  fontWeight: 600,
-                  fontSize: 13,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  transition: 'all 150ms ease',
-                  opacity: loadingMore ? 0.6 : 1,
-                }}
+                className={cn(buttonStyles('secondary', 'md'), 'inline-flex')}
               >
-                {loadingMore
-                  ? <>⏳ Chargement...</>
-                  : `📲 Voir ${Math.min(10, total - comments.length)} de plus`}
+                {loadingMore ? (
+                  <>
+                    <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+                    Chargement…
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown aria-hidden="true" className="size-4" />
+                    Voir {Math.min(10, total - comments.length)} de plus
+                  </>
+                )}
               </button>
             </div>
           )}
         </div>
       )}
-
-      <style>{`
-        @keyframes shimmer {
-          0%, 100% { opacity: 0.6; }
-          50% { opacity: 1; }
-        }
-        @keyframes fadeUp {
-          from {
-            opacity: 0;
-            transform: translateY(10px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-      `}</style>
     </section>
   );
 }

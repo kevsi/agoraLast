@@ -51,7 +51,7 @@ occurrence, et capture Playwright de `/` sans défaut de contraste, de focus ni 
 |---|---|---|---|
 | Système de design | Tokens + typographie + primitives `components/ui/` | Terminado | F1 |
 | Accueil refondu | Écran de référence appliquant le système | Terminado | F2 |
-| Écran article | `/pulse/[slug]` : coquille, corps typographié, blocs Thermomètre/Verdict, commentaires | En curso | F3 |
+| Écran article | `/pulse/[slug]` : coquille, corps typographié, blocs Thermomètre/Verdict, commentaires | Terminado | F3 |
 
 ## Arquitectura y seguridad
 
@@ -218,7 +218,18 @@ couleurs Tailwind (`gray-800`, `bg-gray-900/50`) et des styles en ligne.
   d'emoji) et `ShareButton` (bouton `secondary`, icône `Share2`, plus d'échelle/glow jaune) ;
   vérifié au navigateur (`bg` surface-2, bordure `--line`, aucune emoji, anneau de focus accent
   `2px solid rgb(227,199,141)`, panneau de partage qui s'ouvre toujours).
-- 2026-12-10 : reste — `ArticleAuthor` (27 hex en styles en ligne) et `CommentSection` (20 hex,
-  emoji « Récents/Populaires », barre de tri) ; 4 fichiers morts supprimés au passage
-  (`ArticleBody`, `ArticleHeader`, `ProgressBar`, `ArticleContent` — aucun import dans le dépôt).
+- 2026-12-10 : **F3 terminé** — `ArticleAuthor` (ligne d'auteur : favicon + source + date + lien
+  « Source », avatars et pastilles sur tokens, plus aucun style en ligne ni hex),
+  `CommentSection` / `CommentForm` / `CommentItem` (tabs de tri à icônes `Clock`/`Flame`, état
+  vide, pastille de connexion, formulaire, signalement, actions like/masquer/signaler).
+  Mesuré à 1440 et 380 px : ligne d'auteur `Al Jazeera · Il y a 1h · Source` **sans emoji**,
+  onglets `Récents|Populaires` avec icônes et fond actif `rgb(38,34,28)` (`--surface-3`),
+  pastille de connexion `rgb(179,170,156)` (`--ink-muted`), **0 emoji** dans toute la section,
+  canaux d'aide et `sr-only` sur les boutons icône. `tsc` = 0, `next build` = vert,
+  `eslint` sur les 10 fichiers touchés = **0 problème**.
+- 2026-12-10 : dette signalée, non corrigée (hors périmètre visuel) — `CommentItem` porte
+  `handleDelete`, `handlePin`, `handleUnpin`, `handleCopyLink`, `handleShare` et les drapeaux
+  `canDelete/canPin/canEdit` **jamais rendus** : aucun menu ne les expose, donc supprimer /
+  épingler / partager un commentaire est impossible depuis l'interface. `onDeleted`, `onPin`,
+  `onUnpin` sont acceptés et jamais appelés. À traiter côté fonctionnel (F4).
 

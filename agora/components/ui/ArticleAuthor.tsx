@@ -1,203 +1,151 @@
 'use client';
 
-import { dateRelative } from '@/lib/utils';
+import { ArrowUpRight, Newspaper } from 'lucide-react';
+import { dateRelative, cn } from '@/lib/utils';
+
+/**
+ * Champs réellement lus par la ligne d'auteur. Le type reste structurel : les
+ * appelants passent l'article complet de l'API, on n'exige que ce qu'on affiche.
+ */
+export interface ArticleAuthorArticle {
+  isExternal?: boolean;
+  sourceName?: string | null;
+  sourceFavicon?: string | null;
+  sourceUrl?: string | null;
+  publishedAt?: string | null;
+  createdAt?: string | null;
+  author?: { username?: string | null; score?: number | null } | null;
+}
 
 export function ArticleAuthor({
   article,
   size = 'sm',
 }: {
-  article: any;
+  article: ArticleAuthorArticle;
   size?: 'sm' | 'md';
 }) {
   const sm = size === 'sm';
-  const fs = sm ? 12 : 13;
+  const avatar = sm ? 'size-5 text-[0.625rem]' : 'size-7 text-[0.6875rem]';
+  const name = sm ? 'text-xs' : 'text-sm';
+  const meta = sm ? 'text-[0.6875rem]' : 'text-xs';
 
-  // Article externe → affiche la source
+  const Separator = (
+    <span aria-hidden="true" className="text-ink-subtle">
+      ·
+    </span>
+  );
+
+  const renderDate = (value?: string | null) => (
+    <span className={cn('text-ink-subtle', meta)}>{dateRelative(value ?? '')}</span>
+  );
+
+  const renderSourceLink = (url: string) => (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn(
+        'inline-flex items-center gap-1 text-ink-muted transition-colors duration-150 hover:text-accent',
+        meta,
+      )}
+    >
+      Source
+      <ArrowUpRight aria-hidden="true" className="size-3" />
+    </a>
+  );
+
+  const row = 'flex flex-wrap items-center gap-x-2 gap-y-1';
+
+  // Article externe : on nomme la source, on ne la déguise pas en auteur AGORA.
   if (article.isExternal && article.sourceName) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', gap: sm ? 5 : 8 }}>
-        {article.sourceFavicon && (
+      <div className={row}>
+        {article.sourceFavicon ? (
+          // eslint-disable-next-line @next/next/no-img-element -- favicon distant de 16 px : l'optimiseur n'apporte rien
           <img
             src={article.sourceFavicon}
-            width={sm ? 13 : 16}
-            height={sm ? 13 : 16}
-            style={{ borderRadius: 3, objectFit: 'contain' }}
+            alt={article.sourceName}
+            className={cn('rounded-xs object-contain', sm ? 'size-3.5' : 'size-4')}
             onError={(e) => {
               (e.target as HTMLImageElement).style.display = 'none';
             }}
-            alt={article.sourceName}
           />
-        )}
-        <span style={{ color: '#9ca3af', fontSize: fs, fontWeight: 600 }}>
-          {article.sourceName}
-        </span>
-        <span style={{ color: '#374151', fontSize: 11 }}>·</span>
-        <span style={{ color: '#4b5563', fontSize: sm ? 11 : 12 }}>
-          {dateRelative(article.publishedAt ?? article.createdAt)}
-        </span>
-        {article.sourceUrl && (
+        ) : null}
+        <span className={cn('font-semibold text-ink', name)}>{article.sourceName}</span>
+        {Separator}
+        {renderDate(article.publishedAt ?? article.createdAt)}
+        {article.sourceUrl ? (
           <>
-            <span style={{ color: '#374151', fontSize: 11 }}>·</span>
-            <a
-              href={article.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                color: '#6b7280',
-                fontSize: sm ? 11 : 12,
-                textDecoration: 'none',
-              }}
-              onMouseEnter={(e) =>
-                ((e.currentTarget as HTMLAnchorElement).style.color = '#facc15')
-              }
-              onMouseLeave={(e) =>
-                ((e.currentTarget as HTMLAnchorElement).style.color = '#6b7280')
-              }
-            >
-              Source ↗
-            </a>
+            {Separator}
+            {renderSourceLink(article.sourceUrl)}
           </>
-        )}
+        ) : null}
       </div>
     );
   }
 
-  // Article externe sans sourceName → fallback
+  // Article externe sans nom de source
   if (article.isExternal) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', gap: sm ? 5 : 8 }}>
-        <div
-          style={{
-            width: sm ? 20 : 28,
-            height: sm ? 20 : 28,
-            borderRadius: '50%',
-            background: '#374151',
-            color: 'white',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: sm ? 9 : 11,
-            fontWeight: 800,
-          }}
+      <div className={row}>
+        <span
+          aria-hidden="true"
+          className={cn('flex items-center justify-center rounded-full bg-surface-3 text-ink-muted', avatar)}
         >
-          📰
-        </div>
-        <span style={{ color: '#9ca3af', fontSize: fs, fontWeight: 600 }}>
-          Source externe
+          <Newspaper className="size-3" />
         </span>
-        <span style={{ color: '#374151', fontSize: 11 }}>·</span>
-        <span style={{ color: '#4b5563', fontSize: sm ? 11 : 12 }}>
-          {dateRelative(article.publishedAt ?? article.createdAt)}
-        </span>
-        {article.sourceUrl && (
+        <span className={cn('font-semibold text-ink', name)}>Source externe</span>
+        {Separator}
+        {renderDate(article.publishedAt ?? article.createdAt)}
+        {article.sourceUrl ? (
           <>
-            <span style={{ color: '#374151', fontSize: 11 }}>·</span>
-            <a
-              href={article.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                color: '#6b7280',
-                fontSize: sm ? 11 : 12,
-                textDecoration: 'none',
-              }}
-              onMouseEnter={(e) =>
-                ((e.currentTarget as HTMLAnchorElement).style.color = '#facc15')
-              }
-              onMouseLeave={(e) =>
-                ((e.currentTarget as HTMLAnchorElement).style.color = '#6b7280')
-              }
-            >
-              Source ↗
-            </a>
+            {Separator}
+            {renderSourceLink(article.sourceUrl)}
           </>
-        )}
+        ) : null}
       </div>
     );
   }
 
-  // Article AGORA → affiche l'auteur
+  // Article AGORA avec auteur
   if (article.author) {
+    const score = article.author.score ?? 0;
     return (
-      <div style={{ display: 'flex', alignItems: 'center', gap: sm ? 5 : 8 }}>
-        <div
-          style={{
-            width: sm ? 20 : 28,
-            height: sm ? 20 : 28,
-            borderRadius: '50%',
-            background: '#1a1a1a',
-            color: '#facc15',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: sm ? 9 : 11,
-            fontWeight: 800,
-          }}
+      <div className={row}>
+        <span
+          className={cn('flex items-center justify-center rounded-full bg-surface-3 font-semibold text-accent', avatar)}
         >
           {article.author.username?.slice(0, 2).toUpperCase()}
-        </div>
-        <span style={{ color: 'white', fontSize: fs, fontWeight: 700 }}>
-          @{article.author.username}
         </span>
-        {(article.author.score ?? 0) > 0 && (
-          <span
-            style={{
-              background: '#facc1520',
-              border: '1px solid #facc1330',
-              color: '#facc15',
-              fontSize: 10,
-              fontWeight: 800,
-              padding: '1px 6px',
-              borderRadius: 99,
-            }}
-          >
-            {article.author.score}pts
+        <span className={cn('font-semibold text-ink', name)}>@{article.author.username}</span>
+        {score > 0 ? (
+          <span className="rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 text-[0.625rem] font-semibold tabular-nums text-accent">
+            {score} pts
           </span>
-        )}
-        <span style={{ color: '#374151', fontSize: 11 }}>·</span>
-        <span style={{ color: '#4b5563', fontSize: sm ? 11 : 12 }}>
-          {dateRelative(article.createdAt)}
-        </span>
+        ) : null}
+        {Separator}
+        {renderDate(article.createdAt)}
       </div>
     );
   }
 
-  // Article AGORA sans auteur → affiche info générique
-  if (!article.author && !article.isExternal) {
-    return (
-      <div style={{ display: 'flex', alignItems: 'center', gap: sm ? 5 : 8 }}>
-        <div
-          style={{
-            width: sm ? 20 : 28,
-            height: sm ? 20 : 28,
-            borderRadius: '50%',
-            background: 'linear-gradient(135deg, #facc15, #f59e0b)',
-            color: '#030305',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: sm ? 9 : 11,
-            fontWeight: 800,
-          }}
-        >
-          AG
-        </div>
-        <span style={{ color: 'white', fontSize: fs, fontWeight: 700 }}>
-          AGORA
-        </span>
-        <span style={{ color: '#374151', fontSize: 11 }}>·</span>
-        <span style={{ color: '#4b5563', fontSize: sm ? 11 : 12 }}>
-          {dateRelative(article.createdAt)}
-        </span>
-        {article.sourceName && article.sourceName !== 'Test System' && (
-          <>
-            <span style={{ color: '#374151', fontSize: 11 }}>·</span>
-            <span style={{ color: '#9ca3af', fontSize: sm ? 11 : 12 }}>
-              {article.sourceName}
-            </span>
-          </>
-        )}
-      </div>
-    );
-  }
+  // Article AGORA sans auteur : la signature de la rédaction
+  return (
+    <div className={row}>
+      <span
+        className={cn('flex items-center justify-center rounded-full bg-surface-3 font-semibold text-ink', avatar)}
+      >
+        AG
+      </span>
+      <span className={cn('font-semibold text-ink', name)}>AGORA</span>
+      {Separator}
+      {renderDate(article.createdAt)}
+      {article.sourceName && article.sourceName !== 'Test System' ? (
+        <>
+          {Separator}
+          <span className={cn('text-ink-muted', meta)}>{article.sourceName}</span>
+        </>
+      ) : null}
+    </div>
+  );
 }

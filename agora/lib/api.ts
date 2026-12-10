@@ -170,9 +170,16 @@ export const commentsAPI = {
 // ── Avis ──────────────────────────────────────────────
 export const avisAPI = {
   getChoices: (articleId: number) =>
-    fetchAPI<AvisChoice[]>(`/avis/${articleId}/choices`),
+    fetchAPI<AvisChoicesResult>(`/avis/${articleId}/choices`),
 
-  createChoices: (articleId: number, data: { label: string; emoji: string; color: string }[]) =>
+  createChoices: (
+    articleId: number,
+    data: {
+      label: string;
+      deadline: string;
+      choices: { label: string; emoji: string; color: string }[];
+    },
+  ) =>
     fetchAPI<AvisChoice[]>(`/avis/${articleId}/choices`, { method: 'POST', body: JSON.stringify(data) }),
 
   vote: (articleId: number, choiceId: number) =>

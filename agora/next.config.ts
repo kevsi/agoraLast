@@ -85,7 +85,11 @@ const nextConfig: NextConfig = {
   // Ajouter le support pour les iframes vidéo
   async headers() {
     const isDev = process.env.NODE_ENV === 'development';
-    const apiDomain = isDev ? 'http://localhost:3001' : 'https://votre-api-domaine.com';
+    const apiDomain =
+      process.env.NEXT_PUBLIC_API_URL ||
+      (isDev ? 'http://localhost:3001' : 'https://votre-api-domaine.com');
+    // socket.io ouvre une connexion ws:// (ou wss://) : connect-src doit la lister explicitement
+    const wsDomain = apiDomain.replace(/^http/, 'ws');
     
     return [
       {
@@ -93,7 +97,7 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: 'Content-Security-Policy',
-            value: `default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.youtube.com https://www.dailymotion.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https: ${apiDomain}; media-src 'self' https:; frame-src 'self' https://www.youtube.com https://www.dailymotion.com https://player.vimeo.com;`,
+            value: `default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.youtube.com https://www.dailymotion.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https: ${apiDomain} ${wsDomain}; media-src 'self' https:; frame-src 'self' https://www.youtube.com https://www.dailymotion.com https://player.vimeo.com;`,
           },
         ],
       },

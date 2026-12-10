@@ -54,6 +54,23 @@ export function useLiveFeed({
     }
   }, [articles, fetchFn])
 
+  // ─── CHARGEMENT INITIAL ────────────────────
+  // Sans ce premier chargement, `articles` reste vide (l'appelant passe [])
+  // et le polling ne remplit que `newArticles` : le flux n'affichait jamais rien.
+  useEffect(() => {
+    if (initialArticles.length > 0) return
+    let cancelled = false
+    fetchFn()
+      .then((fresh) => {
+        if (cancelled || fresh.length === 0) return
+        setArticles(fresh)
+        setLastFetch(new Date())
+      })
+      .catch((err) => console.warn('[useLiveFeed] Erreur chargement initial :', err))
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // ─── SOCKET.IO — push immédiat ───────────
   useEffect(() => {
     if (!socket) return

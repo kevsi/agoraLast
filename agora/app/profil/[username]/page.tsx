@@ -123,7 +123,8 @@ export default function UserProfile() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const usersRes = await usersAPI.getAll() as { data: User[] };
+        // L'API renvoie un utilisateur partiel : la page complète les champs d'affichage manquants.
+        const usersRes = (await usersAPI.getAll()) as unknown as { data: User[] };
         const users = usersRes.data || [];
         const foundUser = users.find(u => u.username === decodeURIComponent(username));
         

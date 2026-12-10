@@ -8,6 +8,7 @@ let globalSocket: Socket | null = null
 export function useSocket() {
   // Use lazy initializer to check global socket state during initial render
   const [connected, setConnected] = useState(() => globalSocket?.connected ?? false)
+  const [socket, setSocket] = useState<Socket | null>(() => globalSocket)
   const socketRef = useRef<Socket | null>(null)
 
   useEffect(() => {
@@ -45,6 +46,7 @@ export function useSocket() {
 
     globalSocket = socket
     socketRef.current = socket
+    setSocket(socket)
 
     return () => {
       // Ne ferme pas le socket global au démontage
@@ -52,7 +54,7 @@ export function useSocket() {
     }
   }, [])
 
-  // Return socket ref and connected state directly
-  // Consumer should access socketRef.current for the socket instance
-  return { socketRef, connected }
+  // Return the socket instance, its ref and the connected state.
+  // Consumer should access socketRef.current for the socket instance.
+  return { socket, socketRef, connected }
 }

@@ -19,13 +19,10 @@ export function useCommentSocket({
   onNewComment,
   onCommentLiked,
 }: UseCommentSocketProps) {
-  const socketState = useSocket();
+  const { socket, connected } = useSocket();
 
   useEffect(() => {
-    if (!socketState || !socketState.connected) return;
-
-    const socket = socketState.socket;
-    if (!socket) return;
+    if (!socket || !connected) return;
 
     // Join room for this content
     socket.emit('joinContent', { contentId: targetId, contentType: targetType });
@@ -48,20 +45,19 @@ export function useCommentSocket({
       // Leave room when unmounting
       socket.emit('leaveContent', { contentId: targetId });
     };
-  }, [socketState, targetId, targetType, onNewComment, onCommentLiked]);
+  }, [socket, connected, targetId, targetType, onNewComment, onCommentLiked]);
 }
 
 export function useAvisSocket({
   articleId,
   onVoteUpdate,
 }: UseAvisSocketProps) {
-  const socketState = useSocket();
+  const { socket, connected } = useSocket();
 
   useEffect(() => {
-    if (!socketState || !socketState.connected) return;
+    if (!socket || !connected) return;
 
-    const socket = socketState.socket;
-    if (!socket || !onVoteUpdate) return;
+    if (!onVoteUpdate) return;
 
     // Join room for this article
     socket.emit('joinContent', { contentId: articleId, contentType: 'avis' });
@@ -75,5 +71,5 @@ export function useAvisSocket({
       // Leave room when unmounting
       socket.emit('leaveContent', { contentId: articleId });
     };
-  }, [socketState, articleId, onVoteUpdate]);
+  }, [socket, connected, articleId, onVoteUpdate]);
 }

@@ -3,12 +3,12 @@ import localFont from 'next/font/local';
 export const quadrillion = localFont({
   src: [
     {
-      path: '../../font/quadrillion/Quadrillion Sb.otf',
+      path: '../font/quadrillion/Quadrillion Sb.otf',
       weight: '600',
       style: 'normal',
     },
     {
-      path: '../../font/quadrillion/Quadrillion Sb It.otf',
+      path: '../font/quadrillion/Quadrillion Sb It.otf',
       weight: '600',
       style: 'italic',
     },
@@ -18,7 +18,7 @@ export const quadrillion = localFont({
 });
 
 export const bastore = localFont({
-  src: '../../font/bastore/Bastore.ttf',
+  src: '../font/bastore/Bastore.ttf',
   variable: '--font-bastore',
   display: 'swap',
 });

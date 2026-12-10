@@ -44,14 +44,15 @@ export function CommentSection({ targetId, targetType }: CommentSectionProps) {
       if (p === 1) setLoading(true);
       else setLoadingMore(true);
       try {
-        const data = await commentsAPI.getAll(
+        const response = await commentsAPI.getAll(
           Number(targetId),
           targetType,
           p,
           10,
           s
         );
-        
+        // L'API renvoie des ids numériques ; le composant travaille en string.
+        const data = response as unknown as { data: Comment[]; total: number };
         if (append) {
           setComments(prev => [...prev, ...(data.data || [])]);
         } else {
@@ -333,7 +334,7 @@ export function CommentSection({ targetId, targetType }: CommentSectionProps) {
                 targetId={String(targetId)}
                 targetType={targetType}
                 isPinned
-                currentUserId={user?.id}
+                currentUserId={user?.id != null ? String(user.id) : undefined}
                 isContentAuthor={false}
                 onUpdated={handleCommentUpdated}
                 onDeleted={handleCommentDeleted}
@@ -356,7 +357,7 @@ export function CommentSection({ targetId, targetType }: CommentSectionProps) {
                 comment={comment}
                 targetId={String(targetId)}
                 targetType={targetType}
-                currentUserId={user?.id}
+                currentUserId={user?.id != null ? String(user.id) : undefined}
                 isContentAuthor={false}
                 onUpdated={handleCommentUpdated}
                 onDeleted={handleCommentDeleted}

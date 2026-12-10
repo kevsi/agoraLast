@@ -55,13 +55,13 @@ export default function RecherchePage() {
     }
   };
 
-  const handleHistoryClick = (historyQuery: string) => {
+  const handleHistoryClick = async (historyQuery: string) => {
     setQuery(historyQuery);
-    // Lancer la recherche automatiquement
-    setTimeout(() => {
-      const data = searchAPI.search(historyQuery);
-      setResults(data);
-    }, 0);
+    try {
+      setResults(await searchAPI.search(historyQuery));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erreur de recherche');
+    }
   };
 
   const clearHistory = () => {

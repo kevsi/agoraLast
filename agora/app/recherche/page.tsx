@@ -1,26 +1,84 @@
 'use client';
+
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  FolderOpen,
+  History,
+  Loader2,
+  MapPin,
+  Newspaper,
+  Search,
+  SearchX,
+  Store,
+  Swords,
+  ThumbsDown,
+  ThumbsUp,
+  Trophy,
+  Users,
+  XCircle,
+} from 'lucide-react';
 import { searchAPI } from '@/lib/api';
+import type { SearchResults } from '@/types';
 import { ArticleAuthor } from '@/components/ui/ArticleAuthor';
 import { CredibilityScore } from '@/components/reputation/CredibilityScore';
+import { decodeEntities, zoneLabel } from '@/lib/utils';
 
-interface SearchResult {
-  articles: any[];
-  debates: any[];
-  annonces: any[];
-  users: any[];
+/**
+ * `/search` renvoie, pour les débats, une projection plus pauvre que `types/debat.ts` :
+ * mesurée au curl, elle porte `pourCount`/`contreCount`/`status` et **aucun** `slug`, `author`,
+ * `votesCount` ni `participantCount`. On décrit ce qui est réellement envoyé plutôt que de lire
+ * des champs absents — l'ancienne version affichait « 0 participants / 0 votes » pour tout le monde.
+ */
+interface SearchDebat {
+  id: number;
+  title: string;
+  description?: string;
+  status?: string;
+  pourCount?: number;
+  contreCount?: number;
 }
 
-const SearchIcon = () => (
-  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-  </svg>
-);
+type SearchPayload = Omit<SearchResults, 'debates'> & { debates: SearchDebat[] };
+
+/** L'API range les annonces par code anglais : on les nomme en français. */
+const ANNONCE_CATEGORY_LABELS: Record<string, string> = {
+  job: 'Emploi',
+  rent: 'Location',
+  sale: 'Vente',
+  collaboration: 'Collaboration',
+  service: 'Service',
+  other: 'Autre',
+};
+
+function annonceCategoryLabel(category: string): string {
+  return ANNONCE_CATEGORY_LABELS[category.toLowerCase()] ?? category;
+}
+
+/** « 80000 » → « 80 000 € ». Une valeur non numérique (« Sur devis ») passe telle quelle. */
+function formatPrice(price: string): string {
+  const value = Number(price);
+  if (!Number.isFinite(value)) return price;
+  return new Intl.NumberFormat('fr-FR', {
+    style: 'currency',
+    currency: 'EUR',
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
+const sectionTitle = 'flex flex-wrap items-center gap-2.5';
+const badge =
+  'rounded-full border border-line bg-surface-2 px-2 py-0.5 text-xs font-semibold tabular-nums text-ink-muted';
+const cardLink =
+  'group flex flex-col overflow-hidden rounded-md border border-line bg-surface-1 transition-colors duration-200 ease-out hover:border-line-strong';
+const chip =
+  'rounded-full border border-line bg-surface-2 px-3 py-1 text-sm text-ink-muted transition-colors duration-150 hover:border-line-strong hover:text-ink';
 
 export default function RecherchePage() {
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<SearchResult | null>(null);
+  const [results, setResults] = useState<SearchPayload | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
@@ -42,8 +100,8 @@ export default function RecherchePage() {
 
     try {
       const data = await searchAPI.search(query);
-      setResults(data);
-      
+      setResults({ ...data, debates: data.debates as unknown as SearchDebat[] });
+
       // Ajouter à l'historique
       const newHistory = [query, ...searchHistory.filter(h => h !== query)].slice(0, 5);
       setSearchHistory(newHistory);
@@ -57,10 +115,15 @@ export default function RecherchePage() {
 
   const handleHistoryClick = async (historyQuery: string) => {
     setQuery(historyQuery);
+    setLoading(true);
+    setError('');
     try {
-      setResults(await searchAPI.search(historyQuery));
+      const data = await searchAPI.search(historyQuery);
+      setResults({ ...data, debates: data.debates as unknown as SearchDebat[] });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur de recherche');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -69,262 +132,305 @@ export default function RecherchePage() {
     localStorage.removeItem('searchHistory');
   };
 
+  const empty =
+    results !== null &&
+    results.articles.length === 0 &&
+    results.debates.length === 0 &&
+    results.annonces.length === 0 &&
+    results.users.length === 0;
+
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
-      {/* Header */}
-      <div className="border-b border-gray-800 bg-[#111]">
-        <div className="max-w-7xl mx-auto px-4 py-8">
-          <div className="text-center mb-8">
-            <h1 className="text-4xl font-black text-white mb-2">
-              <span className="text-yellow-400">🔍</span> Recherche
-            </h1>
-            <p className="text-gray-400">Explorez tout le contenu d'Agora</p>
+    <div className="min-h-screen bg-bg">
+      {/* En-tête + recherche */}
+      <section className="border-b border-line bg-surface-1 py-10">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="mb-8 text-center">
+            <div className="mb-3 flex items-center justify-center gap-2.5">
+              <span aria-hidden="true" className="h-px w-6 bg-accent" />
+              <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-accent">
+                Recherche
+              </span>
+              <span aria-hidden="true" className="h-px w-6 bg-accent" />
+            </div>
+            <h1 className="text-h1 font-semibold leading-[1.1] text-ink">Que cherches-tu ?</h1>
+            <p className="mt-2 text-sm text-ink-muted">Explorez tout le contenu d’AGORA.</p>
           </div>
 
-          {/* Barre de recherche */}
-          <div className="max-w-2xl mx-auto">
-            <div className="relative">
-              <div className="flex items-center bg-gray-800 border border-gray-700 rounded-xl overflow-hidden focus-within:border-yellow-400 transition-colors">
-                <div className="pl-4">
-                  <SearchIcon />
-                </div>
-                <input
-                  className="flex-1 px-4 py-4 bg-transparent text-white placeholder-gray-500 outline-none text-lg"
-                  placeholder="Rechercher des articles, débats, annonces..."
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-                />
-                <button
-                  className="px-6 py-4 bg-yellow-400 text-gray-900 font-semibold hover:bg-yellow-500 transition-colors disabled:opacity-50"
-                  onClick={handleSearch}
-                  disabled={loading || !query.trim()}
-                >
-                  {loading ? '...' : 'Rechercher'}
-                </button>
-              </div>
+          <div className="mx-auto max-w-2xl">
+            <div className="flex items-center overflow-hidden rounded-sm border border-line bg-bg transition-colors duration-150 focus-within:border-accent">
+              <span className="pl-4 text-ink-subtle">
+                <Search aria-hidden="true" className="size-5" />
+              </span>
+              <label htmlFor="search-input" className="sr-only">
+                Rechercher des articles, débats, annonces ou membres
+              </label>
+              <input
+                id="search-input"
+                type="search"
+                className="min-w-0 flex-1 bg-transparent px-4 py-4 text-base text-ink outline-none placeholder:text-ink-subtle"
+                placeholder="Rechercher des articles, débats, annonces…"
+                value={query}
+                onChange={e => setQuery(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') handleSearch();
+                }}
+              />
+              <button
+                type="button"
+                onClick={handleSearch}
+                disabled={loading || !query.trim()}
+                className="inline-flex h-[3.25rem] items-center gap-2 bg-accent px-6 text-sm font-medium text-accent-ink transition-colors duration-150 hover:bg-accent/90 disabled:pointer-events-none disabled:opacity-45"
+              >
+                {loading ? (
+                  <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+                ) : (
+                  <Search aria-hidden="true" className="size-4" />
+                )}
+                Rechercher
+              </button>
             </div>
 
-            {/* Historique de recherche */}
-            {searchHistory.length > 0 && !query && (
+            {/* Historique */}
+            {searchHistory.length > 0 && !query ? (
               <div className="mt-4">
-                <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs text-gray-500 uppercase tracking-wider">Recherches récentes</p>
+                <div className="mb-2 flex items-center justify-between gap-4">
+                  <p className="flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-ink-subtle">
+                    <History aria-hidden="true" className="size-3.5" />
+                    Recherches récentes
+                  </p>
                   <button
+                    type="button"
                     onClick={clearHistory}
-                    className="text-xs text-gray-400 hover:text-white transition-colors"
+                    className="text-xs text-ink-muted transition-colors duration-150 hover:text-ink"
                   >
                     Effacer
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {searchHistory.map((historyQuery, index) => (
+                  {searchHistory.map(historyQuery => (
                     <button
-                      key={index}
+                      key={historyQuery}
+                      type="button"
                       onClick={() => handleHistoryClick(historyQuery)}
-                      className="px-3 py-1 bg-gray-800 text-gray-300 rounded-full text-sm hover:bg-gray-700 hover:text-white transition-colors"
+                      className={chip}
                     >
                       {historyQuery}
                     </button>
                   ))}
                 </div>
               </div>
-            )}
+            ) : null}
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Résultats */}
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        {error && (
-          <div className="mb-6 p-4 bg-red-500/20 border border-red-500/30 rounded-xl text-red-400">
-            <div className="flex items-center gap-2">
-              <span className="text-xl">❌</span>
-              <span>{error}</span>
-            </div>
+      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
+        {error ? (
+          <div className="mb-6 flex items-center gap-2 rounded-md border border-zone-pulse/30 bg-zone-pulse/10 p-4 text-sm text-zone-pulse">
+            <AlertTriangle aria-hidden="true" className="size-4" />
+            {error}
           </div>
-        )}
+        ) : null}
 
-        {results && (
-          <div className="space-y-8">
+        {results ? (
+          <div className="space-y-10">
             {/* Articles */}
-            {results.articles.length > 0 && (
-              <div>
-                <div className="flex items-center gap-2 mb-4">
-                  <h2 className="text-2xl font-bold text-white">📰 Articles</h2>
-                  <span className="px-2 py-1 bg-yellow-400/20 text-yellow-400 rounded-full text-xs">
-                    {results.articles.length}
-                  </span>
+            {results.articles.length > 0 ? (
+              <section>
+                <div className={`${sectionTitle} mb-4`}>
+                  <Newspaper aria-hidden="true" className="size-5 text-accent" />
+                  <h2 className="text-h3 font-semibold text-ink">Articles</h2>
+                  <span className={badge}>{results.articles.length}</span>
                 </div>
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {results.articles.map((article) => (
-                    <Link
-                      key={article.id}
-                      href={`/${article.zone}/${article.slug}`}
-                      className="group block bg-[#151515] border border-gray-800 rounded-xl overflow-hidden hover:border-yellow-400/50 transition-all duration-300 hover:shadow-lg hover:shadow-yellow-400/10"
-                    >
-                      {article.coverImage && (
-                        <div className="h-40 relative overflow-hidden">
+                  {results.articles.map(article => (
+                    <Link key={article.id} href={`/${article.zone}/${article.slug}`} className={cardLink}>
+                      {article.coverImage ? (
+                        <div className="relative h-40 overflow-hidden bg-surface-2">
+                          {/* eslint-disable-next-line @next/next/no-img-element -- couvertures distantes : l'hôte amont peut répondre 403 */}
                           <img
                             src={article.coverImage}
                             alt={article.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            className="size-full object-cover"
+                            onError={e => {
+                              (e.target as HTMLImageElement).style.display = 'none';
+                            }}
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                         </div>
-                      )}
-                      <div className="p-4">
-                        <div className="flex items-center gap-2 mb-2">
-                          <span className="text-xs px-2 py-0.5 rounded bg-gray-800 text-gray-300">
-                            {article.zone}
+                      ) : null}
+                      <div className="flex flex-1 flex-col p-4">
+                        <div className="mb-2 flex flex-wrap gap-2">
+                          <span className="rounded-xs bg-surface-2 px-2 py-0.5 text-xs text-ink-subtle">
+                            {zoneLabel(article.zone)}
                           </span>
-                          {article.category && (
-                            <span className="text-xs px-2 py-0.5 rounded bg-yellow-400/20 text-yellow-400">
+                          {article.category ? (
+                            <span className="rounded-xs bg-accent/10 px-2 py-0.5 text-xs text-accent">
                               {article.category}
                             </span>
-                          )}
+                          ) : null}
                         </div>
-                        <h3 className="font-bold text-white mb-2 line-clamp-2 group-hover:text-yellow-400 transition-colors">
-                          {article.title}
+                        <h3 className="line-clamp-2 text-h4 font-semibold leading-snug text-ink transition-colors duration-150 group-hover:text-accent">
+                          {decodeEntities(article.title)}
                         </h3>
-                        {article.excerpt && (
-                          <p className="text-sm text-gray-400 line-clamp-2 mb-3">
-                            {article.excerpt}
+                        {article.excerpt ? (
+                          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-muted">
+                            {decodeEntities(article.excerpt)}
                           </p>
-                        )}
-                        <div className="flex items-center justify-between">
+                        ) : null}
+                        <div className="mt-auto flex items-center justify-between gap-3 pt-4">
                           <ArticleAuthor article={article} size="sm" />
-                          {article.reliabilityScore && article.reliabilityScore > 0 && (
+                          {article.reliabilityScore && article.reliabilityScore > 0 ? (
                             <CredibilityScore score={article.reliabilityScore} size="sm" />
-                          )}
+                          ) : null}
                         </div>
                       </div>
                     </Link>
                   ))}
                 </div>
-              </div>
-            )}
+              </section>
+            ) : null}
 
             {/* Débats */}
-            {results.debates.length > 0 && (
-              <div>
-                <div className="flex items-center gap-2 mb-4">
-                  <h2 className="text-2xl font-bold text-white">💬 Débats</h2>
-                  <span className="px-2 py-1 bg-blue-400/20 text-blue-400 rounded-full text-xs">
-                    {results.debates.length}
-                  </span>
+            {results.debates.length > 0 ? (
+              <section>
+                <div className={`${sectionTitle} mb-4`}>
+                  <Swords aria-hidden="true" className="size-5 text-accent" />
+                  <h2 className="text-h3 font-semibold text-ink">Débats</h2>
+                  <span className={badge}>{results.debates.length}</span>
                 </div>
                 <div className="grid gap-4 md:grid-cols-2">
-                  {results.debates.map((debat) => (
-                    <Link
-                      key={debat.id}
-                      href={`/forum/${debat.id}`}
-                      className="group block bg-[#151515] border border-gray-800 rounded-xl p-4 hover:border-blue-400/50 transition-all duration-300"
-                    >
-                      <div className="flex items-start justify-between mb-3">
-                        <h3 className="font-bold text-white group-hover:text-blue-400 transition-colors">
-                          {debat.title}
+                  {results.debates.map(debat => (
+                    <Link key={debat.id} href={`/forum/${debat.id}`} className={`${cardLink} p-4`}>
+                      <div className="mb-3 flex items-start justify-between gap-3">
+                        <h3 className="text-h4 font-semibold leading-snug text-ink transition-colors duration-150 group-hover:text-accent">
+                          {decodeEntities(debat.title)}
                         </h3>
-                        <span className="text-xs px-2 py-1 bg-blue-400/20 text-blue-400 rounded">
+                        <span className="shrink-0 rounded-xs bg-surface-2 px-2 py-1 text-xs text-ink-subtle">
                           Forum
                         </span>
                       </div>
-                      {debat.description && (
-                        <p className="text-sm text-gray-400 mb-3 line-clamp-2">
-                          {debat.description}
+                      {debat.description ? (
+                        <p className="mb-3 line-clamp-2 text-sm leading-relaxed text-ink-muted">
+                          {decodeEntities(debat.description)}
                         </p>
-                      )}
-                      <div className="flex items-center gap-4 text-xs text-gray-500">
-                        <span>👥 {debat.participantCount || 0} participants</span>
-                        <span>💭 {debat.votesCount || 0} votes</span>
+                      ) : null}
+                      <div className="mt-auto flex flex-wrap items-center gap-4 text-xs text-ink-subtle">
+                        <span className="inline-flex items-center gap-1.5 tabular-nums">
+                          <ThumbsUp aria-hidden="true" className="size-3.5" />
+                          {debat.pourCount ?? 0} pour
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 tabular-nums">
+                          <ThumbsDown aria-hidden="true" className="size-3.5" />
+                          {debat.contreCount ?? 0} contre
+                        </span>
+                        {debat.status ? (
+                          <span className="inline-flex items-center gap-1.5">
+                            {debat.status === 'open' ? (
+                              <CheckCircle2 aria-hidden="true" className="size-3.5" />
+                            ) : (
+                              <XCircle aria-hidden="true" className="size-3.5" />
+                            )}
+                            {debat.status === 'open' ? 'Ouvert' : 'Clôturé'}
+                          </span>
+                        ) : null}
                       </div>
                     </Link>
                   ))}
                 </div>
-              </div>
-            )}
+              </section>
+            ) : null}
 
             {/* Annonces */}
-            {results.annonces.length > 0 && (
-              <div>
-                <div className="flex items-center gap-2 mb-4">
-                  <h2 className="text-2xl font-bold text-white">🏪 Annonces</h2>
-                  <span className="px-2 py-1 bg-green-400/20 text-green-400 rounded-full text-xs">
-                    {results.annonces.length}
-                  </span>
+            {results.annonces.length > 0 ? (
+              <section>
+                <div className={`${sectionTitle} mb-4`}>
+                  <Store aria-hidden="true" className="size-5 text-accent" />
+                  <h2 className="text-h3 font-semibold text-ink">Annonces</h2>
+                  <span className={badge}>{results.annonces.length}</span>
                 </div>
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {results.annonces.map((annonce) => (
-                    <Link
-                      key={annonce.id}
-                      href={`/place/${annonce.id}`}
-                      className="group block bg-[#151515] border border-gray-800 rounded-xl p-4 hover:border-green-400/50 transition-all duration-300"
-                    >
-                      <div className="flex items-start justify-between mb-3">
-                        <h3 className="font-bold text-white group-hover:text-green-400 transition-colors">
-                          {annonce.title}
+                  {results.annonces.map(annonce => (
+                    <Link key={annonce.id} href={`/place/${annonce.id}`} className={`${cardLink} p-4`}>
+                      <div className="mb-3 flex items-start justify-between gap-3">
+                        <h3 className="text-h4 font-semibold leading-snug text-ink transition-colors duration-150 group-hover:text-accent">
+                          {decodeEntities(annonce.title)}
                         </h3>
-                        <span className="text-xs px-2 py-1 bg-green-400/20 text-green-400 rounded">
+                        <span className="shrink-0 rounded-xs bg-surface-2 px-2 py-1 text-xs text-ink-subtle">
                           Place
                         </span>
                       </div>
-                      <div className="flex items-center gap-4 text-xs text-gray-500">
-                        {annonce.category && <span>📁 {annonce.category}</span>}
-                        {annonce.location && <span>📍 {annonce.location}</span>}
-                        {annonce.price && <span>💰 {annonce.price}</span>}
+                      <div className="mt-auto flex flex-wrap items-center gap-4 text-xs text-ink-subtle">
+                        {annonce.category ? (
+                          <span className="inline-flex items-center gap-1.5">
+                            <FolderOpen aria-hidden="true" className="size-3.5" />
+                            {annonceCategoryLabel(annonce.category)}
+                          </span>
+                        ) : null}
+                        {annonce.location ? (
+                          <span className="inline-flex items-center gap-1.5">
+                            <MapPin aria-hidden="true" className="size-3.5" />
+                            {annonce.location}
+                          </span>
+                        ) : null}
+                        {annonce.price ? (
+                          <span className="inline-flex items-center gap-1.5 tabular-nums">
+                            {/* Pas d'icône devise : `Intl` écrit déjà « 80 000 € ». */}
+                            {formatPrice(annonce.price)}
+                          </span>
+                        ) : null}
                       </div>
                     </Link>
                   ))}
                 </div>
-              </div>
-            )}
+              </section>
+            ) : null}
 
             {/* Utilisateurs */}
-            {results.users.length > 0 && (
-              <div>
-                <div className="flex items-center gap-2 mb-4">
-                  <h2 className="text-2xl font-bold text-white">👥 Utilisateurs</h2>
-                  <span className="px-2 py-1 bg-purple-400/20 text-purple-400 rounded-full text-xs">
-                    {results.users.length}
-                  </span>
+            {results.users.length > 0 ? (
+              <section>
+                <div className={`${sectionTitle} mb-4`}>
+                  <Users aria-hidden="true" className="size-5 text-accent" />
+                  <h2 className="text-h3 font-semibold text-ink">Membres</h2>
+                  <span className={badge}>{results.users.length}</span>
                 </div>
                 <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                  {results.users.map((user) => (
+                  {results.users.map(user => (
                     <Link
                       key={user.id}
                       href={`/profil/${user.username}`}
-                      className="group flex items-center gap-3 p-3 bg-[#151515] border border-gray-800 rounded-xl hover:border-purple-400/50 transition-all duration-300"
+                      className="group flex items-center gap-3 rounded-md border border-line bg-surface-1 p-3 transition-colors duration-200 hover:border-line-strong"
                     >
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center text-white font-bold">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-3 text-sm font-semibold text-accent">
                         {user.username?.slice(0, 2).toUpperCase()}
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-medium text-white group-hover:text-purple-400 transition-colors">
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-ink transition-colors duration-150 group-hover:text-accent">
                           @{user.username}
                         </p>
-                        {user.score && (
-                          <p className="text-xs text-gray-500">
-                            🏆 {user.score} points
+                        {user.reputation ? (
+                          <p className="inline-flex items-center gap-1 text-xs tabular-nums text-ink-subtle">
+                            <Trophy aria-hidden="true" className="size-3" />
+                            {user.reputation} points
                           </p>
-                        )}
+                        ) : null}
                       </div>
                     </Link>
                   ))}
                 </div>
-              </div>
-            )}
+              </section>
+            ) : null}
 
             {/* Aucun résultat */}
-            {results.articles.length === 0 && results.debates.length === 0 &&
-             results.annonces.length === 0 && results.users.length === 0 && (
-              <div className="text-center py-20">
-                <div className="text-6xl mb-4">🔍</div>
-                <h3 className="text-2xl font-bold text-white mb-2">Aucun résultat</h3>
-                <p className="text-gray-400">Essayez avec d'autres termes de recherche</p>
+            {empty ? (
+              <div className="py-20 text-center">
+                <SearchX aria-hidden="true" className="mx-auto size-8 text-ink-subtle" />
+                <h2 className="mt-4 text-h4 font-semibold text-ink">Aucun résultat</h2>
+                <p className="mt-1 text-sm text-ink-muted">Essayez avec d’autres termes de recherche.</p>
               </div>
-            )}
+            ) : null}
           </div>
-        )}
+        ) : null}
       </div>
     </div>
   );

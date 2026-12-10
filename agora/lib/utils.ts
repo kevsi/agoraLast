@@ -110,3 +110,20 @@ export function decodeEntities(text?: string | null): string {
     return NAMED_ENTITIES[code.toLowerCase()] ?? match;
   });
 }
+
+/**
+ * L'API nomme les zones par un code technique (`pulse`, `savoir`, `avis`, `place`, `forum`).
+ * La carte affiche au lecteur le nom de la zone, pas le code.
+ */
+const ZONE_LABELS: Record<string, string> = {
+  pulse: 'Pulse',
+  savoir: 'Savoir',
+  avis: 'Avis',
+  place: 'Place',
+  forum: 'Forum',
+};
+
+export function zoneLabel(zone?: string | null): string {
+  if (!zone) return '';
+  return ZONE_LABELS[zone.toLowerCase()] ?? zone;
+}

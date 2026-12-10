@@ -14,7 +14,7 @@ export interface ArticleAuthorArticle {
   sourceUrl?: string | null;
   publishedAt?: string | null;
   createdAt?: string | null;
-  author?: { username?: string | null; score?: number | null } | null;
+  author?: { username?: string | null; reputation?: number | null } | null;
 }
 
 export function ArticleAuthor({
@@ -109,7 +109,7 @@ export function ArticleAuthor({
 
   // Article AGORA avec auteur
   if (article.author) {
-    const score = article.author.score ?? 0;
+    const reputation = article.author.reputation ?? 0;
     return (
       <div className={row}>
         <span
@@ -118,9 +118,9 @@ export function ArticleAuthor({
           {article.author.username?.slice(0, 2).toUpperCase()}
         </span>
         <span className={cn('font-semibold text-ink', name)}>@{article.author.username}</span>
-        {score > 0 ? (
+        {reputation > 0 ? (
           <span className="rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 text-[0.625rem] font-semibold tabular-nums text-accent">
-            {score} pts
+            {reputation} pts
           </span>
         ) : null}
         {Separator}

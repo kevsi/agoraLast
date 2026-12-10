@@ -17,7 +17,7 @@ import {
 import { articlesAPI } from '@/lib/api';
 import { Article } from '@/types/article';
 import { buttonStyles } from '@/components/ui/button-styles';
-import { decodeEntities } from '@/lib/utils';
+import { decodeEntities, zoneLabel } from '@/lib/utils';
 
 interface ArticleFilters {
   zone?: string;
@@ -445,7 +445,7 @@ export default function ArticlesExplorerPage() {
                   <div className="flex flex-1 flex-col p-4">
                     <div className="mb-2 flex flex-wrap gap-2">
                       <span className="rounded-xs bg-surface-2 px-2 py-0.5 text-xs text-ink-subtle">
-                        {article.zone}
+                        {zoneLabel(article.zone)}
                       </span>
                       {article.category ? (
                         <span className="rounded-xs bg-accent/10 px-2 py-0.5 text-xs text-accent">

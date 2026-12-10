@@ -57,6 +57,7 @@ occurrence, et capture Playwright de `/` sans défaut de contraste, de focus ni 
 | Barres latérales | Rails de section (Pulse, Savoir, Avis, Place, Forum, défaut) sur un panneau unique | Terminado | F4 |
 | Cartes partagées | `SharePanel`, `HallOfFameCard`, `ChaosCard` sur les tokens | Terminado | F5 |
 | Explorateur d'articles | `/articles` : en-tête `h1`, filtres, grille, pagination | Terminado | F6 |
+| Recherche | `/recherche` : formulaire, historique, 4 sections de résultats sur données réelles | Terminado | F7 |
 
 ## Arquitectura y seguridad
 
@@ -367,4 +368,79 @@ Il était écrit en `bg-[#0a0a0a]`/`gray-*`/`yellow-400`, n'avait **aucun `h1`**
   (5 hex en dur) et `getZoneEmoji` (emoji) supprimés de `lib/utils.ts` (aucun appelant).
 - 2026-12-10 : à vérifier dans un lot suivant — les cartes de l'accueil utilisent aussi `excerpt` :
   y passer `decodeEntities` si l'entité s'y voit (non observé sur l'accueil au moment de F2).
+- 2026-12-10 (correction de la mesure ci-dessus) : « 0 erreur console à 1440 et 768 » avait été
+  relevé sans défiler jusqu'au pied de page. Après défilement complet, la console porte les 404 de
+  **préchargement** des 5 liens morts du pied de page (`/contact`, `/mentions`, `/privacy`,
+  `/cookies`, `/admin/signalements`) — dette connue, vérifiée par les URLs de réponse, pas par le
+  nombre d'erreurs. Le critère ne vaut qu'après un défilement.
+
+---
+
+## F7 - Page `/recherche` (formulaire + résultats)
+
+**Objectif** : la page de recherche passe aux tokens et cesse d'afficher des données que l'API
+n'envoie pas ; le débordement horizontal qu'elle révèle sur mobile est corrigé à la racine.
+
+### Descripción
+La page empilait les défauts de la famille déjà corrigée en F6 : classes `gray-*`, icône en SVG
+inline, résultats typés `any[]`, prix affiché brut (`80000`), codes anglais rendus au lecteur
+(`job`, `pulse`). Surtout, elle **inventait des chiffres** : elle affichait
+« 0 participants / 0 votes » pour les débats alors que `/search` n'envoie ni `participantCount`
+ni `votesCount`, et « {score} points » pour les membres alors que le champ s'appelle `reputation`.
+Elle débordait aussi de 63 px à 380 px à cause d'un `<input>` (largeur intrinsèque) dans une
+colonne flex sans `min-w-0`.
+
+### Criterios de aceptación
+- Zéro classe de palette, zéro hex, zéro SVG inline → mesuré sur `app/recherche/page.tsx` : **0 / 0 / 0**
+- Un `h1` de page unique (« Que cherches-tu ? ») plus grand que les `h2` de section → Playwright :
+  `51.84px` à 1440, `32px` à 768 et 380
+- Les 4 sections n'apparaissent que si elles ont des résultats → requête `a` :
+  `h2 = [Articles, Débats, Annonces, Membres]` (API : 10 / 10 / 10 / 8)
+- Les débats affichent des **chiffres réels** → carte mesurée : « 3 pour · 3 contre · Ouvert »
+  (champs API `pourCount` / `contreCount` / `status`) ; l'ancien libellé « 0 participants / 0 votes »
+  a disparu (les deux champs n'existent pas dans la réponse)
+- Les annonces : catégorie nommée en français et prix formaté → carte mesurée :
+  « Emploi · Paris, France · 80 000 € » (une seule devise, `Intl.NumberFormat('fr-FR')`)
+- Les membres : le score est celui de l'API → carte mesurée : « 500 points » (`reputation`,
+  et non `score`, qui vaut 0 dans la réponse)
+- Les zones s'affichent nommées → pastille mesurée : `Pulse` sur `/recherche` **et** `/articles`
+  (helper partagé `zoneLabel`)
+- Aucune entité HTML visible → `anyEntity = false` sur le corps après recherche
+- Aucun débordement à 1440/768/380 → `overflow = 0` aux trois largeurs (63 px à 380 avant le correctif)
+- Utilisable au clavier → `label[for="search-input"]` présent, `focus-within` mesuré :
+  bordure `rgb(227, 198, 139)` (= `--accent`), recherche déclenchée par `Enter`
+- États vide et erreur → requête inconnue : « Aucun résultat » + « Essayez avec d'autres termes »
+- `tsc` = 0, `next build` vert, `eslint` = **0** sur les 5 fichiers touchés
+
+### Pasos
+1. (fait) En-tête `h1` + surtitre, barre de recherche tokenisée (label lié, `focus-within` accent).
+2. (fait) Historique en pastilles (`localStorage`, max 5) + bouton « Effacer ».
+3. (fait) Sections conditionnelles Articles / Débats / Annonces / Membres, cartes tokenisées.
+4. (fait) Projection `SearchDebat` décrivant ce que `/search` envoie vraiment (mesuré au curl) ;
+   `user.reputation` au lieu de `user.score` ; `formatPrice` + libellés de catégories d'annonces.
+5. (fait) `zoneLabel` dans `lib/utils.ts` (source unique), appliqué aussi à `/articles`.
+6. (fait) `min-w-0` sur la colonne principale de `ClientLayout` — la cause racine du débordement.
+
+### Archivos tocados
+`agora/app/recherche/page.tsx`, `agora/lib/utils.ts`, `agora/components/layout/ClientLayout.tsx`,
+`agora/components/ui/ArticleAuthor.tsx`, `agora/app/articles/page.tsx`
+
+### Registro de avance
+- 2026-12-10 : F7 livré et vérifié aux trois largeurs (`overflow = 0` alors qu'il valait **63 px** à
+  380 avant correction). Recherche `a` : 4 sections, 10 articles, 11 cartes de débat, 10 annonces,
+  8 membres ; historique écrit et relu depuis `localStorage` (pastille « a » + « Effacer ») ; clic
+  sur la pastille relance la recherche ; état vide vérifié ; survol/focus mesurés. `tsc` = 0,
+  `next build` vert, `eslint` = **0**.
+- 2026-12-10 : trois données inventées retirées — « 0 participants / 0 votes » (champs inexistants),
+  `user.score` (vrai champ : `reputation`), prix « 80000 » (désormais `80 000 €` via `Intl`) ; codes
+  anglais `job`/`rent`/`sale`/`collaboration` nommés en français, codes de zone nommés par
+  `zoneLabel`.
+- 2026-12-10 : `ArticleAuthor` lisait `author.score` (« {n} pts » jamais affichable) ; corrigé en
+  `author.reputation` — la même famille de bug que ci-dessus, sur une primitive partagée.
+- 2026-12-10 : débordement corrigé **à la racine** et non par page : `min-w-0` sur la colonne
+  `flex-1` de `ClientLayout` (tout `input` porte une largeur intrinsèque qui interdisait à la
+  colonne de descendre sous son `min-content`). Vérifié ensuite sur `/recherche` **et** `/articles`
+  à 380 : `overflow = 0`.
+- 2026-12-10 : erreurs console après défilement complet = les 5 `404` de préchargement du pied de
+  page (dette connue, cf. correction du registro F6), pas cette page.
 

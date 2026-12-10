@@ -67,7 +67,10 @@ export default function ClientLayout({ children }: ClientLayoutProps) {
             <>{children}</>
           ) : (
             <div className="flex max-w-7xl mx-auto px-4">
-              <div className="flex-1 pt-6">{children}</div>
+              {/* `min-w-0` : sans lui, la colonne ne peut pas descendre sous sa largeur de
+                  contenu minimale (un `input` a une largeur intrinsèque), et toute page qui en
+                  contient un débordait horizontalement sur mobile. */}
+              <div className="flex-1 min-w-0 pt-6">{children}</div>
               {sidebar}
             </div>
           )}

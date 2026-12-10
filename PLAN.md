@@ -55,6 +55,7 @@ occurrence, et capture Playwright de `/` sans défaut de contraste, de focus ni 
 | Accueil refondu | Écran de référence appliquant le système | Terminado | F2 |
 | Écran article | `/pulse/[slug]` : coquille, corps typographié, blocs Thermomètre/Verdict, commentaires | Terminado | F3 |
 | Barres latérales | Rails de section (Pulse, Savoir, Avis, Place, Forum, défaut) sur un panneau unique | Terminado | F4 |
+| Cartes partagées | `SharePanel`, `HallOfFameCard`, `ChaosCard` sur les tokens | Terminado | F5 |
 
 ## Arquitectura y seguridad
 
@@ -277,4 +278,49 @@ classes Tailwind **dynamiques** (`hover:bg-${color}-500/10`) que Tailwind ne com
   retourne `null` en repli, donc aucune page hors pulse/savoir/avis/place/forum n'a de rail
   (décision produit : le brancher ou le supprimer) ; `/contact` et `/mentions` pointent vers des
   routes absentes (même famille que le pied de page).
+
+---
+
+## F5 — Cartes de contenu partagées et panneau de partage
+
+**Objectif** : les trois composants qui portent le plus de couleurs codées en dur et qui sont
+rendus sur plusieurs écrans (`SharePanel`, `HallOfFameCard`, `ChaosCard`) passent aux tokens.
+
+### Descripción
+`SharePanel` s'ouvre depuis chaque bouton « Partager » ; `HallOfFameCard` remplit `/hall-of-fame` ;
+`ChaosCard` remplit `/chaos-board`. À eux trois : 73 + 61 + 72 classes de palette Tailwind, des
+emoji tenant lieu d'icônes, des dégradés de marque et des effets (`hover:scale`, `shadow-<couleur>`,
+particules `animate-ping`).
+
+### Criterios de aceptación
+- Zéro classe de palette et zéro hex dans les trois fichiers → vérifié par `grep` = **0 / 0**
+- Aucune emoji dans l'**interface** (celles du texte partagé restent : c'est du contenu envoyé à WhatsApp/X) → vérifié par Playwright : `emojiInCards = false`, `emojiInPanel = false`
+- Aucun dégradé hérité → vérifié par Playwright : `background-image = none` sur les cartes
+- `SharePanel` est un vrai modal (rôle, Échap) → vérifié par Playwright : `role="dialog"`, `aria-modal="true"`, fermeture à `Escape` = `true`
+- `tsc --noEmit` + `next build` verts, `eslint` 0 problème sur les 3 fichiers
+
+### Pasos
+1. (fait) `SharePanel` : tuiles neutres (lucide n'a plus d'icônes de marque), champ de lien, rôle de dialogue + fermeture au clavier, `sr-only` sur le champ.
+2. (fait) `HallOfFameCard` : rang, trophée en icône colorée par token, badges, statistiques, visuel.
+3. (fait) `ChaosCard` : statut, chaleur (trois paliers de zone), barre, bouton de vote, actions.
+4. (fait) Vérifier au navigateur (`/hall-of-fame`, panneau ouvert depuis l'article).
+
+### Archivos tocados
+`agora/components/ui/SharePanel.tsx`, `agora/components/cards/{HallOfFameCard,ChaosCard}.tsx`
+
+### Registro de avance
+- 2026-12-10 : F5 livré et vérifié sur `/hall-of-fame` (5 cartes, `bg` `rgb(20,18,15)`, bordure
+  `rgb(48,43,36)`, 9 icônes, 0 emoji, `background-image: none`, `overflow = 0`, 0 erreur console) et
+  sur le panneau de partage ouvert depuis l'article (7 tuiles neutres `rgb(179,170,156)` bordées,
+  icônes lucide, 0 emoji, `aria-modal="true"`, fermeture par `Escape`).
+- 2026-12-10 : `HallOfFameCard` passe en composant client — le repli `onError` de son visuel
+  (indispensable : hébergeurs d'images en 403) ne peut pas traverser la frontière serveur/client,
+  et `/hall-of-fame` est une page serveur (`next build` l'a signalé).
+- 2026-12-10 : `ChaosCard` **non vérifiable à l'écran** — `/chaos-board` filtre
+  `d.category === 'chaos-board'` sur les débats de l'API, or **les 16 débats renvoyés n'ont pas de
+  `category`** : la liste est vide, la carte n'est jamais montée. Tokenisée, mesurable plus tard
+  (défaut de données, pas d'affichage).
+- 2026-12-10 : constats non corrigés (profil `code`) — le bouton « Voter pour le chaos » de
+  `ChaosCard` **n'a aucun `onClick`** (carte purement présentationnelle, telle qu'elle était) ;
+  `h1` de `/chaos-board` encore en emoji (`🌀 Chaos Board`).
 

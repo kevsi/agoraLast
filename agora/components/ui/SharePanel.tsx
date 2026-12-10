@@ -1,8 +1,20 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  AtSign,
+  Briefcase,
+  Check,
+  FileText,
+  Link2,
+  MessageCircle,
+  Send,
+  Share2,
+  Users,
+  X,
+} from 'lucide-react';
 import { articlesAPI, annoncesAPI, forumAPI } from '@/lib/api';
-import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
 
 type ShareType = 'article' | 'tuto' | 'avis' | 'annonce' | 'debat' | 'dossier';
 
@@ -11,6 +23,7 @@ interface SharePanelProps {
   id: string;
   title: string;
   slug?: string;
+  /** Conservé dans l'API du composant (appelé par `ShareButton`) : non affiché dans le panneau. */
   excerpt?: string;
   coverImage?: string;
   meta?: {
@@ -27,12 +40,16 @@ interface SharePanelProps {
   commentId?: string;
 }
 
+/**
+ * Panneau de partage. Les cibles sociales sont des tuiles neutres (tokens) plutôt que
+ * des boutons aux couleurs de marque : l'accent unique reste la règle, et lucide ne
+ * fournit plus d'icônes de marque.
+ */
 export default function SharePanel({
   type,
   id,
   title,
   slug,
-  excerpt,
   coverImage,
   meta,
   sharesCount = 0,
@@ -41,7 +58,18 @@ export default function SharePanel({
 }: SharePanelProps) {
   const [shares, setShares] = useState(sharesCount);
   const [copied, setCopied] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+
+  // Fermeture au clavier : un panneau modal doit répondre à Échap.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    closeRef.current?.focus();
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   // Generate URL based on type
   const generateUrl = () => {
@@ -67,24 +95,28 @@ export default function SharePanel({
   };
 
   // Generate message based on type
+  // Les emoji restent dans le texte partagé (contenu envoyé à WhatsApp/X), pas dans l'interface.
   const generateMessage = () => {
     switch (type) {
       case 'article':
         return `"${title}" — à lire sur AGORA`;
       case 'tuto':
         return `📚 Tuto : ${title}${meta?.difficulty ? ` (${meta.difficulty}` : ''}${meta?.readTime ? ` · ${meta.readTime})` : ')'}`;
-      case 'avis':
+      case 'avis': {
         const votesInfo = meta?.votesCount ? ` — ${meta.votesCount} votes` : '';
         return `💬 Avis : ${title}${votesInfo}`;
-      case 'annonce':
+      }
+      case 'annonce': {
         let annonceMsg = `📢 ${title}`;
         if (meta?.price) annonceMsg += ` · ${meta.price}€`;
         if (meta?.location) annonceMsg += ` à ${meta.location}`;
         return annonceMsg;
-      case 'debat':
+      }
+      case 'debat': {
         const pourPct = meta?.pourPercent ?? 50;
         const contrePct = 100 - pourPct;
         return `🔥 ${pourPct}% Pour vs ${contrePct}% Contre — ${meta?.votesCount ?? 0} votes`;
+      }
       case 'dossier':
         return `📁 Dossier : ${title}`;
       default:
@@ -126,7 +158,7 @@ export default function SharePanel({
     const text = encodeURIComponent(message);
     window.open(
       `https://twitter.com/intent/tweet?text=${text}&url=${encodeURIComponent(url)}`,
-      '_blank'
+      '_blank',
     );
   };
 
@@ -134,7 +166,7 @@ export default function SharePanel({
     incrementShare();
     window.open(
       `https://linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
-      '_blank'
+      '_blank',
     );
   };
 
@@ -142,7 +174,7 @@ export default function SharePanel({
     incrementShare();
     window.open(
       `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
-      '_blank'
+      '_blank',
     );
   };
 
@@ -150,7 +182,7 @@ export default function SharePanel({
     incrementShare();
     window.open(
       `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(message)}`,
-      '_blank'
+      '_blank',
     );
   };
 
@@ -166,181 +198,155 @@ export default function SharePanel({
   const showLinkedIn = ['article', 'tuto'].includes(type);
   const showFacebook = ['article', 'avis', 'annonce'].includes(type);
 
+  const tile =
+    'group flex items-center gap-2.5 rounded-sm border px-4 py-3 text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+
+  const targets: { key: string; label: string; Icon: typeof MessageCircle; onClick: () => void }[] = [
+    { key: 'whatsapp', label: 'WhatsApp', Icon: MessageCircle, onClick: shareToWhatsApp },
+  ];
+  if (showTwitter) targets.push({ key: 'twitter', label: 'Twitter', Icon: AtSign, onClick: shareToTwitter });
+  if (showLinkedIn) targets.push({ key: 'linkedin', label: 'LinkedIn', Icon: Briefcase, onClick: shareToLinkedIn });
+  if (showFacebook) targets.push({ key: 'facebook', label: 'Facebook', Icon: Users, onClick: shareToFacebook });
+  targets.push({ key: 'telegram', label: 'Telegram', Icon: Send, onClick: shareToTelegram });
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" onClick={onClose}>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Partager"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+    >
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        aria-hidden="true"
+        className="absolute inset-0 bg-bg/80 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div
-        className="relative w-full max-w-md rounded-2xl border border-gray-800/50 bg-gradient-to-br from-gray-900 to-gray-950 p-6 shadow-2xl shadow-black/50"
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          animation: 'scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
-        }}
-      >
-        {/* Header avec icône */}
-        <div className="mb-6 flex items-center justify-between">
+      <div className="animate-fadeInUp relative w-full max-w-md rounded-lg border border-line bg-surface-1 p-6 shadow-lg">
+        {/* En-tête */}
+        <div className="mb-6 flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400 to-yellow-500 flex items-center justify-center shadow-lg shadow-yellow-400/20">
-              <span className="text-lg">🚀</span>
-            </div>
+            <span className="flex size-9 items-center justify-center rounded-sm bg-surface-2 text-accent">
+              <Share2 aria-hidden="true" className="size-4" />
+            </span>
             <div>
-              <h2 className="font-bold text-xl text-white">Partager</h2>
-              <p className="text-xs text-gray-500">Faire connaître cet article</p>
+              <h2 className="text-h4 font-semibold text-ink">Partager</h2>
+              <p className="text-xs text-ink-subtle">Faire connaître ce contenu</p>
             </div>
           </div>
           <button
+            ref={closeRef}
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg text-gray-500 hover:text-white hover:bg-gray-800/50 transition-all duration-200 flex items-center justify-center"
+            aria-label="Fermer"
+            className="flex size-8 items-center justify-center rounded-sm text-ink-subtle transition-colors duration-150 hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            ✕
+            <X aria-hidden="true" className="size-4" />
           </button>
         </div>
 
-        {/* Preview Card améliorée */}
-        <div className="mb-6 flex gap-3 rounded-xl bg-gradient-to-r from-gray-800/30 to-gray-900/30 p-4 border border-gray-700/50 backdrop-blur-sm">
+        {/* Aperçu */}
+        <div className="mb-6 flex gap-3 rounded-md border border-line bg-surface-2 p-3">
           {coverImage ? (
+            // eslint-disable-next-line @next/next/no-img-element -- vignette distante de 64 px : l'optimiseur n'apporte rien
             <img
               src={coverImage}
               alt={title}
-              className="w-16 h-16 rounded-lg object-cover flex-shrink-0 shadow-lg"
+              className="size-16 shrink-0 rounded-sm object-cover"
+              onError={(e) => {
+                (e.target as HTMLImageElement).style.display = 'none';
+              }}
             />
           ) : (
-            <div className="w-16 h-16 rounded-lg bg-gradient-to-br from-yellow-400/20 to-yellow-500/20 flex items-center justify-center flex-shrink-0">
-              <span className="text-2xl">📄</span>
-            </div>
+            <span className="flex size-16 shrink-0 items-center justify-center rounded-sm bg-surface-3 text-ink-subtle">
+              <FileText aria-hidden="true" className="size-6" />
+            </span>
           )}
           <div className="min-w-0 flex-1">
-            <p className="font-semibold text-white text-sm line-clamp-2">{title}</p>
-            {meta && (
-              <p className="text-xs text-gray-400 truncate mt-1">
-                {meta.difficulty && `📊 ${meta.difficulty} · `}
-                {meta.price && `💰 ${meta.price}€ · `}
-                {meta.readTime && `⏱️ ${meta.readTime}`}
+            <p className="line-clamp-2 text-sm font-semibold text-ink">{title}</p>
+            {meta && (meta.difficulty || meta.price || meta.readTime) ? (
+              <p className="mt-1 truncate text-xs text-ink-subtle">
+                {[meta.difficulty, meta.price ? `${meta.price}€` : null, meta.readTime]
+                  .filter(Boolean)
+                  .join(' · ')}
               </p>
+            ) : null}
+            <p className="mt-1 truncate text-xs text-ink-subtle">{url}</p>
+          </div>
+        </div>
+
+        {/* URL */}
+        <div className="mb-6 flex items-center gap-2 rounded-sm border border-line bg-surface-2 px-3 py-2">
+          <Link2 aria-hidden="true" className="size-4 shrink-0 text-ink-subtle" />
+          <label htmlFor="share-url" className="sr-only">
+            Lien à partager
+          </label>
+          <input
+            id="share-url"
+            type="text"
+            value={url}
+            readOnly
+            className="min-w-0 flex-1 bg-transparent text-sm text-ink-muted outline-none"
+          />
+          <button
+            type="button"
+            onClick={copyLink}
+            className={cn(
+              'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-sm border px-3 text-xs font-medium transition-colors duration-150',
+              copied
+                ? 'border-accent/40 text-accent'
+                : 'border-line text-ink-muted hover:border-line-strong hover:text-ink',
             )}
-            <p className="text-xs text-yellow-400/60 mt-1">🔗 {url.slice(0, 40)}...</p>
-          </div>
+          >
+            {copied ? (
+              <Check aria-hidden="true" className="size-3.5" />
+            ) : (
+              <Link2 aria-hidden="true" className="size-3.5" />
+            )}
+            {copied ? 'Copié' : 'Copier'}
+          </button>
         </div>
 
-        {/* URL Input avec design moderne */}
-        <div className="mb-6 relative">
-          <div className="flex items-center gap-2 rounded-xl border border-gray-700/50 bg-gray-800/30 px-4 py-3 backdrop-blur-sm">
-            <span className="text-gray-500 text-sm">🔗</span>
-            <input
-              type="text"
-              value={url}
-              readOnly
-              className="flex-1 bg-transparent text-sm text-gray-300 outline-none"
-            />
-            <button
-              onClick={copyLink}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
-                copied 
-                  ? 'bg-green-500/20 text-green-400 border border-green-400/30' 
-                  : 'bg-yellow-400/20 text-yellow-400 border border-yellow-400/30 hover:bg-yellow-400/30'
-              }`}
-            >
-              {copied ? '✓ Copié!' : '📋 Copier'}
-            </button>
-          </div>
-        </div>
-
-        {/* Share Buttons avec design moderne */}
+        {/* Cibles */}
         <div className="mb-6">
-          <p className="text-xs text-gray-500 mb-3 font-medium">Partager sur</p>
+          <p className="mb-3 text-xs font-medium text-ink-subtle">Partager sur</p>
           <div className="grid grid-cols-2 gap-3">
-            {/* WhatsApp */}
-            <button
-              onClick={shareToWhatsApp}
-              className="group flex items-center gap-3 rounded-xl border border-green-500/20 bg-gradient-to-r from-green-500/10 to-green-600/10 px-4 py-3 text-sm font-medium text-green-400 hover:from-green-500/20 hover:to-green-600/20 transition-all duration-200 hover:scale-105"
-            >
-              <span className="text-lg group-hover:scale-110 transition-transform">💬</span>
-              <span>WhatsApp</span>
-            </button>
-
-            {/* Twitter/X */}
-            {showTwitter && (
+            {targets.map(({ key, label, Icon, onClick }) => (
               <button
-                onClick={shareToTwitter}
-                className="group flex items-center gap-3 rounded-xl border border-blue-500/20 bg-gradient-to-r from-blue-500/10 to-blue-600/10 px-4 py-3 text-sm font-medium text-blue-400 hover:from-blue-500/20 hover:to-blue-600/20 transition-all duration-200 hover:scale-105"
+                key={key}
+                type="button"
+                onClick={onClick}
+                className={cn(tile, 'border-line text-ink-muted hover:border-line-strong hover:text-ink')}
               >
-                <span className="text-lg group-hover:scale-110 transition-transform">𝕏</span>
-                <span>Twitter</span>
+                <Icon aria-hidden="true" className="size-4" />
+                {label}
               </button>
-            )}
+            ))}
 
-            {/* LinkedIn */}
-            {showLinkedIn && (
-              <button
-                onClick={shareToLinkedIn}
-                className="group flex items-center gap-3 rounded-xl border border-blue-600/20 bg-gradient-to-r from-blue-600/10 to-blue-700/10 px-4 py-3 text-sm font-medium text-blue-500 hover:from-blue-600/20 hover:to-blue-700/20 transition-all duration-200 hover:scale-105"
-              >
-                <span className="text-lg group-hover:scale-110 transition-transform">💼</span>
-                <span>LinkedIn</span>
-              </button>
-            )}
-
-            {/* Facebook */}
-            {showFacebook && (
-              <button
-                onClick={shareToFacebook}
-                className="group flex items-center gap-3 rounded-xl border border-blue-700/20 bg-gradient-to-r from-blue-700/10 to-blue-800/10 px-4 py-3 text-sm font-medium text-blue-600 hover:from-blue-700/20 hover:to-blue-800/20 transition-all duration-200 hover:scale-105"
-              >
-                <span className="text-lg group-hover:scale-110 transition-transform">f</span>
-                <span>Facebook</span>
-              </button>
-            )}
-
-            {/* Telegram */}
             <button
-              onClick={shareToTelegram}
-              className="group flex items-center gap-3 rounded-xl border border-sky-500/20 bg-gradient-to-r from-sky-500/10 to-sky-600/10 px-4 py-3 text-sm font-medium text-sky-400 hover:from-sky-500/20 hover:to-sky-600/20 transition-all duration-200 hover:scale-105"
-            >
-              <span className="text-lg group-hover:scale-110 transition-transform">✈️</span>
-              <span>Telegram</span>
-            </button>
-
-            {/* Copy Link (toujours visible) */}
-            <button
+              type="button"
               onClick={copyLink}
-              className={`group flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium transition-all duration-200 hover:scale-105 ${
-                copied
-                  ? 'border-green-400/30 bg-gradient-to-r from-green-400/10 to-green-500/10 text-green-400'
-                  : 'border-yellow-400/30 bg-gradient-to-r from-yellow-400/10 to-yellow-500/10 text-yellow-400 hover:from-yellow-400/20 hover:to-yellow-500/20'
-              }`}
+              className={cn(
+                tile,
+                copied ? 'border-accent/40 text-accent' : 'border-line text-ink-muted hover:border-line-strong hover:text-ink',
+              )}
             >
-              <span className={`text-lg group-hover:scale-110 transition-transform ${copied ? 'animate-bounce' : ''}`}>
-                {copied ? '✅' : '🔗'}
-              </span>
-              <span>{copied ? 'Copié!' : 'Lien'}</span>
+              {copied ? (
+                <Check aria-hidden="true" className="size-4" />
+              ) : (
+                <Link2 aria-hidden="true" className="size-4" />
+              )}
+              {copied ? 'Copié' : 'Lien'}
             </button>
           </div>
         </div>
 
-        {/* Share Count avec design moderne */}
-        {shares > 0 && (
-          <div className="text-center p-3 rounded-lg bg-gradient-to-r from-yellow-400/10 to-yellow-500/10 border border-yellow-400/20">
-            <p className="text-xs text-yellow-400 font-medium">
-              🚀 Déjà partagé {shares.toLocaleString()} fois
-            </p>
-          </div>
-        )}
+        {/* Compteur */}
+        {shares > 0 ? (
+          <p className="rounded-sm border border-line bg-surface-2 p-3 text-center text-xs tabular-nums text-ink-muted">
+            Déjà partagé {shares.toLocaleString()} fois
+          </p>
+        ) : null}
       </div>
-
-      <style jsx>{`
-        @keyframes scaleIn {
-          from {
-            transform: scale(0.9);
-            opacity: 0;
-          }
-          to {
-            transform: scale(1);
-            opacity: 1;
-          }
-        }
-      `}</style>
     </div>
   );
 }

@@ -4,7 +4,6 @@ import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   BookOpen,
@@ -240,11 +239,6 @@ function HeroSection({ userCount }: { userCount: number }) {
           <span aria-hidden="true" className="hidden h-3 w-px bg-line-strong sm:block" />
           <span>Actualités, savoir, avis, annonces et débats</span>
         </div>
-      </div>
-
-      <div className="pointer-events-none absolute bottom-8 left-1/2 flex -translate-x-1/2 items-center gap-2 text-xs uppercase tracking-[0.2em] text-ink-subtle">
-        Défiler
-        <ArrowDown aria-hidden="true" className="size-4 animate-scroll-bounce" />
       </div>
     </section>
   );

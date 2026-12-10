@@ -525,4 +525,7 @@ leurs comptes rendus.
   pied de page — mesuré `gap = 0` entre le bas de la carte et le haut du footer. Ajout de `pb-12`
   sur le conteneur commun de `ClientLayout` (pas sur un seul rail) : `gap = 48 px` mesuré à 1440
   et 1024 sur `/savoir`, `/pulse/monde`, `/avis/produits`, `/place/emploi`, `overflow = 0`.
+- 2026-12-10 : retrait à la demande de l'utilisateur du repère « Défiler » (texte + flèche
+  animée) en bas du hero de l'accueil, import `ArrowDown` retiré ; vérifié au navigateur :
+  chaîne absente du DOM à 1440 et 380, `h1` et `overflow = 0` inchangés, build vert.
 

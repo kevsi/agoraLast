@@ -71,29 +71,42 @@ export function slugify(text: string): string {
 }
 
 /**
- * Get zone color by zone ID
+ * Les extraits viennent d'API qui renvoient du HTML échappé (`d&#39;Apple`, `&amp;`).
+ * On les décode pour l'affichage : jamais de balise, seulement les entités.
  */
-export function getZoneColor(zone: string): string {
-  const colors: Record<string, string> = {
-    pulse: '#ef4444',
-    savoir: '#3b82f6',
-    avis: '#8b5cf6',
-    place: '#22c55e',
-    forum: '#f59e0b',
-  };
-  return colors[zone] || '#facc15';
-}
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+  hellip: '…',
+  laquo: '«',
+  raquo: '»',
+  rsquo: '’',
+  lsquo: '‘',
+  ldquo: '“',
+  rdquo: '”',
+  mdash: '—',
+  ndash: '–',
+  eacute: 'é',
+  egrave: 'è',
+  agrave: 'à',
+  ccedil: 'ç',
+};
 
-/**
- * Get zone emoji by zone ID
- */
-export function getZoneEmoji(zone: string): string {
-  const emojis: Record<string, string> = {
-    pulse: '📰',
-    savoir: '📚',
-    avis: '⭐',
-    place: '🏠',
-    forum: '🔥',
-  };
-  return emojis[zone] || '🔗';
+export function decodeEntities(text?: string | null): string {
+  if (!text) return '';
+  return text.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (match, code: string) => {
+    if (code.startsWith('#x') || code.startsWith('#X')) {
+      const point = parseInt(code.slice(2), 16);
+      return Number.isFinite(point) ? String.fromCodePoint(point) : match;
+    }
+    if (code.startsWith('#')) {
+      const point = parseInt(code.slice(1), 10);
+      return Number.isFinite(point) ? String.fromCodePoint(point) : match;
+    }
+    return NAMED_ENTITIES[code.toLowerCase()] ?? match;
+  });
 }

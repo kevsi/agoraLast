@@ -56,6 +56,7 @@ occurrence, et capture Playwright de `/` sans défaut de contraste, de focus ni 
 | Écran article | `/pulse/[slug]` : coquille, corps typographié, blocs Thermomètre/Verdict, commentaires | Terminado | F3 |
 | Barres latérales | Rails de section (Pulse, Savoir, Avis, Place, Forum, défaut) sur un panneau unique | Terminado | F4 |
 | Cartes partagées | `SharePanel`, `HallOfFameCard`, `ChaosCard` sur les tokens | Terminado | F5 |
+| Explorateur d'articles | `/articles` : en-tête `h1`, filtres, grille, pagination | Terminado | F6 |
 
 ## Arquitectura y seguridad
 
@@ -323,4 +324,47 @@ particules `animate-ping`).
 - 2026-12-10 : constats non corrigés (profil `code`) — le bouton « Voter pour le chaos » de
   `ChaosCard` **n'a aucun `onClick`** (carte purement présentationnelle, telle qu'elle était) ;
   `h1` de `/chaos-board` encore en emoji (`🌀 Chaos Board`).
+
+---
+
+## F6 — Page `/articles` (explorateur)
+
+**Objectif** : la route de listing la plus fréquentée passe aux tokens, gagne un vrai `h1` et
+affiche des textes décodés (les extraits de l'API contiennent des entités HTML).
+
+### Descripción
+L'explorateur liste 819 publications avec 4 filtres, une grille de cartes et une pagination.
+Il était écrit en `bg-[#0a0a0a]`/`gray-*`/`yellow-400`, n'avait **aucun `h1`** (le titre passait par
+`SectionHeading`, qui rend un `h2`), affichait les entités brutes (`d&#39;Apple`) et retombait sur
+`未知` (chinois) quand un article n'a ni auteur ni source.
+
+### Criterios de aceptación
+- Zéro classe de palette, zéro hex, zéro emoji dans `app/articles/page.tsx` → `grep` = **0 / 0 / 0**
+- Un `h1` unique de page, plus grand que les `h2` de section → vérifié par Playwright : `h1 = "Tous les articles"`, `51.84px` à 1440, `32px` à 768 et 380
+- Entités HTML décodées → vérifié par Playwright : `anyEntity = false` sur le corps de page, cartes lisant `l'histoire du jeu vidéo`, `d'amour vidéoludique`
+- Aucun texte non français en repli → `未知` supprimé (repli `AGORA`)
+- Filtres utilisables au clavier (labels liés) → 4 `label[for]` + 4 champs `id`, pastilles de filtre avec `aria-label="Retirer le filtre …"`
+- Aucun débordement à 1440/768/380, filtrage fonctionnel → vérifié par Playwright : `overflow = 0`, `selectOption('#filter-zone','pulse')` → URL `?zone=pulse`, pastille présente, 20 cartes
+- `tsc` + `next build` verts, `eslint` **0** sur la page et `lib/utils.ts`
+
+### Pasos
+1. (fait) En-tête en `h1` (`text-h1`) + surtitre + compteur, action « Afficher tout ».
+2. (fait) Barre de filtres tokenisée, labels liés, pastilles de filtres actifs.
+3. (fait) États chargement / erreur / vide en icônes `lucide-react`.
+4. (fait) Grille de cartes + pagination tokenisées.
+5. (fait) `decodeEntities` dans `lib/utils.ts` (décodage nommé + numérique) ; suppression de `getZoneColor`/`getZoneEmoji` (hex + emoji, aucun appelant).
+
+### Archivos tocados
+`agora/app/articles/page.tsx`, `agora/lib/utils.ts`
+
+### Registro de avance
+- 2026-12-10 : F6 livré et vérifié aux trois largeurs (`overflow = 0`), filtrage de zone fonctionnel
+  (URL `?zone=pulse`, pastille « Retirer le filtre Pulse (Actualités) », 20 cartes), `h1` désormais
+  présent et plus grand que les titres de section, entités décodées (`anyEntity = false`),
+  0 erreur console à 1440 et 768. `tsc` = 0, `next build` vert, `eslint` = **0**.
+- 2026-12-10 : corrections de contenu trouvées en écrivant la page — repli `未知` (chinois) remplacé
+  par `AGORA` ; entités HTML visibles (`&#39;`) traitées par un décodeur partagé ; `getZoneColor`
+  (5 hex en dur) et `getZoneEmoji` (emoji) supprimés de `lib/utils.ts` (aucun appelant).
+- 2026-12-10 : à vérifier dans un lot suivant — les cartes de l'accueil utilisent aussi `excerpt` :
+  y passer `decodeEntities` si l'entité s'y voit (non observé sur l'accueil au moment de F2).
 

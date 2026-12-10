@@ -2,10 +2,22 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
+import Link from 'next/link';
+import {
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+  Inbox,
+  Loader2,
+  Package,
+  PackageOpen,
+  RotateCcw,
+  X,
+} from 'lucide-react';
 import { articlesAPI } from '@/lib/api';
 import { Article } from '@/types/article';
-import Link from 'next/link';
-import Image from 'next/image';
+import { buttonStyles } from '@/components/ui/button-styles';
+import { decodeEntities } from '@/lib/utils';
 
 interface ArticleFilters {
   zone?: string;
@@ -52,6 +64,10 @@ const SOURCES = [
   { value: 'PAP', label: 'PAP' },
 ];
 
+const fieldClass =
+  'h-11 w-full rounded-sm border border-line bg-surface-1 px-3 text-sm text-ink placeholder:text-ink-subtle outline-none transition-colors duration-150 focus:border-accent';
+const labelClass = 'mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink-subtle';
+
 export default function ArticlesExplorerPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -75,16 +91,18 @@ export default function ArticlesExplorerPage() {
   });
 
   // Initialize filters from URL on mount
+  // Volontairement joué une seule fois : les changements suivants passent par `handleFilterChange`.
   useEffect(() => {
     const zone = searchParams.get('zone') || '';
     const category = searchParams.get('category') || '';
     const sourceName = searchParams.get('sourceName') || '';
     const pageParam = parseInt(searchParams.get('page') || '1', 10);
-    
+
     setFilters({ zone, category, search: '', sourceName });
     setPage(pageParam);
     prevPageRef.current = pageParam;
     fetchArticles(pageParam, { zone, category, search: '', sourceName });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Only run on mount
 
   // Scroll to top when page changes
@@ -92,20 +110,26 @@ export default function ArticlesExplorerPage() {
     const currentPage = parseInt(searchParams.get('page') || '1', 10);
     if (prevPageRef.current !== currentPage && currentPage > 0) {
       prevPageRef.current = currentPage;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({
+        top: 0,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
     }
   }, [searchParams]);
 
-  const updateURL = useCallback((newPage: number, newFilters: ArticleFilters) => {
-    const params = new URLSearchParams();
-    if (newPage > 1) params.set('page', newPage.toString());
-    if (newFilters.zone) params.set('zone', newFilters.zone);
-    if (newFilters.category) params.set('category', newFilters.category);
-    if (newFilters.sourceName) params.set('sourceName', newFilters.sourceName);
-    
-    const queryString = params.toString();
-    router.push(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
-  }, [pathname, router]);
+  const updateURL = useCallback(
+    (newPage: number, newFilters: ArticleFilters) => {
+      const params = new URLSearchParams();
+      if (newPage > 1) params.set('page', newPage.toString());
+      if (newFilters.zone) params.set('zone', newFilters.zone);
+      if (newFilters.category) params.set('category', newFilters.category);
+      if (newFilters.sourceName) params.set('sourceName', newFilters.sourceName);
+
+      const queryString = params.toString();
+      router.push(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
+    },
+    [pathname, router],
+  );
 
   const fetchArticles = async (pageNum: number = 1, filterState?: ArticleFilters) => {
     setLoading(true);
@@ -116,17 +140,20 @@ export default function ArticlesExplorerPage() {
 
     try {
       // Build query params
-      const params: any = {
+      const params: Record<string, string | number> = {
         page: showAll ? 1 : pageNum, // Toujours page 1 si on affiche tout
         limit,
       };
-      
+
       if (activeFilters.zone) params.zone = activeFilters.zone;
       if (activeFilters.category) params.category = activeFilters.category;
       if (activeFilters.sourceName) params.sourceName = activeFilters.sourceName;
       // Note: search would require additional API endpoint or filtering on client side
-      
-      const res = await articlesAPI.getAll(params) as { data: Article[]; meta: any };
+
+      const res = (await articlesAPI.getAll(params)) as {
+        data: Article[];
+        meta?: { total?: number };
+      };
       setArticles(res.data || []);
       setTotal(res.meta?.total || 0);
       if (!showAll) {
@@ -169,150 +196,165 @@ export default function ArticlesExplorerPage() {
 
   // Client-side search filtering (for when search is used)
   const filteredArticles = filters.search
-    ? articles.filter(a => 
-        a.title?.toLowerCase().includes(filters.search!.toLowerCase()) ||
-        a.excerpt?.toLowerCase().includes(filters.search!.toLowerCase())
+    ? articles.filter(
+        a =>
+          a.title?.toLowerCase().includes(filters.search!.toLowerCase()) ||
+          a.excerpt?.toLowerCase().includes(filters.search!.toLowerCase()),
       )
     : articles;
 
   const totalPages = showAll ? 1 : Math.ceil(total / limit);
 
+  const activeFilters = [
+    filters.category && {
+      key: 'category' as const,
+      label: CATEGORIES.find(c => c.value === filters.category)?.label ?? filters.category,
+    },
+    filters.zone && {
+      key: 'zone' as const,
+      label: ZONES.find(z => z.value === filters.zone)?.label ?? filters.zone,
+    },
+    filters.sourceName && { key: 'sourceName' as const, label: filters.sourceName },
+  ].filter(Boolean) as { key: keyof ArticleFilters; label: string }[];
+
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
-      {/* Hero Section */}
-      <section className="relative py-12 overflow-hidden border-b border-gray-800">
-        <div className="absolute inset-0 opacity-5">
-          <h1 className="text-9xl font-black text-yellow-500 tracking-wider">EXPLORER</h1>
-        </div>
-        <div className="relative max-w-7xl mx-auto px-4">
-          <h1 className="text-4xl md:text-5xl font-black mb-2">
-            <span className="text-yellow-400">Explorer</span> les articles
-          </h1>
-          <p className="text-gray-400 text-lg">
-            Parcourez toutes les publications d'Agora • {total} articles disponibles
-            {showAll && <span className="ml-2 text-green-400">• Mode "Tout afficher" activé</span>}
-          </p>
-          {/* Toggle Show All Button */}
-          <div className="mt-4">
-            <button
-              onClick={handleToggleShowAll}
-              className={`px-6 py-2 rounded-lg font-medium transition-all ${
-                showAll 
-                  ? 'bg-green-600 hover:bg-green-700 text-white' 
-                  : 'bg-gray-700 hover:bg-gray-600 text-white'
-              }`}
-            >
-              {showAll ? '📦 Mode pagination (20/page)' : '📄 Afficher tous les articles'}
-            </button>
+    <div className="min-h-screen bg-bg">
+      {/* En-tête */}
+      <section className="border-b border-line bg-surface-1 py-10">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl">
+              <div className="mb-3 flex items-center gap-2.5">
+                <span aria-hidden="true" className="h-px w-6 bg-accent" />
+                <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-accent">
+                  Explorer
+                </span>
+              </div>
+              <h1 className="text-h1 font-semibold leading-[1.1] text-ink">Tous les articles</h1>
+              <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-ink-muted">
+                {total > 0
+                  ? `${total.toLocaleString()} publication${total > 1 ? 's' : ''} disponible${total > 1 ? 's' : ''}${showAll ? ' · mode « tout afficher »' : ''}`
+                  : 'Parcourez toutes les publications d’AGORA.'}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-3">
+              <button
+                type="button"
+                onClick={handleToggleShowAll}
+                className={buttonStyles(showAll ? 'secondary' : 'outline', 'md')}
+              >
+                {showAll ? (
+                  <>
+                    <Package className="size-4" aria-hidden="true" />
+                    Pagination (20 / page)
+                  </>
+                ) : (
+                  <>
+                    <PackageOpen className="size-4" aria-hidden="true" />
+                    Afficher tout
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Filters Section */}
-      <section className="bg-[#111] border-b border-gray-800 py-6">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-            {/* Search */}
+      {/* Filtres */}
+      <section className="border-b border-line bg-bg py-6">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
             <div className="lg:col-span-2">
-              <label className="block text-xs text-gray-500 mb-1 uppercase tracking-wider">
+              <label htmlFor="filter-search" className={labelClass}>
                 Rechercher
               </label>
               <input
+                id="filter-search"
                 type="text"
-                placeholder="Rechercher dans les titres..."
+                placeholder="Rechercher dans les titres…"
                 value={filters.search}
-                onChange={(e) => handleFilterChange('search', e.target.value)}
-                className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 transition-colors"
+                onChange={e => handleFilterChange('search', e.target.value)}
+                className={fieldClass}
               />
             </div>
 
-            {/* Category Filter */}
             <div>
-              <label className="block text-xs text-gray-500 mb-1 uppercase tracking-wider">
+              <label htmlFor="filter-category" className={labelClass}>
                 Catégorie
               </label>
               <select
+                id="filter-category"
                 value={filters.category}
-                onChange={(e) => handleFilterChange('category', e.target.value)}
-                className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-yellow-400 transition-colors"
+                onChange={e => handleFilterChange('category', e.target.value)}
+                className={fieldClass}
               >
                 {CATEGORIES.map(cat => (
-                  <option key={cat.value} value={cat.value}>{cat.label}</option>
+                  <option key={cat.value} value={cat.value}>
+                    {cat.label}
+                  </option>
                 ))}
               </select>
             </div>
 
-            {/* Zone Filter */}
             <div>
-              <label className="block text-xs text-gray-500 mb-1 uppercase tracking-wider">
+              <label htmlFor="filter-zone" className={labelClass}>
                 Zone
               </label>
               <select
+                id="filter-zone"
                 value={filters.zone}
-                onChange={(e) => handleFilterChange('zone', e.target.value)}
-                className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-yellow-400 transition-colors"
+                onChange={e => handleFilterChange('zone', e.target.value)}
+                className={fieldClass}
               >
                 {ZONES.map(zone => (
-                  <option key={zone.value} value={zone.value}>{zone.label}</option>
+                  <option key={zone.value} value={zone.value}>
+                    {zone.label}
+                  </option>
                 ))}
               </select>
             </div>
 
-            {/* Source Filter */}
             <div>
-              <label className="block text-xs text-gray-500 mb-1 uppercase tracking-wider">
+              <label htmlFor="filter-source" className={labelClass}>
                 Source
               </label>
               <select
+                id="filter-source"
                 value={filters.sourceName}
-                onChange={(e) => handleFilterChange('sourceName', e.target.value)}
-                className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-yellow-400 transition-colors"
+                onChange={e => handleFilterChange('sourceName', e.target.value)}
+                className={fieldClass}
               >
                 {SOURCES.map(source => (
-                  <option key={source.value} value={source.value}>{source.label}</option>
+                  <option key={source.value} value={source.value}>
+                    {source.label}
+                  </option>
                 ))}
               </select>
             </div>
           </div>
 
-          {/* Active Filters Display */}
-          {(filters.category || filters.zone || filters.sourceName || filters.search) && (
-            <div className="mt-4 flex flex-wrap gap-2 items-center">
-              <span className="text-xs text-gray-500">Filtres actifs:</span>
-              {filters.category && (
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs bg-yellow-400/20 text-yellow-400 border border-yellow-400/30">
-                  {CATEGORIES.find(c => c.value === filters.category)?.label}
-                  <button 
-                    onClick={() => handleFilterChange('category', '')}
-                    className="ml-2 hover:text-white"
+          {/* Filtres actifs */}
+          {activeFilters.length > 0 ? (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="text-xs text-ink-subtle">Filtres actifs :</span>
+              {activeFilters.map(({ key, label }) => (
+                <span
+                  key={key}
+                  className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-2 px-3 py-1 text-xs text-ink-muted"
+                >
+                  {label}
+                  <button
+                    type="button"
+                    onClick={() => handleFilterChange(key, '')}
+                    aria-label={`Retirer le filtre ${label}`}
+                    className="text-ink-subtle transition-colors duration-150 hover:text-ink"
                   >
-                    ×
+                    <X aria-hidden="true" className="size-3" />
                   </button>
                 </span>
-              )}
-              {filters.zone && (
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs bg-blue-400/20 text-blue-400 border border-blue-400/30">
-                  {ZONES.find(z => z.value === filters.zone)?.label}
-                  <button 
-                    onClick={() => handleFilterChange('zone', '')}
-                    className="ml-2 hover:text-white"
-                  >
-                    ×
-                  </button>
-                </span>
-              )}
-              {filters.sourceName && (
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs bg-purple-400/20 text-purple-400 border border-purple-400/30">
-                  {filters.sourceName}
-                  <button 
-                    onClick={() => handleFilterChange('sourceName', '')}
-                    className="ml-2 hover:text-white"
-                  >
-                    ×
-                  </button>
-                </span>
-              )}
+              ))}
               <button
+                type="button"
                 onClick={() => {
                   const newFilters = { zone: '', category: '', search: '', sourceName: '' };
                   setFilters(newFilters);
@@ -322,149 +364,145 @@ export default function ArticlesExplorerPage() {
                   fetchArticles(1, newFilters);
                   window.scrollTo({ top: 0, behavior: 'auto' });
                 }}
-                className="text-xs text-gray-400 hover:text-white underline"
+                className="inline-flex items-center gap-1.5 text-xs text-ink-muted underline-offset-4 transition-colors duration-150 hover:text-ink hover:underline"
               >
+                <RotateCcw aria-hidden="true" className="size-3" />
                 Réinitialiser
               </button>
             </div>
-          )}
+          ) : null}
         </div>
       </section>
 
-      {/* Results Section */}
-      <section className="max-w-7xl mx-auto px-4 py-8">
+      {/* Résultats */}
+      <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
         {loading ? (
           <div className="flex justify-center py-20">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-yellow-400"></div>
+            <Loader2 aria-hidden="true" className="size-8 animate-spin text-accent" />
+            <span className="sr-only">Chargement des articles</span>
           </div>
         ) : error ? (
-          <div className="text-center py-20">
-            <div className="text-4xl mb-4">❌</div>
-            <p className="text-red-400">{error}</p>
-            <button 
-              onClick={() => handlePageChange(page)}
-              className="mt-4 px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700"
-            >
+          <div className="py-20 text-center">
+            <AlertTriangle aria-hidden="true" className="mx-auto size-7 text-zone-pulse" />
+            <p className="mt-4 text-sm text-ink-muted">{error}</p>
+            <button type="button" onClick={() => handlePageChange(page)} className={buttonStyles('secondary', 'md', 'mt-4')}>
               Réessayer
             </button>
           </div>
         ) : filteredArticles.length === 0 ? (
-          <div className="text-center py-20">
-            <div className="text-6xl mb-4">📭</div>
-            <h2 className="text-2xl font-bold text-white mb-2">Aucun article trouvé</h2>
-            <p className="text-gray-400">Essayez avec d'autres filtres</p>
+          <div className="py-20 text-center">
+            <Inbox aria-hidden="true" className="mx-auto size-8 text-ink-subtle" />
+            <h2 className="mt-4 text-h4 font-semibold text-ink">Aucun article trouvé</h2>
+            <p className="mt-1 text-sm text-ink-muted">Essayez avec d’autres filtres.</p>
           </div>
         ) : (
           <>
-            {/* Results count */}
-            <div className="flex justify-between items-center mb-6">
-              <p className="text-gray-400">
-                {showAll ? (
-                  <>
-                    Affichage de <span className="text-white font-bold">{filteredArticles.length}</span> articles 
-                    <span className="text-green-400 ml-2">• Tous les articles chargés</span>
-                  </>
-                ) : (
-                  <>
-                    Affichage de <span className="text-white font-bold">{filteredArticles.length}</span> articles
-                    {total > limit && (
-                      <span className="text-gray-500 ml-2">sur {total} total</span>
-                    )}
-                  </>
-                )}
-                {filters.search && (
-                  <span> pour "<span className="text-yellow-400">{filters.search}</span>"</span>
-                )}
+            {/* Compte de résultats */}
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-ink-muted">
+                Affichage de{' '}
+                <span className="font-semibold tabular-nums text-ink">{filteredArticles.length}</span>{' '}
+                article{filteredArticles.length > 1 ? 's' : ''}
+                {!showAll && total > limit ? (
+                  <span className="text-ink-subtle"> sur {total.toLocaleString()} au total</span>
+                ) : null}
+                {filters.search ? (
+                  <span>
+                    {' '}
+                    pour « <span className="text-accent">{filters.search}</span> »
+                  </span>
+                ) : null}
               </p>
-              {!showAll && total > limit && (
-                <button
-                  onClick={handleToggleShowAll}
-                  className="text-sm px-3 py-1 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
-                >
-                  Afficher tout ({total} articles)
+              {!showAll && total > limit ? (
+                <button type="button" onClick={handleToggleShowAll} className={buttonStyles('secondary', 'sm')}>
+                  Afficher tout ({total.toLocaleString()})
                 </button>
-              )}
+              ) : null}
             </div>
 
-            {/* Articles Grid */}
+            {/* Grille */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {filteredArticles.map((article, idx) => (
+              {filteredArticles.map(article => (
                 <Link
                   key={article.id}
                   href={`/${article.zone}/${article.slug}`}
-                  className="group block bg-[#151515] border border-gray-800 rounded-xl overflow-hidden hover:border-yellow-400/50 transition-all duration-300 hover:shadow-lg hover:shadow-yellow-400/10"
-                  style={{ animationDelay: `${idx * 50}ms` }}
+                  className="group flex flex-col overflow-hidden rounded-md border border-line bg-surface-1 transition-colors duration-200 ease-out hover:border-line-strong"
                 >
-                  {/* Image */}
-                  {article.coverImage && (
-                    <div className="h-40 relative overflow-hidden">
+                  {article.coverImage ? (
+                    <div className="relative h-40 overflow-hidden bg-surface-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- couvertures distantes : l'hôte amont peut répondre 403 */}
                       <img
                         src={article.coverImage}
                         alt={article.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="size-full object-cover"
+                        onError={e => {
+                          (e.target as HTMLImageElement).style.display = 'none';
+                        }}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                     </div>
-                  )}
-                  
-                  {/* Content */}
-                  <div className="p-4">
-                    {/* Badges */}
-                    <div className="flex flex-wrap gap-2 mb-2">
-                      <span className="text-xs px-2 py-0.5 rounded bg-gray-800 text-gray-300">
+                  ) : null}
+
+                  <div className="flex flex-1 flex-col p-4">
+                    <div className="mb-2 flex flex-wrap gap-2">
+                      <span className="rounded-xs bg-surface-2 px-2 py-0.5 text-xs text-ink-subtle">
                         {article.zone}
                       </span>
-                      {article.category && (
-                        <span className="text-xs px-2 py-0.5 rounded bg-yellow-400/20 text-yellow-400">
+                      {article.category ? (
+                        <span className="rounded-xs bg-accent/10 px-2 py-0.5 text-xs text-accent">
                           {article.category}
                         </span>
-                      )}
+                      ) : null}
                     </div>
 
-                    {/* Title */}
-                    <h3 className="font-bold text-white mb-2 line-clamp-2 group-hover:text-yellow-400 transition-colors">
-                      {article.title}
+                    <h3 className="line-clamp-2 text-h4 font-semibold leading-snug text-ink transition-colors duration-150 group-hover:text-accent">
+                      {decodeEntities(article.title)}
                     </h3>
 
-                    {/* Excerpt */}
-                    {article.excerpt && (
-                      <p className="text-sm text-gray-400 line-clamp-2 mb-3">
-                        {article.excerpt}
+                    {article.excerpt ? (
+                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-muted">
+                        {decodeEntities(article.excerpt)}
                       </p>
-                    )}
+                    ) : null}
 
-                    {/* Footer */}
-                    <div className="flex justify-between items-center text-xs text-gray-500">
-                      <span>@{article.author?.username || article.sourceName || '未知'}</span>
-                      <span>{article.createdAt ? new Date(article.createdAt).toLocaleDateString('fr-FR') : ''}</span>
+                    <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-xs text-ink-subtle">
+                      <span className="truncate">
+                        {article.author?.username ? `@${article.author.username}` : article.sourceName || 'AGORA'}
+                      </span>
+                      <span className="shrink-0">
+                        {article.createdAt ? new Date(article.createdAt).toLocaleDateString('fr-FR') : ''}
+                      </span>
                     </div>
                   </div>
                 </Link>
               ))}
             </div>
 
-            {/* Pagination - cachée en mode "tout afficher" */}
-            {!showAll && totalPages > 1 && (
-              <div className="flex justify-center gap-2 mt-8">
+            {/* Pagination */}
+            {!showAll && totalPages > 1 ? (
+              <nav aria-label="Pagination des articles" className="mt-8 flex items-center justify-center gap-3">
                 <button
+                  type="button"
                   onClick={() => handlePageChange(page - 1)}
                   disabled={page <= 1}
-                  className="px-4 py-2 bg-gray-800 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-700"
+                  className={buttonStyles('secondary', 'sm')}
                 >
+                  <ChevronLeft aria-hidden="true" className="size-4" />
                   Précédent
                 </button>
-                <span className="px-4 py-2 text-gray-400">
+                <span className="text-sm tabular-nums text-ink-muted">
                   Page {page} / {totalPages}
                 </span>
                 <button
+                  type="button"
                   onClick={() => handlePageChange(page + 1)}
                   disabled={page >= totalPages}
-                  className="px-4 py-2 bg-gray-800 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-700"
+                  className={buttonStyles('secondary', 'sm')}
                 >
                   Suivant
+                  <ChevronRight aria-hidden="true" className="size-4" />
                 </button>
-              </div>
-            )}
+              </nav>
+            ) : null}
           </>
         )}
       </section>

@@ -26,6 +26,8 @@ occurrence, et capture Playwright de `/` sans défaut de contraste, de focus ni 
 - Bandeau de marque et pied de page alignés sur le nouveau système.
 - **F3** : écran article (`/pulse/[slug]`) — coquille tokenisée, corps de texte typographié
   (`.prose-agora`), blocs Thermomètre / Verdict / commentaires et barre d'auteur alignés.
+- **F4** : barres latérales de section (Pulse, Savoir, Avis, Place, Forum, défaut) — un seul
+  panneau et un seul rail réutilisés, icônes `lucide-react`, zéro couleur de palette.
 
 ### Fuera de alcance (à ne pas faire dans ce lot)
 - Les autres routes (forum, avis, place, profil, recherche, admin) : lots suivants.
@@ -52,6 +54,7 @@ occurrence, et capture Playwright de `/` sans défaut de contraste, de focus ni 
 | Système de design | Tokens + typographie + primitives `components/ui/` | Terminado | F1 |
 | Accueil refondu | Écran de référence appliquant le système | Terminado | F2 |
 | Écran article | `/pulse/[slug]` : coquille, corps typographié, blocs Thermomètre/Verdict, commentaires | Terminado | F3 |
+| Barres latérales | Rails de section (Pulse, Savoir, Avis, Place, Forum, défaut) sur un panneau unique | Terminado | F4 |
 
 ## Arquitectura y seguridad
 
@@ -232,4 +235,46 @@ couleurs Tailwind (`gray-800`, `bg-gray-900/50`) et des styles en ligne.
   `canDelete/canPin/canEdit` **jamais rendus** : aucun menu ne les expose, donc supprimer /
   épingler / partager un commentaire est impossible depuis l'interface. `onDeleted`, `onPin`,
   `onUnpin` sont acceptés et jamais appelés. À traiter côté fonctionnel (F4).
+
+---
+
+## F4 — Barres latérales de section
+
+**Objectif** : un seul rail et un seul panneau pour les six déclinaisons, au lieu de six copies
+divergentes à dégradés et emoji.
+
+### Descripción
+Le lecteur d'une section (Pulse, Savoir, Avis, Place, Forum) voit une colonne à droite : articles
+les plus lus, catégories, raccourcis. Chaque section en avait sa copie, avec sa propre teinte
+(rouge/bleu/violet/ambre) et des emoji tenant lieu d'icônes — et deux d'entre elles utilisaient des
+classes Tailwind **dynamiques** (`hover:bg-${color}-500/10`) que Tailwind ne compile jamais.
+
+### Criterios de aceptación
+- Un seul rail (`SidebarRail`) et un seul panneau (`SidebarPanel`) pour les six sections → vérifié par lecture (6 fichiers, 2 primitives)
+- Zéro classe de palette Tailwind et zéro emoji dans `components/sidebar/` → vérifié par `grep` = **0 / 0**
+- Rail présent à 1440 px (320 px de large, panneaux `--surface-1` bordés `--line`) et absent à 380 px (`display: none`) → vérifié par Playwright sur les 5 sections : `overflow = 0` partout
+- `tsc --noEmit` + `next build` verts, `eslint` **0 problème** sur les 8 fichiers du lot
+
+### Pasos
+1. (fait) Créer `SidebarRail` + `SidebarPanel`/`SidebarLink`.
+2. (fait) Réécrire les six sections sur ces primitives (icônes `lucide-react`, pastilles `bg-zone-*`).
+3. (fait) Supprimer `components/layout/Sidebar.tsx` et les 4 widgets orphelins.
+4. (fait) Vérifier au navigateur sur les 5 sections + à 380 px.
+
+### Archivos tocados
+`agora/components/sidebar/{SidebarRail,SidebarPanel,PulseSidebar,SavoirSidebar,AvisSidebar,PlaceSidebar,ForumSidebar,DefaultSidebar}.tsx`, `agora/components/layout/ClientLayout.tsx`
+
+### Registro de avance
+- 2026-12-10 : F4 livré. Vérifié au navigateur sur `/pulse/<article>`, `/savoir`, `/avis`,
+  `/place`, `/forum` : rail de 320 px, panneaux `rgb(20,18,15)` bordés `rgb(48,43,36)`, liens
+  `rgb(179,170,156)` (`--ink-muted`), icônes présentes, `overflow = 0` ; à 380 px, rail
+  `display: none`. `eslint` = 0 problème sur les fichiers du lot.
+- 2026-12-10 : supprimés car plus référencés — `components/layout/Sidebar.tsx` et ses quatre
+  widgets (`TrendingWidget` 224 lignes dont 11 hex et 23 styles en ligne, `AdWidget`,
+  `NewslestterWidget`, `TagsWidget`) : aucun import dans le dépôt.
+- 2026-12-10 : constats non corrigés (routage/fonctionnel, profil `code`) — `/savoir/intermediaire`
+  et `/savoir/avance` n'ont pas de route ; `DefaultSidebar` est tokenisé mais `getSidebar()`
+  retourne `null` en repli, donc aucune page hors pulse/savoir/avis/place/forum n'a de rail
+  (décision produit : le brancher ou le supprimer) ; `/contact` et `/mentions` pointent vers des
+  routes absentes (même famille que le pied de page).
 

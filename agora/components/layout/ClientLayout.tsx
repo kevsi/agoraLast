@@ -12,7 +12,8 @@ import SavoirSidebar from "../sidebar/SavoirSidebar";
 import AvisSidebar from "../sidebar/AvisSidebar";
 import PlaceSidebar from "../sidebar/PlaceSidebar";
 import ForumSidebar from "../sidebar/ForumSidebar";
-import DefaultSidebar from "../sidebar/DefaultSidebar";
+// `DefaultSidebar` existe et est tokenisé, mais le repli de `getSidebar()` est `null` :
+// décision produit à prendre (le brancher partout ou le supprimer) — voir PLAN.md, F4.
 
 interface ClientLayoutProps {
   children: React.ReactNode;

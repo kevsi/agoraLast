@@ -534,4 +534,16 @@ leurs comptes rendus.
   lignes. Mesuré : largeurs **384 et 784 px** à 1440, **328 et 672 px** à 768, hauteurs 349/436/456 ;
   `overflow = 0` aux trois largeurs, pagination `?page=2` → « Page 2 / 83 », 0 erreur console,
   tailles identiques après rechargement (pas de décalage d'hydratation). `tsc`/build/`eslint` verts.
+- 2026-12-10 (navigation) : le bouton « Explorer » du hero de l'accueil pointe désormais vers
+  `/articles` (il allait vers `/pulse`) ; le header gagne une entrée **Explorer** en premier, avec
+  point d'accent quand la route est active et un sous-menu des 4 catégories
+  (`/articles?category=…`), visible aussi dans le menu mobile. Rôles `menu`/`menuitem` ajoutés au
+  sous-menu pour coller à `aria-haspopup="menu"`. Vérifié : bouton → `/articles`, 6 entrées de
+  navigation, 4 liens de sous-menu à 1440 et 1024, `overflow = 0`, menu mobile présent.
+- 2026-12-10 (correctif lié) : cliquer une catégorie du sous-menu depuis `/articles` changeait
+  l'URL mais **pas les filtres** — la page était déjà montée, donc l'effet d'initialisation ne
+  rejouait pas. Ajout d'une resynchronisation pilotée par une signature canonique des paramètres
+  (`page|zone|category|sourceName`), avec une réf pour ne pas refetch après un changement local.
+  Mesuré : `?category=TUTORIELS` → select à `TUTORIELS` et pastille « Retirer le filtre Tutoriels ».
+  `tsc`/build/`eslint` verts sur les 3 fichiers.
 

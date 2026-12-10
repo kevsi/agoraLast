@@ -83,16 +83,6 @@ interface Stats {
   debates: { total: number };
 }
 
-// Alternative interface for direct API response
-interface AdminStatsResponse {
-  totalUsers: number;
-  totalArticles: number;
-  totalAnnonces: number;
-  activeUsers: number;
-  pendingReports: number;
-  articlesByZone?: { pulse?: number; savoir?: number; avis?: number; place?: number; forum?: number };
-}
-
 // ============================================
 // MÉTADONNÉES DES ZONES (aucune couleur en dur)
 // ============================================
@@ -225,7 +215,7 @@ function HeroSection({ userCount }: { userCount: number }) {
             Rejoindre AGORA
             <ArrowRight aria-hidden="true" className="size-4" />
           </Link>
-          <Link href="/pulse" className={buttonStyles('outline', 'lg')}>
+          <Link href="/articles" className={buttonStyles('outline', 'lg')}>
             Explorer
             <ArrowUpRight aria-hidden="true" className="size-4" />
           </Link>
@@ -289,6 +279,9 @@ function TickerBand({ articles, announcements, debates }: { articles: Article[];
 
     // Mélanger aléatoirement
     const shuffled = [...allItems].sort(() => Math.random() - 0.5);
+    // Mélange volontairement joué après le montage : le rendu serveur utilise la liste par
+    // défaut, ce qui évite un décalage d'hydratation dû à `Math.random()`.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setShuffledItems(shuffled);
   }, [articles, announcements, debates, key]);
 

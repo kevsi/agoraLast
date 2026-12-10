@@ -18,6 +18,7 @@ interface Zone {
 
 // ── Configuration ────────────────────────────────────────────────────────────
 const ZONES: Zone[] = [
+  { name: 'Explorer', href: '/articles', color: 'bg-accent' },
   { name: 'Pulse', href: '/pulse', color: 'bg-zone-pulse' },
   { name: 'Savoir', href: '/savoir', color: 'bg-zone-savoir' },
   { name: 'Avis', href: '/avis', color: 'bg-zone-avis' },
@@ -222,6 +223,13 @@ function ZoneDropdown({
 }) {
   const getSubzones = (zoneName: string) => {
     switch (zoneName) {
+      case 'Explorer':
+        return [
+          { name: 'Actualités', href: '/articles?category=ACTUALITES' },
+          { name: 'Tutoriels', href: '/articles?category=TUTORIELS' },
+          { name: 'Avis', href: '/articles?category=AVIS' },
+          { name: 'Annonces', href: '/articles?category=ANNONCES' },
+        ];
       case 'Pulse':
         return [
           { name: 'Tech', href: '/pulse/tech' },
@@ -267,6 +275,8 @@ function ZoneDropdown({
 
   return (
     <div
+      role="menu"
+      aria-label={`Sous-menu ${zone.name}`}
       className="absolute left-0 top-full z-50 mt-1 w-56 overflow-hidden rounded-md border border-line bg-surface-1/95 shadow-lg backdrop-blur-xl"
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
@@ -276,6 +286,7 @@ function ZoneDropdown({
           <Link
             key={subzone.href}
             href={subzone.href}
+            role="menuitem"
             className="block rounded-xs px-3 py-2 text-sm text-ink-muted transition-colors duration-150 hover:bg-surface-2 hover:text-ink"
           >
             {subzone.name}

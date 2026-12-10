@@ -32,6 +32,16 @@ function cardVariant(id: number): 'wide' | 'tall' | 'normal' {
   return 'normal';
 }
 
+/** Signature canonique des paramètres qui pilotent la liste (ordre indépendant). */
+function urlSignature(params: { get(name: string): string | null }): string {
+  return [
+    params.get('page') || '1',
+    params.get('zone') || '',
+    params.get('category') || '',
+    params.get('sourceName') || '',
+  ].join('|');
+}
+
 interface ArticleFilters {
   zone?: string;
   category?: string;
@@ -86,6 +96,9 @@ export default function ArticlesExplorerPage() {
   const router = useRouter();
   const pathname = usePathname();
   const prevPageRef = useRef<number>(0);
+  // Dernière signature de filtres appliquée localement : évite un second fetch quand on vient
+  // de modifier soi-même l'URL (handleFilterChange / handlePageChange).
+  const appliedUrlRef = useRef(urlSignature(searchParams));
 
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(false);
@@ -118,6 +131,25 @@ export default function ArticlesExplorerPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Only run on mount
 
+  // Navigation externe vers `/articles?…` (ex. sous-menu du header) : la page est déjà montée,
+  // donc l'effet d'initialisation ne rejoue pas. On resynchronise filters + page + liste.
+  useEffect(() => {
+    const current = urlSignature(searchParams);
+    if (appliedUrlRef.current === current) return;
+    appliedUrlRef.current = current;
+
+    const zone = searchParams.get('zone') || '';
+    const category = searchParams.get('category') || '';
+    const sourceName = searchParams.get('sourceName') || '';
+    const pageParam = parseInt(searchParams.get('page') || '1', 10) || 1;
+    const next = { zone, category, search: '', sourceName };
+    setFilters(next);
+    setPage(pageParam);
+    prevPageRef.current = pageParam;
+    fetchArticles(pageParam, next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
   // Scroll to top when page changes
   useEffect(() => {
     const currentPage = parseInt(searchParams.get('page') || '1', 10);
@@ -139,6 +171,7 @@ export default function ArticlesExplorerPage() {
       if (newFilters.sourceName) params.set('sourceName', newFilters.sourceName);
 
       const queryString = params.toString();
+      appliedUrlRef.current = urlSignature(params);
       router.push(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
     },
     [pathname, router],

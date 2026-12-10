@@ -1,13 +1,15 @@
+import { Skeleton } from '@/components/ui/Skeleton';
+
 export default function SavoirLoading() {
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Tutoriels</h1>
-      <div className="grid gap-6 md:grid-cols-2">
+    <div className="space-y-8">
+      <h1 className="text-h1 font-semibold leading-[1.1] text-ink">Tutoriels</h1>
+      <div className="grid gap-4 md:grid-cols-2">
         {[...Array(4)].map((_, i) => (
-          <div key={i} className="bg-gray-800 rounded-lg p-4 animate-pulse">
-            <div className="bg-gray-700 h-48 rounded mb-4"></div>
-            <div className="bg-gray-700 h-6 rounded mb-3"></div>
-            <div className="bg-gray-700 h-4 rounded w-3/4"></div>
+          <div key={i} className="rounded-md border border-line bg-surface-1 p-5">
+            <Skeleton className="mb-4 h-48 rounded-sm" />
+            <Skeleton className="mb-3 h-6 rounded-xs" />
+            <Skeleton className="h-4 w-3/4 rounded-xs" />
           </div>
         ))}
       </div>

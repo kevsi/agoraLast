@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { Flame, Users } from 'lucide-react';
 import ShareButton from '@/components/ui/ShareButton';
 
 export interface DebatCardProps {
@@ -21,24 +22,23 @@ export const DebatCard: React.FC<DebatCardProps> = ({
 }) => {
   return (
     <div
-      className="block bg-gray-800 rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl hover:shadow-amber-500/30 hover:translate-y-[-6px] transition-all duration-500 group p-4 relative data-[zone=forum]:hover:shadow-amber-500/40"
+      className="group relative block overflow-hidden rounded-md border border-line bg-surface-1 p-4 transition-colors duration-200 ease-out hover:border-line-strong"
       data-zone="forum"
     >
       <Link
         href={`/forum/${id}`}
         className="block"
       >
-        <div className="absolute top-2 left-2 bg-amber-500 text-white px-2 py-1 rounded-full text-xs font-bold flex items-center gap-1 group-hover:scale-110 transition-all duration-300">
-          <span className="text-xs">🔥</span>
+        <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-zone-forum px-2 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-bg">
+          <Flame aria-hidden="true" className="size-3" />
           Forum
-        </div>
+        </span>
         <div className="pt-8">
-          <h3 className="text-lg font-bold text-white mb-1 group-hover:text-amber-400 transition-colors duration-300">{title}</h3>
-          {category && <span className="text-xs text-gray-400 mb-2 block group-hover:text-gray-300 transition-colors">{category}</span>}
-          <p className="mt-2 text-sm text-gray-300 group-hover:text-gray-200 transition-colors">
-            <span className="inline-flex items-center gap-1 group-hover:scale-110 transition-transform duration-300">
-              👥 {participants} participants
-            </span>
+          <h3 className="mb-1 text-h4 font-semibold text-ink transition-colors duration-150 group-hover:text-accent">{title}</h3>
+          {category && <span className="mb-2 block text-xs text-ink-subtle">{category}</span>}
+          <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-ink-muted">
+            <Users aria-hidden="true" className="size-4" />
+            {participants} participants
           </p>
         </div>
       </Link>
@@ -56,7 +56,7 @@ export const DebatCard: React.FC<DebatCardProps> = ({
         />
       </div>
 
-      <div className="absolute bottom-0 left-4 right-4 h-0.5 bg-amber-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left rounded-full" />
+      <div className="absolute bottom-0 left-4 right-4 h-0.5 origin-left scale-x-0 rounded-full bg-zone-forum transition-transform duration-500 group-hover:scale-x-100" />
     </div>
   );
 };

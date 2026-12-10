@@ -4,7 +4,16 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { AlertTriangle, Loader2, MessageSquare, Newspaper, Target, Zap } from 'lucide-react';
 import { Input } from '@/components/ui/Input';
+import { buttonStyles } from '@/components/ui/button-styles';
+
+/** Les trois promesses affichées sous le formulaire : une icône du thème, un libellé. */
+const BENEFITS = [
+  { Icon: Newspaper, label: 'Actualités' },
+  { Icon: MessageSquare, label: 'Débats' },
+  { Icon: Target, label: 'Communauté' },
+];
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -47,36 +56,45 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-950 relative overflow-hidden">
-      {/* Background Effects */}
-      <div className="absolute inset-0 gradient-mesh opacity-30" />
-      <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse" />
-      <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-green-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-bg">
+      {/* Fond du thème (dégradé maillé défini dans globals.css) */}
+      <div aria-hidden="true" className="gradient-mesh pointer-events-none absolute inset-0 opacity-30" />
 
-      <div className="relative z-10 w-full max-w-md p-8">
+      <div className="relative z-10 w-full max-w-md p-6 sm:p-8">
         {/* Logo */}
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-block focus:outline-none focus:ring-2 focus:ring-yellow-400 rounded-lg">
-            <h1 className="text-5xl font-black text-yellow-400 tracking-tight">
-              AGORA<span className="text-white">⚡</span>
-            </h1>
+        <div className="mb-8 text-center">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <Zap aria-hidden="true" className="size-7 text-accent" />
+            <span className="font-wordmark text-h1 tracking-[0.14em] leading-none text-ink">
+              AGORA
+            </span>
           </Link>
-          <p className="text-gray-400 mt-2">La plateforme où chaque voix compte</p>
+          <p className="mt-2 text-sm text-ink-muted">La plateforme où chaque voix compte</p>
         </div>
 
-        {/* Card */}
-        <div className="bg-gray-900/80 backdrop-blur-xl border border-gray-800 rounded-2xl p-8 shadow-2xl">
-          <h2 className="text-2xl font-bold text-white mb-2 text-center">Créer ton compte</h2>
+        {/* Carte */}
+        <div className="rounded-lg border border-line bg-surface-1 p-6 shadow-md sm:p-8">
+          <h1 className="mb-2 text-center text-h3 font-semibold text-ink">Créer ton compte</h1>
           
           {inviteMessage && (
-            <div className="mb-6 p-4 bg-green-500/10 border border-green-500/30 text-green-400 rounded-xl text-sm" role="status">
+            <div
+              role="status"
+              className="mb-6 rounded-sm border border-line bg-surface-2 p-4 text-sm text-ink-muted"
+            >
               {inviteMessage}
             </div>
           )}
           
           {error && (
-            <div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl text-sm" role="alert">
-              {error}
+            <div
+              role="alert"
+              className="mb-6 flex items-start gap-2 rounded-sm border border-zone-pulse/30 bg-zone-pulse/10 p-4 text-sm text-zone-pulse"
+            >
+              <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              <span>{error}</span>
             </div>
           )}
           
@@ -90,7 +108,7 @@ export default function RegisterPage() {
                 placeholder="pseudo_unique"
                 required
               />
-              <p className="text-xs text-gray-500 mt-2">Ce nom sera visible par tous les membres</p>
+              <p className="mt-2 text-xs text-ink-subtle">Ce nom sera visible par tous les membres</p>
             </div>
             
             <Input
@@ -114,20 +132,26 @@ export default function RegisterPage() {
               error={password && password.length < 6 ? 'Minimum 6 caractères' : undefined}
             />
 
-            <div className="flex items-start text-sm text-gray-400">
+            <div className="flex items-start gap-2 text-sm text-ink-muted">
               <input 
                 id="accept-terms"
                 type="checkbox" 
-                className="mr-2 mt-0.5 rounded bg-gray-800 border-gray-700 text-yellow-400 focus:ring-yellow-400" 
+                className="mt-0.5 size-4 rounded-xs border border-line bg-surface-2 accent-accent" 
                 required 
               />
               <label htmlFor="accept-terms">
-                J'accepte les{' '}
-                <a href="#" className="text-yellow-400 hover:text-yellow-300 focus:outline-none focus:ring-2 focus:ring-yellow-400 rounded px-0.5 transition-colors">
-                  Conditions d'utilisation
+                {"J'accepte les"}{' '}
+                <a
+                  href="#"
+                  className="rounded-xs px-0.5 text-accent transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  {"Conditions d'utilisation"}
                 </a>
                 {' '}et la{' '}
-                <a href="#" className="text-yellow-400 hover:text-yellow-300 focus:outline-none focus:ring-2 focus:ring-yellow-400 rounded px-0.5 transition-colors">
+                <a
+                  href="#"
+                  className="rounded-xs px-0.5 text-accent transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
                   Politique de confidentialité
                 </a>
               </label>
@@ -136,44 +160,38 @@ export default function RegisterPage() {
             <button 
               type="submit" 
               disabled={loading}
-              className="w-full bg-gradient-to-r from-yellow-400 to-yellow-500 text-gray-900 font-bold py-3 px-6 rounded-xl hover:from-yellow-300 hover:to-yellow-400 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 focus:ring-offset-gray-900 transition-all transform hover:scale-[1.02] active:scale-[0.98]"
+              className={buttonStyles('primary', 'lg', 'w-full')}
             >
               {loading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                  </svg>
+                <>
+                  <Loader2 aria-hidden="true" className="size-4 animate-spin" />
                   Inscription en cours...
-                </span>
+                </>
               ) : (
                 'Créer mon compte'
               )}
             </button>
           </form>
 
-          <div className="mt-6 text-center text-gray-400">
+          <div className="mt-6 text-center text-sm text-ink-muted">
             Déjà un compte ?{' '}
-            <Link href="/auth/login" className="text-yellow-400 hover:text-yellow-300 font-medium focus:outline-none focus:ring-2 focus:ring-yellow-400 rounded px-1 transition-colors">
+            <Link
+              href="/auth/login"
+              className="rounded-xs px-1 font-medium text-accent transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
               Se connecter
             </Link>
           </div>
         </div>
 
-        {/* Benefits */}
+        {/* Bénéfices */}
         <div className="mt-8 grid grid-cols-3 gap-4 text-center">
-          <div className="p-4">
-            <div className="text-2xl mb-2">📰</div>
-            <div className="text-xs text-gray-400">Actualités</div>
-          </div>
-          <div className="p-4">
-            <div className="text-2xl mb-2">💬</div>
-            <div className="text-xs text-gray-400">Débats</div>
-          </div>
-          <div className="p-4">
-            <div className="text-2xl mb-2">🎯</div>
-            <div className="text-xs text-gray-400">Communauté</div>
-          </div>
+          {BENEFITS.map(({ Icon, label }) => (
+            <div key={label} className="p-2">
+              <Icon aria-hidden="true" className="mx-auto mb-2 size-6 text-accent" />
+              <div className="text-xs text-ink-muted">{label}</div>
+            </div>
+          ))}
         </div>
       </div>
     </div>

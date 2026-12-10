@@ -101,13 +101,13 @@ export default function SharePanel({
       case 'article':
         return `"${title}" — à lire sur AGORA`;
       case 'tuto':
-        return `📚 Tuto : ${title}${meta?.difficulty ? ` (${meta.difficulty}` : ''}${meta?.readTime ? ` · ${meta.readTime})` : ')'}`;
+        return ` Tuto : ${title}${meta?.difficulty ? ` (${meta.difficulty}` : ''}${meta?.readTime ? ` · ${meta.readTime})` : ')'}`;
       case 'avis': {
         const votesInfo = meta?.votesCount ? ` — ${meta.votesCount} votes` : '';
-        return `💬 Avis : ${title}${votesInfo}`;
+        return ` Avis : ${title}${votesInfo}`;
       }
       case 'annonce': {
-        let annonceMsg = `📢 ${title}`;
+        let annonceMsg = ` ${title}`;
         if (meta?.price) annonceMsg += ` · ${meta.price}€`;
         if (meta?.location) annonceMsg += ` à ${meta.location}`;
         return annonceMsg;
@@ -115,10 +115,10 @@ export default function SharePanel({
       case 'debat': {
         const pourPct = meta?.pourPercent ?? 50;
         const contrePct = 100 - pourPct;
-        return `🔥 ${pourPct}% Pour vs ${contrePct}% Contre — ${meta?.votesCount ?? 0} votes`;
+        return ` ${pourPct}% Pour vs ${contrePct}% Contre — ${meta?.votesCount ?? 0} votes`;
       }
       case 'dossier':
-        return `📁 Dossier : ${title}`;
+        return ` Dossier : ${title}`;
       default:
         return title;
     }

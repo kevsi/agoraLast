@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { MapPin, Megaphone } from 'lucide-react';
 import ShareButton from '@/components/ui/ShareButton';
 
 export interface AnnonceCardProps {
@@ -23,36 +24,43 @@ export const AnnonceCard: React.FC<AnnonceCardProps> = ({
 }) => {
   return (
     <div
-      className="block bg-gray-800 rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl hover:shadow-emerald-500/30 hover:translate-y-[-6px] transition-all duration-500 group data-[zone=place]:hover:shadow-emerald-500/40"
+      className="group relative block overflow-hidden rounded-md border border-line bg-surface-1 transition-colors duration-200 ease-out hover:border-line-strong"
       data-zone="place"
     >
-      <Link
-        href={`/place/${id}`}
-        className="block"
-      >
+      <Link href={`/place/${id}`} className="block">
         {image && (
-          <div className="h-36 w-full relative overflow-hidden">
+          <div className="relative h-36 w-full overflow-hidden bg-surface-2">
+            {/* eslint-disable-next-line @next/next/no-img-element -- visuel distant de carte : l'optimiseur n'apporte rien ici */}
             <img
               src={image}
               alt={title}
-              className="object-cover w-full h-full group-hover:scale-110 transition-transform duration-700"
+              className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-            <div className="absolute top-2 left-2 bg-emerald-500 text-white px-2 py-1 rounded-full text-xs font-bold flex items-center gap-1 group-hover:scale-110 transition-all duration-300">
-              <span className="text-xs">📢</span>
+            <div className="absolute inset-0 bg-gradient-to-t from-bg/60 via-transparent to-transparent" />
+            <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-zone-place px-2 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-bg">
+              <Megaphone aria-hidden="true" className="size-3" />
               Place
-            </div>
+            </span>
           </div>
         )}
-        <div className="p-4 relative">
-          <h3 className="text-lg font-bold text-white mb-1 group-hover:text-emerald-400 transition-colors duration-300">{title}</h3>
-          {location && <p className="text-sm text-gray-400 group-hover:text-gray-300 transition-colors">{location}</p>}
-          {price && <p className="text-sm font-semibold text-yellow-400 mt-1">{price}€</p>}
+        <div className="relative p-4">
+          <h3 className="text-h4 font-semibold text-ink transition-colors duration-150 group-hover:text-accent">
+            {title}
+          </h3>
+          {location && (
+            <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-ink-subtle">
+              <MapPin aria-hidden="true" className="size-3.5" />
+              {location}
+            </p>
+          )}
+          {price && (
+            <p className="mt-1 text-sm font-semibold tabular-nums text-accent">{price}€</p>
+          )}
         </div>
       </Link>
 
       {/* Actions footer */}
-      <div className="px-4 pb-3 flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 px-4 pb-3">
         <div />
         <ShareButton
           type="annonce"
@@ -65,7 +73,7 @@ export const AnnonceCard: React.FC<AnnonceCardProps> = ({
         />
       </div>
 
-      <div className="absolute bottom-0 left-4 right-4 h-0.5 bg-emerald-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left rounded-full" />
+      <div className="absolute bottom-0 left-4 right-4 h-0.5 origin-left scale-x-0 rounded-full bg-zone-place transition-transform duration-500 group-hover:scale-x-100" />
     </div>
   );
 };

@@ -1,21 +1,37 @@
 'use client';
 import React, { useState } from 'react';
+import type { LucideIcon } from 'lucide-react';
+import {
+  Crown,
+  Flame,
+  FileText,
+  PenLine,
+  Rocket,
+  Sprout,
+  Star,
+  Target,
+  Zap,
+} from 'lucide-react';
 
 interface UserBadgesProps {
   badges: string[];
   score: number;
 }
 
-const BADGE_CONFIG: Record<string, { emoji: string; label: string; color: string; required: number }> = {
-  'Nouveau': { emoji: '🌱', label: 'Nouveau', color: 'from-green-500', required: 10 },
-  'Contributeur': { emoji: '✍️', label: 'Contributeur', color: 'from-blue-500', required: 50 },
-  'Actif': { emoji: '⚡', label: 'Actif', color: 'from-yellow-500', required: 150 },
-  'Expert': { emoji: '🎯', label: 'Expert', color: 'from-purple-500', required: 300 },
-  'Légende': { emoji: '👑', label: 'Légende', color: 'from-red-500', required: 500 },
-  'Auteur': { emoji: '📝', label: 'Auteur', color: 'from-cyan-500', required: 1 },
-  'Prolifique': { emoji: '🔥', label: 'Prolifique', color: 'from-orange-500', required: 1 },
-  'Populaire': { emoji: '⭐', label: 'Populaire', color: 'from-pink-500', required: 1 },
-  'Viral': { emoji: '🚀', label: 'Viral', color: 'from-indigo-500', required: 1 },
+/**
+ * Les neuf paliers, sans emoji ni dégradé : un nom, une icône `lucide-react` et le score requis.
+ * Un palier obtenu = pastille laiton ; sinon pastille neutre atténuée.
+ */
+const BADGE_CONFIG: Record<string, { icon: LucideIcon; label: string; required: number }> = {
+  Nouveau: { icon: Sprout, label: 'Nouveau', required: 10 },
+  Contributeur: { icon: PenLine, label: 'Contributeur', required: 50 },
+  Actif: { icon: Zap, label: 'Actif', required: 150 },
+  Expert: { icon: Target, label: 'Expert', required: 300 },
+  Légende: { icon: Crown, label: 'Légende', required: 500 },
+  Auteur: { icon: FileText, label: 'Auteur', required: 1 },
+  Prolifique: { icon: Flame, label: 'Prolifique', required: 1 },
+  Populaire: { icon: Star, label: 'Populaire', required: 1 },
+  Viral: { icon: Rocket, label: 'Viral', required: 1 },
 };
 
 const ALL_BADGES = Object.keys(BADGE_CONFIG);
@@ -25,11 +41,12 @@ export const UserBadges: React.FC<UserBadgesProps> = ({ badges, score }) => {
 
   return (
     <div className="w-full">
-      <h3 className="text-sm font-semibold text-gray-300 mb-3">Badges</h3>
-      
+      <h3 className="mb-3 text-sm font-semibold text-ink-muted">Badges</h3>
+
       <div className="grid grid-cols-3 gap-2">
         {ALL_BADGES.map((badgeName) => {
           const config = BADGE_CONFIG[badgeName];
+          const Icon = config.icon;
           const isEarned = badges.includes(badgeName);
           const meetsRequirement = score >= config.required;
 
@@ -41,27 +58,31 @@ export const UserBadges: React.FC<UserBadgesProps> = ({ badges, score }) => {
               onMouseLeave={() => setHoveredBadge(null)}
             >
               <div
-                className={`p-3 rounded-lg flex flex-col items-center justify-center transition-all cursor-help ${
+                className={`flex flex-col items-center justify-center rounded-md border p-3 transition-colors duration-150 ${
                   isEarned
-                    ? `bg-gradient-to-br ${config.color} to-gray-900 scale-110`
-                    : 'bg-gray-800 opacity-40'
+                    ? 'border-accent/40 bg-accent/10'
+                    : 'border-line bg-surface-2 opacity-45'
                 }`}
               >
-                <div className={`text-2xl ${!isEarned && 'grayscale'}`}>
-                  {config.emoji}
-                </div>
-                <div className={`text-xs font-semibold mt-1 text-center ${isEarned ? 'text-white' : 'text-gray-500'}`}>
+                <Icon
+                  aria-hidden="true"
+                  className={`size-5 ${isEarned ? 'text-accent' : 'text-ink-subtle'}`}
+                />
+                <span
+                  className={`mt-1.5 text-center text-xs font-semibold ${
+                    isEarned ? 'text-ink' : 'text-ink-subtle'
+                  }`}
+                >
                   {config.label}
-                </div>
+                </span>
               </div>
 
-              {/* Tooltip */}
               {hoveredBadge === badgeName && (
-                <div className="absolute bottom-full left-0 mb-2 p-2 bg-gray-950 border border-gray-700 rounded text-xs text-gray-300 whitespace-nowrap z-10 pointer-events-none">
-                  <div>{config.label}</div>
-                  <div className="text-gray-500">Score: {config.required}+</div>
+                <div className="pointer-events-none absolute bottom-full left-0 z-10 mb-2 whitespace-nowrap rounded-xs border border-line bg-surface-1 p-2 text-xs text-ink-muted shadow-md">
+                  <div className="font-semibold text-ink">{config.label}</div>
+                  <div className="tabular-nums text-ink-subtle">Score : {config.required}+</div>
                   {!isEarned && meetsRequirement && (
-                    <div className="text-yellow-400 text-xs mt-1">✨ Débloqué!</div>
+                    <div className="mt-1 text-accent">Débloqué</div>
                   )}
                 </div>
               )}

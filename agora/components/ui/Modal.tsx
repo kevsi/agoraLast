@@ -1,4 +1,5 @@
 import React from 'react';
+import { X } from 'lucide-react';
 
 export interface ModalProps {
   title?: string;
@@ -16,14 +17,16 @@ export const Modal: React.FC<ModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 animate-fadeIn">
-      <div className="bg-gray-900 rounded-2xl w-11/12 max-w-lg p-6 relative animate-scale-in shadow-2xl border border-white/10">
-        {title && <h2 className="text-xl font-semibold text-white mb-4">{title}</h2>}
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 backdrop-blur-sm">
+      <div className="relative w-11/12 max-w-lg rounded-lg border border-line bg-surface-1 p-6 shadow-lg">
+        {title && <h2 className="mb-4 text-h3 font-semibold text-ink">{title}</h2>}
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-3 right-3 text-gray-400 hover:text-white transition-colors duration-200 w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-800"
+          aria-label="Fermer"
+          className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-full text-ink-subtle transition-colors duration-150 hover:bg-surface-2 hover:text-ink"
         >
-          ×
+          <X aria-hidden="true" className="size-4" />
         </button>
         <div>{children}</div>
       </div>

@@ -33,7 +33,7 @@ export async function generateMetadata({
       title: article.title,
       description: article.excerpt?.slice(0, 155) ?? article.title,
       openGraph: {
-        title: `⚡ ${article.title}`,
+        title: ` ${article.title}`,
         description: article.excerpt?.slice(0, 155) ?? "",
         type: "article",
         publishedTime: article.createdAt,
@@ -49,7 +49,7 @@ export async function generateMetadata({
       },
       twitter: {
         card: "summary_large_image",
-        title: `⚡ ${article.title}`,
+        title: ` ${article.title}`,
         description: article.excerpt?.slice(0, 155) ?? "",
         images: [article.coverImage ?? "/og/og-default-pulse.svg"],
       },

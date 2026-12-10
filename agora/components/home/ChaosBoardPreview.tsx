@@ -1,5 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import { Card } from '@/components/ui/card';
 
 export const ChaosBoardPreview: React.FC = () => {
   const proposals = [
@@ -8,17 +10,21 @@ export const ChaosBoardPreview: React.FC = () => {
     'Sujet 3 : Télétravail obligatoire ?',
   ];
   return (
-    <div className="bg-gray-800 rounded-lg p-4">
-      <h4 className="text-sm font-semibold text-white mb-2">Chaos Board</h4>
-      <ul className="text-gray-300 text-sm space-y-1">
+    <Card className="p-4">
+      <h4 className="mb-2 text-sm font-semibold text-ink">Chaos Board</h4>
+      <ul className="space-y-1 text-sm text-ink-muted">
         {proposals.map((p, idx) => (
           <li key={idx}>{p}</li>
         ))}
       </ul>
-      <Link href="/forum/chaos-board" className="mt-3 inline-block text-yellow-400 text-xs hover:underline">
-        Proposer un sujet →
+      <Link
+        href="/forum/chaos-board"
+        className="mt-3 inline-flex items-center gap-1.5 text-xs text-accent transition-colors duration-150 hover:underline"
+      >
+        Proposer un sujet
+        <ArrowRight aria-hidden="true" className="size-3.5" />
       </Link>
-    </div>
+    </Card>
   );
 };
 

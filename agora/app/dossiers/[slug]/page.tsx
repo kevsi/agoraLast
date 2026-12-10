@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import { FolderOpen } from 'lucide-react';
 import { ArticleCard } from '@/components/cards/ArticleCard';
 import { articlesAPI } from '@/lib/api';
 import { Article } from '@/types/article';
@@ -30,7 +31,7 @@ export async function generateMetadata({
       title: `Dossier : ${slug.charAt(0).toUpperCase() + slug.slice(1)}`,
       description: description,
       openGraph: {
-        title: `📁 ${slug.charAt(0).toUpperCase() + slug.slice(1)}`,
+        title: ` ${slug.charAt(0).toUpperCase() + slug.slice(1)}`,
         description: description,
         images: [
           {
@@ -42,7 +43,7 @@ export async function generateMetadata({
       },
       twitter: {
         card: "summary_large_image",
-        title: `📁 ${slug.charAt(0).toUpperCase() + slug.slice(1)}`,
+        title: ` ${slug.charAt(0).toUpperCase() + slug.slice(1)}`,
         description: description,
         images: ["/og/og-default.svg"],
       },
@@ -67,14 +68,16 @@ export default async function DossierDetail({ params }: Props) {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Dossier {title}</h1>
-      <p className="text-gray-400">Tous les articles sur {slug}</p>
-      
+      <header>
+        <h1 className="text-h1 font-semibold leading-[1.1] text-ink">Dossier {title}</h1>
+        <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">Tous les articles sur {slug}</p>
+      </header>
+
       {articles.length === 0 ? (
-        <div className="text-center py-20 text-gray-500">
-          <p className="text-4xl mb-4">📁</p>
-          <p className="font-bold text-white">Aucun article dans ce dossier</p>
-          <p className="text-sm mt-1">Sois le premier à contribuer</p>
+        <div className="rounded-md border border-dashed border-line py-20 text-center">
+          <FolderOpen aria-hidden="true" className="mx-auto size-8 text-ink-subtle" />
+          <h2 className="mt-4 text-h4 font-semibold text-ink">Aucun article dans ce dossier</h2>
+          <p className="mt-1 text-sm text-ink-muted">Sois le premier à contribuer</p>
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2">

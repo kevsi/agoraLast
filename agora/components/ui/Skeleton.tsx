@@ -7,9 +7,9 @@ export interface SkeletonProps {
 export const Skeleton: React.FC<SkeletonProps> = ({ className = '' }) => {
   return (
     <div
-      className={`bg-gray-700/50 relative overflow-hidden shimmer ${className}`}
+      className={`relative overflow-hidden bg-surface-3/60 ${className}`}
     >
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-shimmer"></div>
+      <div className="absolute inset-0 animate-shimmer bg-linear-to-r from-transparent via-ink/10 to-transparent"></div>
     </div>
   );
 };

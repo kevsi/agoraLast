@@ -2,22 +2,32 @@
 
 import React, { useState, useRef } from 'react';
 import axios from 'axios';
+import { FolderOpen, Image as ImageIcon, Link2, Loader2, RefreshCw, Trash2, X } from 'lucide-react';
+import { buttonStyles } from './button-styles';
 
 export interface ImageUploaderProps {
   value?: string;
   onChange: (url: string, publicId: string) => void;
   onRemove?: () => void;
+  /** Acceptes pour compatibilite : l'endpoint deduit le dossier. */
   folder?: string;
   zone?: string;
   aspectRatio?: '16/9' | '1/1' | '4/3';
+}
+
+/** Message lisible d'une erreur axios, sans `any` : le corps d'API porte `message`. */
+function apiErrorMessage(err: unknown, fallback: string): string {
+  if (axios.isAxiosError(err)) {
+    const data = err.response?.data as { message?: string } | undefined;
+    if (data?.message) return data.message;
+  }
+  return fallback;
 }
 
 export const ImageUploader: React.FC<ImageUploaderProps> = ({
   value,
   onChange,
   onRemove,
-  folder = 'articles',
-  zone,
   aspectRatio = '16/9',
 }) => {
   const [uploading, setUploading] = useState(false);
@@ -46,7 +56,6 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   };
 
   const handleFileUpload = async (file: File) => {
-    // Validate
     const validationError = validateImageFile(file);
     if (validationError) {
       setError(validationError);
@@ -66,7 +75,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
 
       const response = await axios.post(`${API_URL}/upload/image`, formData, {
         headers: {
-          'Authorization': `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
           'Content-Type': 'multipart/form-data',
         },
         onUploadProgress: (progressEvent) => {
@@ -82,10 +91,8 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
       onChange(response.data.url, response.data.publicId);
       setUploading(false);
       setProgress(0);
-    } catch (err: any) {
-      const errorMessage =
-        err.response?.data?.message || 'Erreur lors du téléchargement';
-      setError(errorMessage);
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Erreur lors du téléchargement'));
       setUploading(false);
       setProgress(0);
     }
@@ -97,7 +104,6 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
       return;
     }
 
-    // Basic URL validation
     try {
       new URL(urlInput);
     } catch {
@@ -117,7 +123,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         { url: urlInput },
         {
           headers: {
-            'Authorization': `Bearer ${token}`,
+            Authorization: `Bearer ${token}`,
           },
         }
       );
@@ -127,10 +133,8 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
       setProgress(0);
       setShowUrlInput(false);
       setUrlInput('');
-    } catch (err: any) {
-      const errorMessage =
-        err.response?.data?.message || 'Erreur lors du téléchargement';
-      setError(errorMessage);
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Erreur lors du téléchargement'));
       setUploading(false);
       setProgress(0);
     }
@@ -141,14 +145,13 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
 
     try {
       const token = localStorage.getItem('agora_token');
-      // Extract publicId from URL
-      // This is a simplified approach - in production, you'd store publicId separately
+      // `publicId` est mémorisé à part : il ne se déduit pas de l'URL.
       const publicId = localStorage.getItem('lastImagePublicId') || '';
 
       if (publicId) {
         await axios.delete(`${API_URL}/upload/image`, {
           headers: {
-            'Authorization': `Bearer ${token}`,
+            Authorization: `Bearer ${token}`,
           },
           data: { publicId },
         });
@@ -197,43 +200,43 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           onDragLeave={handleDragLeave}
           onDragOver={handleDragOver}
           onDrop={handleDrop}
-          className={`border-2 border-dashed rounded-2xl p-8 text-center transition-colors ${
-            isDragging
-              ? 'border-yellow-400 bg-yellow-400/5'
-              : 'border-gray-700 bg-gray-900'
+          className={`rounded-lg border-2 border-dashed p-8 text-center transition-colors duration-150 ${
+            isDragging ? 'border-accent bg-accent/5' : 'border-line bg-surface-2'
           }`}
         >
           {uploading ? (
             <div className="space-y-4">
-              <div className="animate-spin text-4xl">⟳</div>
-              <p className="text-gray-300">Upload en cours...</p>
-              <div className="w-full bg-gray-700 rounded-full h-2 overflow-hidden">
+              <Loader2 aria-hidden="true" className="mx-auto size-8 animate-spin text-accent" />
+              <p className="text-ink-muted">Envoi en cours…</p>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-surface-3">
                 <div
-                  className="bg-red-500 h-full transition-all duration-300"
+                  className="h-full bg-accent transition-all duration-300"
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <p className="text-sm text-gray-400">{progress}%</p>
+              <p className="text-sm tabular-nums text-ink-subtle">{progress}%</p>
             </div>
           ) : (
             <>
-              <div className="text-5xl mb-4 text-gray-500">🖼️</div>
-              <p className="text-white font-semibold mb-2">
-                Glisse une image ici
-              </p>
-              <p className="text-gray-400 text-sm mb-4">ou</p>
-              <div className="flex gap-3 justify-center flex-wrap">
+              <ImageIcon aria-hidden="true" className="mx-auto mb-4 size-10 text-ink-subtle" />
+              <p className="mb-2 font-semibold text-ink">Glisse une image ici</p>
+              <p className="mb-4 text-sm text-ink-muted">ou</p>
+              <div className="flex flex-wrap justify-center gap-3">
                 <button
+                  type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-semibold transition-colors duration-200 flex items-center gap-2"
+                  className={buttonStyles('primary', 'md')}
                 >
-                  📁 Depuis mon PC
+                  <FolderOpen aria-hidden="true" className="size-4" />
+                  Depuis mon PC
                 </button>
                 <button
+                  type="button"
                   onClick={() => setShowUrlInput(true)}
-                  className="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-semibold transition-colors duration-200 flex items-center gap-2"
+                  className={buttonStyles('secondary', 'md')}
                 >
-                  🔗 Depuis une URL
+                  <Link2 aria-hidden="true" className="size-4" />
+                  Depuis une URL
                 </button>
               </div>
             </>
@@ -251,70 +254,79 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           />
         </div>
       ) : (
-        <div className="relative rounded-2xl overflow-hidden group">
+        <div className="group relative overflow-hidden rounded-lg">
           <div style={aspectRatioStyle[aspectRatio]} className="relative">
-            <img
-              src={value}
-              alt="Preview"
-              className="w-full h-full object-cover"
-            />
+            {/* eslint-disable-next-line @next/next/no-img-element -- aperçu d'une image déjà téléversée */}
+            <img src={value} alt="Aperçu de l'image" className="size-full object-cover" />
           </div>
-          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors duration-300 flex items-center justify-center gap-3">
+          <div className="absolute inset-0 flex items-center justify-center gap-3 bg-bg/0 transition-colors duration-300 group-hover:bg-bg/60">
             <button
+              type="button"
               onClick={() => setShowUrlInput(false)}
-              className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-semibold opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center gap-2"
+              className={`${buttonStyles('secondary', 'sm')} opacity-0 transition-opacity duration-300 group-hover:opacity-100`}
             >
-              🔄 Changer
+              <RefreshCw aria-hidden="true" className="size-4" />
+              Changer
             </button>
             <button
+              type="button"
               onClick={handleDeleteImage}
-              className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-semibold opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center gap-2"
+              className={`${buttonStyles('secondary', 'sm')} text-zone-pulse opacity-0 transition-opacity duration-300 group-hover:opacity-100`}
             >
-              🗑️ Supprimer
+              <Trash2 aria-hidden="true" className="size-4" />
+              Supprimer
             </button>
           </div>
         </div>
       )}
 
       {error && (
-        <div className="mt-3 p-3 bg-red-500/10 border border-red-500 rounded-lg text-red-400 text-sm flex justify-between items-center">
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-md border border-zone-pulse/30 bg-zone-pulse/10 p-3 text-sm text-zone-pulse">
           <span>{error}</span>
           <button
+            type="button"
             onClick={() => setError(null)}
-            className="text-red-400 hover:text-red-300"
+            aria-label="Masquer l'erreur"
+            className="transition-colors duration-150 hover:text-ink"
           >
-            ✕
+            <X aria-hidden="true" className="size-4" />
           </button>
         </div>
       )}
 
       {showUrlInput && (
-        <div className="mt-4 p-4 bg-gray-800 rounded-lg border border-gray-700">
-          <p className="text-white font-semibold mb-3">Coller l'URL de l'image</p>
+        <div className="mt-4 rounded-md border border-line bg-surface-2 p-4">
+          <p className="mb-3 font-semibold text-ink">Coller l&apos;URL de l&apos;image</p>
           <div className="flex gap-2">
+            <label htmlFor="image-url-input" className="sr-only">
+              URL de l&apos;image
+            </label>
             <input
+              id="image-url-input"
               type="url"
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               placeholder="https://exemple.com/image.jpg"
-              className="flex-1 bg-gray-700 text-white px-3 py-2 rounded border border-gray-600 focus:border-red-500 focus:outline-none"
-              onKeyPress={(e) => {
+              className="min-w-0 flex-1 rounded-sm border border-line bg-surface-3 px-3 py-2 text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
+              onKeyDown={(e) => {
                 if (e.key === 'Enter') handleUrlUpload();
               }}
             />
             <button
+              type="button"
               onClick={handleUrlUpload}
               disabled={uploading}
-              className="bg-red-500 hover:bg-red-600 disabled:opacity-50 text-white px-4 py-2 rounded font-semibold transition-colors duration-200"
+              className={buttonStyles('primary', 'md')}
             >
               Confirmer
             </button>
             <button
+              type="button"
               onClick={() => {
                 setShowUrlInput(false);
                 setUrlInput('');
               }}
-              className="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded transition-colors duration-200"
+              className={buttonStyles('secondary', 'md')}
             >
               Annuler
             </button>

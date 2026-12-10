@@ -1,4 +1,5 @@
 import React from 'react';
+import { Inbox } from 'lucide-react';
 import { AvisCard } from '@/components/cards/AvisCard';
 import { articlesAPI } from '@/lib/api';
 import { Article } from '@/types/article';
@@ -14,18 +15,28 @@ export default async function ProduitsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-bold">📱 Tech & Produits</h1>
-      <p className="text-gray-400">Tests et retours d'expérience</p>
-      
+    <div className="space-y-8">
+      <header>
+        <div className="mb-3 flex items-center gap-2.5">
+          <span aria-hidden="true" className="h-px w-6 bg-accent" />
+          <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-accent">
+            Avis
+          </span>
+        </div>
+        <h1 className="text-h1 font-semibold leading-[1.1] text-ink">Tech &amp; Produits</h1>
+        <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-ink-muted">
+          {"Tests et retours d'expérience"}
+        </p>
+      </header>
+
       {avis.length === 0 ? (
-        <div className="text-center py-20 text-gray-500">
-          <p className="text-4xl mb-4">📱</p>
-          <p className="font-bold text-white">Aucun avis produit</p>
-          <p className="text-sm mt-1">Sois le premier à partager</p>
+        <div className="flex flex-col items-center justify-center rounded-md border border-line bg-surface-1 px-6 py-16 text-center">
+          <Inbox aria-hidden="true" className="size-7 text-ink-subtle" />
+          <h2 className="mt-4 text-h4 font-semibold text-ink">Aucun avis produit</h2>
+          <p className="mt-1 text-sm text-ink-muted">Sois le premier à partager</p>
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           {avis.map((a) => (
             <AvisCard key={a.slug} {...a} rating={4} />
           ))}

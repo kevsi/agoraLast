@@ -5,6 +5,19 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { notificationsAPI } from "@/lib/api";
 import Link from "next/link";
+import {
+  Bell,
+  BellOff,
+  CornerUpLeft,
+  Flame,
+  Megaphone,
+  MessageSquare,
+  ThumbsUp,
+  TriangleAlert,
+  UserPlus,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 
 export interface NotificationItem {
   id: number;
@@ -16,15 +29,20 @@ export interface NotificationItem {
   createdAt: string;
 }
 
-const typeIcon: Record<string, string> = {
-  comment: "ðŸ’¬",
-  reply: "â†©ï¸",
-  vote: "ðŸ‘",
-  reaction: "ðŸ”¥",
-  mention: "ðŸ“£",
-  system: "âš¡",
-  follow: "ðŸ‘¤",
-  signalement: "ðŸš¨",
+/**
+ * Une icône `lucide-react` par type de notification. La version précédente mappait des emoji
+ * dont les octets étaient **corrompus dans le fichier** (mojibake) : le lecteur voyait des
+ * caractères parasites. Les icônes les remplacent et suppriment le problème par construction.
+ */
+const typeIcon: Record<string, LucideIcon> = {
+  comment: MessageSquare,
+  reply: CornerUpLeft,
+  vote: ThumbsUp,
+  reaction: Flame,
+  mention: Megaphone,
+  system: Zap,
+  follow: UserPlus,
+  signalement: TriangleAlert,
 };
 
 function timeAgo(dateStr: string) {
@@ -53,7 +71,19 @@ export default function NotificationsPanel() {
     setLoading(true);
     try {
       const res = await notificationsAPI.getAll();
-      setNotifs((res as any).data || []);
+      // L'API annonce `isRead`, la table porte `status` : on lit les deux sans inventer.
+      setNotifs(
+        res.data.map((n) => ({
+          id: n.id,
+          type: n.type,
+          title: n.title,
+          message: n.message,
+          link: n.link,
+          status: ((n as { status?: 'unread' | 'read' }).status ??
+            (n.isRead ? 'read' : 'unread')) as 'unread' | 'read',
+          createdAt: n.createdAt,
+        }))
+      );
     } catch (e) {
       console.error("failed to load notifications", e);
       setNotifs([]);
@@ -121,22 +151,10 @@ export default function NotificationsPanel() {
     <div className="relative" ref={panelRef}>
       <button
         onClick={handleBellClick}
+        aria-label="Notifications"
         className="relative flex size-9 items-center justify-center rounded-sm text-ink-subtle transition-colors duration-150 hover:bg-surface-2 hover:text-ink"
       >
-        <svg
-          className="w-4 h-4"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0
-            .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-          />
-        </svg>
+        <Bell aria-hidden="true" className="size-4" />
         {unreadCount > 0 && (
           <span className="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-zone-pulse text-[10px] font-semibold text-accent-ink">
             {unreadCount > 9 ? "9+" : unreadCount}
@@ -159,34 +177,37 @@ export default function NotificationsPanel() {
             Tout lire
           </button>
         </div>
-        <div className="max-h-[380px] overflow-auto divide-y divide-gray-800">
+        <div className="max-h-[380px] divide-y divide-line overflow-auto">
           {loading ? (
             <div className="p-4 text-center">
               <div className="inline-block size-5 animate-spin rounded-full border-2 border-accent/30 border-t-accent" />
             </div>
           ) : notifs.length === 0 ? (
             <div className="p-6 text-center text-ink-subtle">
-              <p className="text-4xl mb-2">ðŸ”•</p>
+              <BellOff aria-hidden="true" className="mx-auto mb-2 size-6" />
               <p className="font-semibold text-ink">Aucune notification</p>
             </div>
           ) : (
-            notifs.map((n) => (
-              <div
-                key={n.id}
-                onClick={() => handleNotifClick(n)}
-                className={`relative flex cursor-pointer items-start gap-3 p-3 transition-colors hover:bg-surface-2
+            notifs.map((n) => {
+              const Icon = typeIcon[n.type] ?? Bell;
+              return (
+                <div
+                  key={n.id}
+                  onClick={() => handleNotifClick(n)}
+                  className={`relative flex cursor-pointer items-start gap-3 p-3 transition-colors hover:bg-surface-2
                   ${n.status === "unread" ? "bg-surface-2" : ""}`}
-              >
-                <span className="text-lg mt-0.5">{typeIcon[n.type] || "ðŸ””"}</span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm leading-snug text-ink">{n.message}</p>
-                  <p className="mt-1 text-xs text-ink-muted">{timeAgo(n.createdAt)}</p>
+                >
+                  <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-muted" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm leading-snug text-ink">{n.message}</p>
+                    <p className="mt-1 text-xs text-ink-muted">{timeAgo(n.createdAt)}</p>
+                  </div>
+                  {n.status === "unread" && (
+                    <span className="absolute right-3 top-3 size-2 rounded-full bg-accent" />
+                  )}
                 </div>
-                {n.status === "unread" && (
-                  <span className="absolute right-3 top-3 size-2 rounded-full bg-accent" />
-                )}
-              </div>
-            ))
+              );
+            })
           )}
         </div>
         <div className="border-t border-line p-3 text-center">

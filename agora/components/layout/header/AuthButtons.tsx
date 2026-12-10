@@ -8,18 +8,10 @@ interface AuthButtonsProps {
   size?: "sm" | "md";
 }
 
-// Icône de recherche
-const SearchIcon = ({ className }: { className?: string }) => (
-  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-  </svg>
-);
-
 // Composant optimisé avec React.memo
 const AuthButtons = memo(function AuthButtons({ size = "md" }: AuthButtonsProps) {
   const { user, logout, isAuthenticated } = useAuth();
 
-  const buttonSize = size === "sm" ? "w-8 h-8 text-xs" : "w-9 h-9 text-xs";
   const padding = size === "sm" ? "px-2 py-1" : "px-3 py-1.5";
   const textSize = size === "sm" ? "text-xs" : "text-sm";
 

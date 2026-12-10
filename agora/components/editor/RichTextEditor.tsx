@@ -11,6 +11,20 @@ import Highlight from '@tiptap/extension-highlight';
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
 import { common, createLowlight } from 'lowlight';
 import { useCallback, useRef, useState } from 'react';
+import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  Code,
+  Highlighter,
+  Image as ImageIcon,
+  Link2,
+  List,
+  ListOrdered,
+  Loader2,
+  Quote,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const lowlight = createLowlight(common);
 
@@ -33,12 +47,14 @@ function ToolbarButton({ onClick, isActive, title, children }: ToolbarButtonProp
       type="button"
       onClick={onClick}
       title={title}
-      className={
-        `p-2 rounded transition-colors text-sm font-medium min-w-[32px] ` +
-        (isActive
-          ? 'bg-yellow-400/20 border border-yellow-400/50 text-yellow-400'
-          : 'text-gray-400 hover:text-white hover:bg-white/5')
-      }
+      aria-pressed={isActive}
+      className={cn(
+        'inline-flex min-w-8 items-center justify-center rounded-xs border p-2 text-sm font-medium transition-colors duration-150 ease-out',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+        isActive
+          ? 'border-accent/50 bg-accent/10 text-accent'
+          : 'border-transparent text-ink-muted hover:bg-surface-2 hover:text-ink',
+      )}
     >
       {children}
     </button>
@@ -97,18 +113,13 @@ function ImageUploadButton({ editor }: { editor: ReturnType<typeof useEditor> })
         type="button"
         onClick={handleClick}
         disabled={isUploading || !editor}
-        className="p-2 rounded hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-gray-400 hover:text-white"
+        className="inline-flex min-w-8 items-center justify-center rounded-xs border border-transparent p-2 text-ink-muted transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-45"
         title="Ajouter une image"
       >
         {isUploading ? (
-          <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 8V0C5.373 0 018-0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-          </svg>
+          <Loader2 aria-hidden="true" className="size-5 animate-spin" />
         ) : (
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
+          <ImageIcon aria-hidden="true" className="size-5" />
         )}
       </button>
     </>
@@ -129,12 +140,12 @@ export function RichTextEditor({ content = '', onChange, placeholder = 'Commence
       Link.configure({
         openOnClick: false,
         HTMLAttributes: {
-          class: 'text-yellow-400 underline',
+          class: 'text-accent underline',
         },
       }),
       Image.configure({
         HTMLAttributes: {
-          class: 'max-w-full rounded-lg border border-gray-700',
+          class: 'max-w-full rounded-md border border-line',
         },
       }),
       Placeholder.configure({
@@ -145,7 +156,7 @@ export function RichTextEditor({ content = '', onChange, placeholder = 'Commence
       }),
       Highlight.configure({
         HTMLAttributes: {
-          class: 'bg-yellow-400/20 text-yellow-400 px-1 rounded',
+          class: 'bg-accent/20 text-accent px-1 rounded-xs',
         },
       }),
       CodeBlockLowlight.configure({
@@ -158,7 +169,7 @@ export function RichTextEditor({ content = '', onChange, placeholder = 'Commence
     },
     editorProps: {
       attributes: {
-        class: 'prose-agora min-h-[450px] p-6 focus:outline-none text-gray-100',
+        class: 'prose-agora min-h-[450px] p-6 focus:outline-none text-ink',
       },
     },
   });
@@ -184,11 +195,11 @@ export function RichTextEditor({ content = '', onChange, placeholder = 'Commence
   }
 
   return (
-    <div className="border border-gray-700 rounded-lg overflow-hidden bg-gray-900">
+    <div className="overflow-hidden rounded-md border border-line bg-surface-1">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-1 p-2 border-b border-gray-700 bg-gray-800">
+      <div className="flex flex-wrap items-center gap-1 border-b border-line bg-surface-2 p-2">
         {/* Groupe 1: B I U S */}
-        <div className="flex items-center gap-1 border-r border-gray-700 pr-2">
+        <div className="flex items-center gap-1 border-r border-line pr-2">
           <ToolbarButton
             onClick={() => editor.chain().focus().toggleBold().run()}
             isActive={editor.isActive('bold')}
@@ -220,7 +231,7 @@ export function RichTextEditor({ content = '', onChange, placeholder = 'Commence
         </div>
 
         {/* Groupe 2: H1 H2 H3 */}
-        <div className="flex items-center gap-1 border-r border-gray-700 pr-2">
+        <div className="flex items-center gap-1 border-r border-line pr-2">
           <ToolbarButton
             onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
             isActive={editor.isActive('heading', { level: 1 })}
@@ -245,64 +256,52 @@ export function RichTextEditor({ content = '', onChange, placeholder = 'Commence
         </div>
 
         {/* Groupe 3: Liste • Liste 1. Citation */}
-        <div className="flex items-center gap-1 border-r border-gray-700 pr-2">
+        <div className="flex items-center gap-1 border-r border-line pr-2">
           <ToolbarButton
             onClick={() => editor.chain().focus().toggleBulletList().run()}
             isActive={editor.isActive('bulletList')}
             title="Liste à puces"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
+            <List aria-hidden="true" className="size-5" />
           </ToolbarButton>
           <ToolbarButton
             onClick={() => editor.chain().focus().toggleOrderedList().run()}
             isActive={editor.isActive('orderedList')}
             title="Liste numérotée"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
-            </svg>
+            <ListOrdered aria-hidden="true" className="size-5" />
           </ToolbarButton>
           <ToolbarButton
             onClick={() => editor.chain().focus().toggleBlockquote().run()}
             isActive={editor.isActive('blockquote')}
             title="Citation"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-            </svg>
+            <Quote aria-hidden="true" className="size-5" />
           </ToolbarButton>
         </div>
 
         {/* Groupe 4: Aligner G C D */}
-        <div className="flex items-center gap-1 border-r border-gray-700 pr-2">
+        <div className="flex items-center gap-1 border-r border-line pr-2">
           <ToolbarButton
             onClick={() => editor.chain().focus().setTextAlign('left').run()}
             isActive={editor.isActive({ textAlign: 'left' })}
             title="Aligner à gauche"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h8M4 18h16" />
-            </svg>
+            <AlignLeft aria-hidden="true" className="size-5" />
           </ToolbarButton>
           <ToolbarButton
             onClick={() => editor.chain().focus().setTextAlign('center').run()}
             isActive={editor.isActive({ textAlign: 'center' })}
             title="Centrer"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M8 12h8M4 18h16" />
-            </svg>
+            <AlignCenter aria-hidden="true" className="size-5" />
           </ToolbarButton>
           <ToolbarButton
             onClick={() => editor.chain().focus().setTextAlign('right').run()}
             isActive={editor.isActive({ textAlign: 'right' })}
             title="Aligner à droite"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M12 12h8M4 18h16" />
-            </svg>
+            <AlignRight aria-hidden="true" className="size-5" />
           </ToolbarButton>
         </div>
 
@@ -313,9 +312,7 @@ export function RichTextEditor({ content = '', onChange, placeholder = 'Commence
             isActive={editor.isActive('link')}
             title="Ajouter un lien"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-            </svg>
+            <Link2 aria-hidden="true" className="size-5" />
           </ToolbarButton>
           <ImageUploadButton editor={editor} />
           <ToolbarButton
@@ -323,18 +320,14 @@ export function RichTextEditor({ content = '', onChange, placeholder = 'Commence
             isActive={editor.isActive('codeBlock')}
             title="Bloc de code"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-            </svg>
+            <Code aria-hidden="true" className="size-5" />
           </ToolbarButton>
           <ToolbarButton
             onClick={() => editor.chain().focus().toggleHighlight().run()}
             isActive={editor.isActive('highlight')}
             title="Surligner"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-            </svg>
+            <Highlighter aria-hidden="true" className="size-5" />
           </ToolbarButton>
         </div>
       </div>

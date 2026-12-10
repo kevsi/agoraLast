@@ -247,6 +247,35 @@ export const trendingAPI = {
   getFeatured: () => fetchAPI<Article[]>('/trending/featured'),
 };
 
+// ── Hall of Fame ──────────────────────────────────────
+/**
+ * Projection réellement renvoyée par `/hall-of-fame` (mesurée au curl) : les scores sont
+ * souvent à 0, ce sont des champs réels et non des valeurs de repli.
+ */
+export interface HallOfFameResponse {
+  period: string;
+  topUsers: Array<{
+    id: number;
+    username: string;
+    score: number;
+    rank: number;
+    badge?: string;
+  }>;
+  topArticles: Array<{
+    id: number;
+    title: string;
+    slug: string;
+    zone: string;
+    score: number;
+    rank: number;
+  }>;
+  generatedAt: string;
+}
+
+export const hallOfFameAPI = {
+  getAll: () => fetchAPI<HallOfFameResponse>('/hall-of-fame'),
+};
+
 // ── Search ────────────────────────────────────────────
 export const searchAPI = {
   search: (q: string) => fetchAPI<SearchResults>(`/search?q=${encodeURIComponent(q)}`),

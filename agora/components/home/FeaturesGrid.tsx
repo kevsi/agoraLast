@@ -2,31 +2,37 @@ import React from 'react';
 
 export const FeaturesGrid: React.FC = () => {
   const features = [
-    { title: "Dernières actus", description: "Ne rate rien de l'actualité.", color: 'red-500' },
-    { title: "Tutos pas à pas", description: "Apprends à ton rythme.", color: 'blue-500' },
-    { title: "Avis tranchés", description: "Des critiques sans langue de bois.", color: 'purple-500' },
-    { title: "Annonces utiles", description: "Trouvez ce dont vous avez besoin.", color: 'emerald-500' },
+    {
+      title: 'Dernières actus',
+      description: "Ne rate rien de l'actualité.",
+      tone: 'border-zone-pulse',
+    },
+    {
+      title: 'Tutos pas à pas',
+      description: 'Apprends à ton rythme.',
+      tone: 'border-zone-savoir',
+    },
+    {
+      title: 'Avis tranchés',
+      description: 'Des critiques sans langue de bois.',
+      tone: 'border-zone-avis',
+    },
+    {
+      title: 'Annonces utiles',
+      description: 'Trouvez ce dont vous avez besoin.',
+      tone: 'border-zone-place',
+    },
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 py-12">
-      {features.map((f, idx) => (
+    <div className="grid grid-cols-1 gap-6 py-12 md:grid-cols-2 lg:grid-cols-4">
+      {features.map((f) => (
         <div
-          key={idx}
-          className={`p-6 rounded-lg bg-gray-800 border-l-4 ${
-            f.color === 'red-500'
-              ? 'border-red-500'
-              : f.color === 'blue-500'
-              ? 'border-blue-500'
-              : f.color === 'purple-500'
-              ? 'border-purple-500'
-              : f.color === 'emerald-500'
-              ? 'border-emerald-500'
-              : ''
-          }`}
+          key={f.title}
+          className={`rounded-md border border-line border-l-4 bg-surface-1 p-6 ${f.tone}`}
         >
-          <h4 className="text-lg font-bold text-white mb-2">{f.title}</h4>
-          <p className="text-gray-300 text-sm">{f.description}</p>
+          <h4 className="mb-2 text-h4 font-semibold text-ink">{f.title}</h4>
+          <p className="text-sm leading-relaxed text-ink-muted">{f.description}</p>
         </div>
       ))}
     </div>

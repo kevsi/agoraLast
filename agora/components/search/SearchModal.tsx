@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, MouseEvent } from "react";
 import Link from "next/link";
+import { SearchX } from "lucide-react";
 import { searchAPI } from "@/lib/api";
 
 // zone colour map used in badge
@@ -75,7 +76,7 @@ export default function SearchModal({ open, onClose }: Props) {
       try {
         const data = await searchAPI.search(query);
         const mapped: SearchResultItem[] = [];
-        data.articles.forEach((a: any) => {
+        data.articles.forEach((a) => {
           mapped.push({
             id: a.id?.toString() || "",
             title: a.title || "",
@@ -84,7 +85,7 @@ export default function SearchModal({ open, onClose }: Props) {
             link: `/${a.zone || "pulse"}/${a.slug}`,
           });
         });
-        data.debates.forEach((d: any) => {
+        data.debates.forEach((d) => {
           mapped.push({
             id: d.id?.toString() || "",
             title: d.title || "",
@@ -93,7 +94,7 @@ export default function SearchModal({ open, onClose }: Props) {
             link: `/forum/${d.id}`,
           });
         });
-        data.annonces.forEach((a: any) => {
+        data.annonces.forEach((a) => {
           mapped.push({
             id: a.id?.toString() || "",
             title: a.title || "",
@@ -102,11 +103,11 @@ export default function SearchModal({ open, onClose }: Props) {
             link: `/place/${a.id}`,
           });
         });
-        data.users.forEach((u: any) => {
+        data.users.forEach((u) => {
           mapped.push({
             id: u.id?.toString() || u.username || "",
             title: u.username || "",
-            excerpt: u.name || "",
+            excerpt: u.role || "",
             zone: "profil",
             link: `/profil/${u.username}`,
           });
@@ -160,9 +161,9 @@ export default function SearchModal({ open, onClose }: Props) {
             </div>
           ) : results.length === 0 && !loading ? (
             <div className="p-6 text-center text-ink-subtle">
-              <p className="mb-4 text-4xl">🔍</p>
+              <SearchX aria-hidden="true" className="mx-auto mb-4 size-8" />
               <p className="font-semibold text-ink">Aucun résultat</p>
-              <p className="mt-1 text-sm">Essayez avec d'autres termes</p>
+              <p className="mt-1 text-sm">Essayez avec d&apos;autres termes</p>
             </div>
           ) : (
             <ul className="divide-y divide-line">

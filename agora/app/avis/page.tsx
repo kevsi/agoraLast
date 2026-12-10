@@ -1,7 +1,20 @@
 import React from 'react';
+import Link from 'next/link';
+import { Inbox } from 'lucide-react';
 import { AvisCard } from '@/components/cards/AvisCard';
 import { articlesAPI } from '@/lib/api';
 import { Article } from '@/types/article';
+
+/** Sections de la zone : la puce mène à la page de section correspondante. */
+const SECTIONS = [
+  { label: 'Produits', href: '/avis/produits' },
+  { label: 'Culture', href: '/avis/culture' },
+  { label: 'Services', href: '/avis/services' },
+  { label: 'Confrontations', href: '/avis/confrontations' },
+];
+
+const chip =
+  'rounded-full border border-line bg-surface-2 px-4 py-1.5 text-sm text-ink-muted transition-colors duration-150 hover:border-line-strong hover:text-ink';
 
 export default async function AvisPage() {
   let avis: Article[] = [];
@@ -14,55 +27,45 @@ export default async function AvisPage() {
   }
 
   return (
-    <div className="space-y-16">
-      {/* Hero Section */}
-      <section className="relative py-20 overflow-hidden">
-        <div className="absolute inset-0 opacity-5 select-none pointer-events-none">
-          <h1 className="text-9xl font-black text-purple-500 tracking-wider animate-pulse">AVIS</h1>
-        </div>
-        <div className="relative">
-          <h1 className="text-6xl md:text-7xl font-black text-white mb-6 stagger-item">
-            <span className="text-purple-400 animate-pulse">A</span>VIS
-          </h1>
-          <p className="text-xl text-gray-300 max-w-2xl stagger-item">
-            Les vraies critiques. Avis authentiques et confrontations d'opinions sur la communauté.
-          </p>
-          {/* Category Filters */}
-          <div className="flex flex-wrap gap-3 mt-8 stagger-item">
-            {['Produits', 'Culture', 'Services', 'Confrontations'].map((category, idx) => (
-              <button
-                key={category}
-                className="bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 hover:text-purple-300 px-4 py-2 rounded-full text-sm font-bold border border-purple-500/30 hover:border-purple-500/50 transition-all duration-300 hover:scale-105"
-                style={{ animationDelay: `${(idx + 2) * 100}ms` }}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
+    <div className="space-y-12">
+      {/* En-tête de zone */}
+      <header className="stagger-item">
+        <h1 className="font-wordmark text-display font-semibold leading-[1.1] text-ink">AVIS</h1>
+        <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-muted">
+          {"Les vraies critiques. Avis authentiques et confrontations d'opinions sur la communauté."}
+        </p>
+        {/* Sections de la zone — chaque puce mène à sa page */}
+        <nav aria-label="Sections de la zone Avis" className="mt-6 flex flex-wrap gap-2">
+          {SECTIONS.map(section => (
+            <Link key={section.href} href={section.href} className={chip}>
+              {section.label}
+            </Link>
+          ))}
+        </nav>
+      </header>
 
       {/* Avis Grid */}
       {avis.length === 0 ? (
-        <div className="text-center py-32 stagger-item">
-          <div className="text-8xl mb-6 animate-bounce">💬</div>
-          <h2 className="text-4xl font-black text-white mb-4">Aucun avis pour l'instant</h2>
-          <p className="text-xl text-gray-400">Partage ton opinion</p>
+        <div className="stagger-item flex flex-col items-center justify-center rounded-md border border-line bg-surface-1 px-6 py-16 text-center">
+          <Inbox aria-hidden="true" className="size-7 text-ink-subtle" />
+          <h2 className="mt-4 text-h3 font-semibold text-ink">{"Aucun avis pour l'instant"}</h2>
+          <p className="mt-1.5 text-sm text-ink-muted">Partage ton opinion</p>
         </div>
       ) : (
         <section className="stagger-item">
-          <h2 className="text-3xl font-black text-white mb-8 relative">
-            Critiques & Avis
-            <div className="absolute -bottom-2 left-0 w-20 h-1 bg-purple-500 rounded-full"></div>
-          </h2>
-          <div className="grid gap-6 md:grid-cols-2">
-            {avis.map((a, idx) => (
-              <div key={a.slug} className="stagger-item" style={{ animationDelay: `${(idx + 3) * 100}ms` }}>
-                <AvisCard
-                  {...a}
-                  rating={a.rating ?? undefined}
-                />
-              </div>
+          <div className="mb-5 flex flex-wrap items-center gap-2.5">
+            <h2 className="text-h2 font-semibold leading-[1.1] text-ink">Critiques &amp; Avis</h2>
+            <span className="rounded-full border border-line bg-surface-2 px-2 py-0.5 text-xs font-semibold tabular-nums text-ink-muted">
+              {avis.length}
+            </span>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            {avis.map((a) => (
+              <AvisCard
+                key={a.slug}
+                {...a}
+                rating={a.rating ?? undefined}
+              />
             ))}
           </div>
         </section>

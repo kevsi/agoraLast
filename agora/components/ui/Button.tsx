@@ -9,12 +9,11 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const variantClasses: Record<string, string> = {
-  primary: 'bg-yellow-400 text-gray-900 hover:bg-yellow-300',
-  secondary: 'bg-gray-800 text-white hover:bg-gray-700',
-  outline:
-    'border border-gray-500 text-gray-200 hover:bg-gray-800 hover:border-gray-400',
-  ghost: 'bg-transparent text-gray-200 hover:bg-gray-800',
-  danger: 'bg-red-600 text-white hover:bg-red-500',
+  primary: 'bg-accent text-accent-ink hover:bg-accent/90',
+  secondary: 'border border-line bg-surface-2 text-ink hover:border-line-strong hover:bg-surface-3',
+  outline: 'border border-line-strong text-ink hover:border-accent hover:text-accent',
+  ghost: 'text-ink-muted hover:bg-surface-2 hover:text-ink',
+  danger: 'border border-zone-pulse/30 bg-zone-pulse/10 text-zone-pulse hover:bg-zone-pulse/20',
 };
 
 const sizeClasses: Record<string, string> = {
@@ -51,7 +50,7 @@ export const Button: React.FC<ButtonProps> = ({
   };
 
   const base =
-    'relative inline-flex items-center justify-center font-semibold rounded transition-all duration-200 overflow-hidden focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2 focus:ring-offset-gray-950 disabled:opacity-50 disabled:cursor-not-allowed';
+    'relative inline-flex items-center justify-center overflow-hidden rounded-sm font-semibold transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-45';
 
   return (
     <button
@@ -63,7 +62,7 @@ export const Button: React.FC<ButtonProps> = ({
       {ripples.map(ripple => (
         <span
           key={ripple.id}
-          className="absolute rounded-full bg-white/30"
+          className="absolute rounded-full bg-ink/20"
           style={{
             left: ripple.x - 10,
             top: ripple.y - 10,

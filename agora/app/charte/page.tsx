@@ -1,4 +1,5 @@
 import React from 'react';
+import { ScrollText } from 'lucide-react';
 import { RichTextRenderer } from '@/components/editor/RichTextRenderer';
 
 const charterContent = `
@@ -41,21 +42,22 @@ comme problématiques sont supprimés sous 24h.</p>
 
 export default function ChartePage() {
   return (
-    <div className="max-w-4xl mx-auto py-12 px-4">
-      <div className="text-center mb-12">
-        <h1 className="text-5xl font-black text-white mb-4">📜 Charte AGORA</h1>
-        <p className="text-xl text-gray-400">Les règles de notre communauté</p>
-      </div>
+    <div className="mx-auto max-w-4xl py-12">
+      <header className="mb-10 text-center">
+        <h1 className="flex items-center justify-center gap-3 text-h1 font-semibold leading-[1.1] text-ink">
+          <ScrollText aria-hidden="true" className="size-8 shrink-0 text-accent" />
+          Charte AGORA
+        </h1>
+        <p className="mt-3 text-h4 text-ink-muted">Les règles de notre communauté</p>
+      </header>
 
-      <div className="bg-gray-900/50 rounded-2xl p-8 border border-gray-800">
+      <div className="rounded-lg border border-line bg-surface-1 p-6 sm:p-8">
         <RichTextRenderer content={charterContent} />
       </div>
 
-      <div className="mt-12 text-center">
-        <p className="text-gray-400">
-          En rejoignant AGORA, vous acceptez de respecter cette charte.
-        </p>
-      </div>
+      <p className="mt-12 text-center text-sm text-ink-muted">
+        En rejoignant AGORA, vous acceptez de respecter cette charte.
+      </p>
     </div>
   );
 }

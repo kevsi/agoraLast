@@ -1,7 +1,20 @@
 import React from 'react';
+import Link from 'next/link';
+import { Inbox } from 'lucide-react';
 import { AnnonceCard } from '@/components/cards/AnnonceCard';
 import { annoncesAPI } from '@/lib/api';
 import { Annonce } from '@/types/annonce';
+
+/** Sections de la zone : la puce mène à la page de section correspondante. */
+const SECTIONS = [
+  { label: 'Emploi', href: '/place/emploi' },
+  { label: 'Vente', href: '/place/vente' },
+  { label: 'Collaboration', href: '/place/collaboration' },
+  { label: 'Immobilier', href: '/place/immobilier' },
+];
+
+const chip =
+  'rounded-full border border-line bg-surface-2 px-4 py-1.5 text-sm text-ink-muted transition-colors duration-150 hover:border-line-strong hover:text-ink';
 
 export default async function PlacePage() {
   let annonces: Annonce[] = [];
@@ -14,52 +27,41 @@ export default async function PlacePage() {
   }
 
   return (
-    <div className="space-y-16">
-      {/* Hero Section */}
-      <section className="relative py-20 overflow-hidden">
-        <div className="absolute inset-0 opacity-5 select-none pointer-events-none">
-          <h1 className="text-9xl font-black text-emerald-500 tracking-wider animate-pulse">PLACE</h1>
-        </div>
-        <div className="relative">
-          <h1 className="text-6xl md:text-7xl font-black text-white mb-6 stagger-item">
-            <span className="text-emerald-400 animate-pulse">P</span>LACE
-          </h1>
-          <p className="text-xl text-gray-300 max-w-2xl stagger-item">
-            Le marché communautaire. Achats, ventes, services et opportunités partagés.
-          </p>
-          {/* Category Filters */}
-          <div className="flex flex-wrap gap-3 mt-8 stagger-item">
-            {['Emploi', 'Vente', 'Collaboration', 'Immobilier'].map((category, idx) => (
-              <button
-                key={category}
-                className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 hover:text-emerald-300 px-4 py-2 rounded-full text-sm font-bold border border-emerald-500/30 hover:border-emerald-500/50 transition-all duration-300 hover:scale-105"
-                style={{ animationDelay: `${(idx + 2) * 100}ms` }}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
+    <div className="space-y-12">
+      {/* En-tête de zone */}
+      <header className="stagger-item">
+        <h1 className="font-wordmark text-display font-semibold leading-[1.1] text-ink">PLACE</h1>
+        <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-muted">
+          Le marché communautaire. Achats, ventes, services et opportunités partagés.
+        </p>
+        {/* Sections de la zone — chaque puce mène à sa page */}
+        <nav aria-label="Sections de la zone Place" className="mt-6 flex flex-wrap gap-2">
+          {SECTIONS.map(section => (
+            <Link key={section.href} href={section.href} className={chip}>
+              {section.label}
+            </Link>
+          ))}
+        </nav>
+      </header>
 
       {/* Annonces Grid */}
       {annonces.length === 0 ? (
-        <div className="text-center py-32 stagger-item">
-          <div className="text-8xl mb-6 animate-bounce">📢</div>
-          <h2 className="text-4xl font-black text-white mb-4">Aucune annonce pour l'instant</h2>
-          <p className="text-xl text-gray-400">Sois le premier à publier</p>
+        <div className="stagger-item flex flex-col items-center justify-center rounded-md border border-line bg-surface-1 px-6 py-16 text-center">
+          <Inbox aria-hidden="true" className="size-7 text-ink-subtle" />
+          <h2 className="mt-4 text-h3 font-semibold text-ink">{"Aucune annonce pour l'instant"}</h2>
+          <p className="mt-1.5 text-sm text-ink-muted">Sois le premier à publier</p>
         </div>
       ) : (
         <section className="stagger-item">
-          <h2 className="text-3xl font-black text-white mb-8 relative">
-            Annonces disponibles
-            <div className="absolute -bottom-2 left-0 w-20 h-1 bg-emerald-500 rounded-full"></div>
-          </h2>
-          <div className="grid gap-6 md:grid-cols-2">
-            {annonces.map((a, idx) => (
-              <div key={a.id} className="stagger-item" style={{ animationDelay: `${(idx + 3) * 100}ms` }}>
-                <AnnonceCard {...a} id={a.id.toString()} />
-              </div>
+          <div className="mb-5 flex flex-wrap items-center gap-2.5">
+            <h2 className="text-h2 font-semibold leading-[1.1] text-ink">Annonces disponibles</h2>
+            <span className="rounded-full border border-line bg-surface-2 px-2 py-0.5 text-xs font-semibold tabular-nums text-ink-muted">
+              {annonces.length}
+            </span>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            {annonces.map((a) => (
+              <AnnonceCard key={a.id} {...a} id={a.id.toString()} />
             ))}
           </div>
         </section>

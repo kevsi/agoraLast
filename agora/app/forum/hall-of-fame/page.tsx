@@ -1,32 +1,46 @@
 import React from 'react';
+import { Trophy } from 'lucide-react';
 import { DebatCard } from '@/components/cards/DebatCard';
 import { forumAPI } from '@/lib/api';
 import { Debat } from '@/types/debat';
 
 export default async function HallOfFameForumPage() {
   let debats: Debat[] = [];
-  
+
   try {
-    const res = await forumAPI.getDebates() as { data: Debat[]; meta: unknown };
+    const res = (await forumAPI.getDebates()) as { data: Debat[]; meta: unknown };
     debats = res.data?.filter(d => d.category === 'hall-of-fame') || [];
   } catch (error) {
     console.error('Error fetching hall-of-fame debates:', error);
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-bold">🏅 Hall of Fame</h1>
-      <p className="text-gray-400">Les meilleurs échanges du mois</p>
-      
+    <div className="space-y-8">
+      <header className="border-b border-line pb-6">
+        <div className="mb-3 flex items-center gap-2.5">
+          <span aria-hidden="true" className="h-px w-6 bg-accent" />
+          <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-accent">
+            Forum
+          </span>
+        </div>
+        <h1 className="flex items-center gap-3 text-h1 font-semibold leading-[1.1] text-ink">
+          <Trophy aria-hidden="true" className="size-8 text-accent" />
+          Hall of Fame
+        </h1>
+        <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-ink-muted">
+          Les meilleurs échanges du mois
+        </p>
+      </header>
+
       {debats.length === 0 ? (
-        <div className="text-center py-20 text-gray-500">
-          <p className="text-4xl mb-4">🏅</p>
-          <p className="font-bold text-white">Aucun échange en hall of fame</p>
-          <p className="text-sm mt-1">Crée du contenu pour être featured</p>
+        <div className="py-20 text-center">
+          <Trophy aria-hidden="true" className="mx-auto size-8 text-ink-subtle" />
+          <h2 className="mt-4 text-h4 font-semibold text-ink">Aucun échange en hall of fame</h2>
+          <p className="mt-1 text-sm text-ink-muted">Crée du contenu pour être featured</p>
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2">
-          {debats.map((d) => (
+        <div className="grid gap-4 md:grid-cols-2">
+          {debats.map(d => (
             <DebatCard key={d.id} {...d} />
           ))}
         </div>

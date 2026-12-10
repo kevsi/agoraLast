@@ -5,7 +5,6 @@ import Link from "next/link";
 
 interface Zone {
   name: string;
-  emoji: string;
   href: string;
   color: string;
 }

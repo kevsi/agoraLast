@@ -2,27 +2,27 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import SearchModal from '@/components/search/SearchModal';
 import NotificationsPanel from '@/components/notifications/NotificationsPanel';
 import AuthButtons from '@/components/layout/header/AuthButtons';
 import MobileMenu from '@/components/layout/header/MobileMenu';
+import { ChevronDown, Search } from 'lucide-react';
 
 // ── Types ─────────────────────────────────────────────────────────────────
 interface Zone {
   name: string;
-  emoji: string;
   href: string;
   color: string;
 }
 
 // ── Configuration ────────────────────────────────────────────────────────────
 const ZONES: Zone[] = [
-  { name: 'Pulse', emoji: '⚡', href: '/pulse', color: 'bg-zone-pulse' },
-  { name: 'Savoir', emoji: '📚', href: '/savoir', color: 'bg-zone-savoir' },
-  { name: 'Avis', emoji: '💬', href: '/avis', color: 'bg-zone-avis' },
-  { name: 'Place', emoji: '🏪', href: '/place', color: 'bg-zone-place' },
-  { name: 'Forum', emoji: '💭', href: '/forum', color: 'bg-zone-forum' },
+  { name: 'Pulse', href: '/pulse', color: 'bg-zone-pulse' },
+  { name: 'Savoir', href: '/savoir', color: 'bg-zone-savoir' },
+  { name: 'Avis', href: '/avis', color: 'bg-zone-avis' },
+  { name: 'Place', href: '/place', color: 'bg-zone-place' },
+  { name: 'Forum', href: '/forum', color: 'bg-zone-forum' },
 ];
 
 // ── Icônes ─────────────────────────────────────────────────────────────────
@@ -31,11 +31,12 @@ const SearchButton = ({ onClick }: { onClick: () => void }) => (
     onClick={onClick}
     aria-label="Ouvrir la recherche"
     title="Ctrl+K pour chercher"
-    className="flex size-9 items-center justify-center rounded-sm text-ink-subtle transition-colors duration-200 hover:bg-surface-2 hover:text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent group"
+    className="group flex size-9 items-center justify-center rounded-sm text-ink-subtle transition-colors duration-200 hover:bg-surface-2 hover:text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
   >
-    <svg className="w-4 h-4 group-hover:scale-110 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-    </svg>
+    <Search
+      aria-hidden="true"
+      className="size-4 transition-transform duration-200 group-hover:scale-110"
+    />
   </button>
 );
 
@@ -57,9 +58,7 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openZone, setOpenZone] = useState<string | null>(null);
-  const [activeZone, setActiveZone] = useState<string>('Pulse');
-  
-  const router = useRouter();
+
   const pathname = usePathname();
   const headerRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -73,10 +72,8 @@ export default function Header() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  useEffect(() => {
-    const currentZone = ZONES.find(zone => pathname.startsWith(zone.href))?.name || '';
-    setActiveZone(currentZone);
-  }, [pathname]);
+  // État dérivé du chemin : pas de `setState` dans un effet (rendu en cascade inutile).
+  const activeZone = ZONES.find((zone) => pathname.startsWith(zone.href))?.name ?? '';
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -176,26 +173,6 @@ function NavItem({
   onMouseEnter: () => void; 
   onMouseLeave: () => void; 
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
-
-  const handleClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    router.push(zone.href);
-  };
-
-  const ChevronIcon = ({ isOpen }: { isOpen: boolean }) => (
-    <svg
-      className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      strokeWidth={2}
-    >
-      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-    </svg>
-  );
-
   return (
     <div
       key={zone.name}
@@ -214,7 +191,10 @@ function NavItem({
         {isActive && (
           <span className={`size-1.5 rounded-full ${zone.color}`} />
         )}
-        <ChevronIcon isOpen={isOpen} />
+        <ChevronDown
+          aria-hidden="true"
+          className={`size-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+        />
         <span className={`absolute inset-x-3.5 bottom-1 h-[1.5px] origin-left rounded-full ${zone.color} transition-all duration-300 ease-out ${isActive ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"}`} />
       </Link>
 
@@ -240,8 +220,6 @@ function ZoneDropdown({
   onMouseEnter: () => void; 
   onMouseLeave: () => void; 
 }) {
-  const router = useRouter();
-
   const getSubzones = (zoneName: string) => {
     switch (zoneName) {
       case 'Pulse':

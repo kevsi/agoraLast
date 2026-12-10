@@ -23,7 +23,7 @@ export const Avatar: React.FC<AvatarProps> = ({
 }) => {
   return (
     <div
-      className={`relative rounded-full overflow-hidden bg-gray-700 ${
+      className={`relative overflow-hidden rounded-full bg-surface-3 ${
         sizeClasses[size]
       } ${className}`}
       {...rest}
@@ -31,7 +31,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       {src ? (
         <Image src={src} alt={alt} fill sizes="100%" />
       ) : (
-        <span className="flex items-center justify-center text-gray-300">
+        <span className="flex items-center justify-center text-ink-muted">
           {alt.charAt(0).toUpperCase()}
         </span>
       )}

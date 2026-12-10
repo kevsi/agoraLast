@@ -1,9 +1,11 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import { Check, X } from 'lucide-react';
 import { forumAPI } from '@/lib/api';
 import { notFound } from 'next/navigation';
 import CommentSection from '@/components/comments/CommentSection';
 import ShareButton from '@/components/ui/ShareButton';
+import { buttonStyles } from '@/components/ui/button-styles';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -25,13 +27,13 @@ export async function generateMetadata({
     const pourPercent = (debate.pourPercent as number) ?? 50;
     const contre = 100 - pourPercent;
     const votes = (debate.votesCount as number) ?? 0;
-    const desc = `🔥 ${pourPercent}% Pour · ${contre}% Contre — ${votes} participants`;
+    const desc = ` ${pourPercent}% Pour · ${contre}% Contre — ${votes} participants`;
 
     return {
       title: String(debate.title),
       description: desc,
       openGraph: {
-        title: `🔥 Débat : ${debate.title}`,
+        title: ` Débat : ${debate.title}`,
         description: desc,
         images: [
           {
@@ -43,7 +45,7 @@ export async function generateMetadata({
       },
       twitter: {
         card: "summary_large_image",
-        title: `🔥 Débat : ${debate.title}`,
+        title: ` Débat : ${debate.title}`,
         description: desc,
         images: ["/og/og-default-forum.svg"],
       },
@@ -78,116 +80,112 @@ export default async function DebatDetail({ params }: Props) {
   const contrePercent = totalVotes > 0 ? (contreCount / totalVotes) * 100 : 50;
 
   return (
-    <div className="min-h-screen bg-gray-950">
-      {/* Header */}
-      <div className="bg-gray-900/50 backdrop-blur-sm border-b border-white/10 py-8">
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex-1">
-              <h1 className="text-4xl font-black text-white mb-4">{String(debat.title)}</h1>
-              <p className="text-lg text-gray-300 max-w-3xl">{String(debat.description)}</p>
-              <p className="mt-4 text-sm text-gray-400">
-                Par Utilisateur #{debat.authorId as number}
-              </p>
-            </div>
-            <ShareButton
-              type="debat"
-              id={id}
-              title={String(debat.title)}
-              sharesCount={(debat.sharesCount as number) ?? 0}
-              size="md"
-              meta={{ pourPercent, votesCount: totalVotes }}
-            />
+    <div className="space-y-8">
+      {/* En-tête */}
+      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-6">
+        <div className="min-w-0 flex-1">
+          <div className="mb-3 flex items-center gap-2.5">
+            <span aria-hidden="true" className="h-px w-6 bg-accent" />
+            <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-accent">
+              Débat
+            </span>
           </div>
+          <h1 className="text-h1 font-semibold leading-[1.1] text-ink">{String(debat.title)}</h1>
+          <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-ink-muted">
+            {String(debat.description)}
+          </p>
+          <p className="mt-4 text-xs text-ink-subtle">Par Utilisateur #{debat.authorId as number}</p>
         </div>
-      </div>
+        <ShareButton
+          type="debat"
+          id={id}
+          title={String(debat.title)}
+          sharesCount={(debat.sharesCount as number) ?? 0}
+          size="md"
+          meta={{ pourPercent, votesCount: totalVotes }}
+        />
+      </header>
 
-      {/* Split Screen Arène */}
-      <div className="flex min-h-[600px]">
-        {/* Pour Side */}
-        <div className="flex-1 bg-gradient-to-br from-emerald-950/50 to-emerald-900/30 p-8 border-r border-white/10 relative overflow-hidden">
-          <div className="absolute top-4 right-4 flex -space-x-2">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="w-8 h-8 bg-emerald-500/20 border-2 border-emerald-500/30 rounded-full flex items-center justify-center text-xs font-bold text-emerald-400 animate-pulse" style={{ animationDelay: `${i * 200}ms` }}>
-                {String.fromCharCode(65 + i)}
-              </div>
-            ))}
+      {/* Arène Pour / Contre */}
+      <div className="flex flex-col overflow-hidden rounded-md border border-line lg:flex-row">
+        {/* Pour */}
+        <section className="flex flex-1 flex-col gap-6 border-t-2 border-t-zone-place bg-zone-place/10 p-6">
+          <div className="flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-zone-place/15 text-zone-place"
+            >
+              <Check className="size-5" />
+            </span>
+            <h2 className="text-h2 font-semibold leading-none text-zone-place">POUR</h2>
+            <span className="ml-auto text-h3 font-semibold tabular-nums text-zone-place">
+              {pourCount}
+            </span>
           </div>
-          <div className="h-full flex flex-col">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 bg-emerald-500 rounded-full flex items-center justify-center animate-bounce">
-                <span className="text-2xl">✅</span>
-              </div>
-              <h2 className="text-3xl font-black text-emerald-400">POUR</h2>
-              <div className="text-2xl font-bold text-emerald-400 animate-pulse">{pourCount}</div>
-            </div>
-            <div className="flex-1 bg-emerald-500/10 rounded-2xl p-6 border border-emerald-500/20 hover:border-emerald-500/40 transition-all duration-300">
-              <p className="text-emerald-100 text-lg leading-relaxed">
-                Arguments en faveur de cette proposition. Les participants pour cette thèse développent leurs idées ici.
-              </p>
-            </div>
-            <button className="mt-6 bg-emerald-500 hover:bg-emerald-400 text-white font-bold py-3 px-6 rounded-full transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-emerald-500/30 animate-pulse">
-              Voter POUR
-            </button>
+          <div className="flex-1 rounded-md border border-line bg-surface-1 p-6">
+            <p className="text-sm leading-relaxed text-ink-muted">
+              Arguments en faveur de cette proposition. Les participants pour cette thèse
+              développent leurs idées ici.
+            </p>
           </div>
-        </div>
+          <button type="button" className={buttonStyles('primary', 'lg', 'w-full')}>
+            Voter POUR
+          </button>
+        </section>
 
-        {/* Central Vote Bar */}
-        <div className="w-24 bg-gray-900 flex flex-col items-center justify-center border-x border-white/10 relative">
-          <div className="writing-vertical text-white font-bold text-sm mb-4 animate-pulse">VOTES</div>
-          <div className="flex-1 w-6 bg-gray-800 rounded-full relative overflow-hidden shadow-inner">
+        {/* Barre de votes centrale */}
+        <div className="flex flex-col items-center justify-center gap-4 bg-surface-2 p-4 lg:w-24 lg:border-x lg:border-x-line">
+          <span className="text-[0.6875rem] font-semibold tracking-[0.18em] text-ink-subtle">
+            VOTES
+          </span>
+          <div className="relative h-40 w-6 overflow-hidden rounded-full bg-surface-3 lg:h-auto lg:flex-1">
             <div
-              className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-emerald-500 to-emerald-400 transition-all duration-1000 ease-out shadow-lg"
+              className="absolute inset-x-0 bottom-0 bg-zone-place transition-all duration-500 ease-out"
               style={{ height: `${pourPercent}%` }}
             />
             <div
-              className="absolute top-0 left-0 right-0 bg-gradient-to-b from-red-500 to-red-400 transition-all duration-1000 ease-out shadow-lg"
+              className="absolute inset-x-0 top-0 bg-zone-pulse transition-all duration-500 ease-out"
               style={{ height: `${contrePercent}%` }}
             />
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-yellow-400 rounded-full animate-ping"></div>
           </div>
-          <div className="text-xs text-gray-400 mt-4 font-bold animate-pulse">{totalVotes} votes</div>
+          <span className="text-xs font-semibold tabular-nums text-ink-muted">
+            {totalVotes} votes
+          </span>
         </div>
 
-        {/* Contre Side */}
-        <div className="flex-1 bg-gradient-to-br from-red-950/50 to-red-900/30 p-8 border-l border-white/10 relative overflow-hidden">
-          <div className="absolute top-4 left-4 flex -space-x-2">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="w-8 h-8 bg-red-500/20 border-2 border-red-500/30 rounded-full flex items-center justify-center text-xs font-bold text-red-400 animate-pulse" style={{ animationDelay: `${i * 200}ms` }}>
-                {String.fromCharCode(78 + i)}
-              </div>
-            ))}
+        {/* Contre */}
+        <section className="flex flex-1 flex-col gap-6 border-t-2 border-t-zone-pulse bg-zone-pulse/10 p-6">
+          <div className="flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-zone-pulse/15 text-zone-pulse"
+            >
+              <X className="size-5" />
+            </span>
+            <h2 className="text-h2 font-semibold leading-none text-zone-pulse">CONTRE</h2>
+            <span className="ml-auto text-h3 font-semibold tabular-nums text-zone-pulse">
+              {contreCount}
+            </span>
           </div>
-          <div className="h-full flex flex-col">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center animate-bounce">
-                <span className="text-2xl">❌</span>
-              </div>
-              <h2 className="text-3xl font-black text-red-400">CONTRE</h2>
-              <div className="text-2xl font-bold text-red-400 animate-pulse">{contreCount}</div>
-            </div>
-            <div className="flex-1 bg-red-500/10 rounded-2xl p-6 border border-red-500/20 hover:border-red-500/40 transition-all duration-300">
-              <p className="text-red-100 text-lg leading-relaxed">
-                Arguments contre cette proposition. Les opposants développent leurs contre-arguments ici.
-              </p>
-            </div>
-            <button className="mt-6 bg-red-500 hover:bg-red-400 text-white font-bold py-3 px-6 rounded-full transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-red-500/30 animate-pulse">
-              Voter CONTRE
-            </button>
+          <div className="flex-1 rounded-md border border-line bg-surface-1 p-6">
+            <p className="text-sm leading-relaxed text-ink-muted">
+              Arguments contre cette proposition. Les opposants développent leurs contre-arguments
+              ici.
+            </p>
           </div>
-        </div>
+          <button type="button" className={buttonStyles('primary', 'lg', 'w-full')}>
+            Voter CONTRE
+          </button>
+        </section>
       </div>
 
-      {/* Comments Section */}
-      <div className="max-w-6xl mx-auto px-4 py-12">
-        <div className="p-6 bg-gray-900/50 rounded-xl border border-gray-800">
-          <CommentSection 
-            targetId={parseInt(id)}
-            targetType="debat"
-          />
-        </div>
+      {/* Commentaires */}
+      <div className="rounded-md border border-line bg-surface-1 p-6">
+        <CommentSection
+          targetId={parseInt(id)}
+          targetType="debat"
+        />
       </div>
     </div>
   );
 }
-

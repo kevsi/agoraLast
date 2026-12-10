@@ -1,19 +1,39 @@
 import React from 'react';
-import { ChaosCard } from '@/components/cards/ChaosCard';
+import {
+  Dices,
+  Flame,
+  FlameKindling,
+  Lightbulb,
+  Smile,
+  Snowflake,
+  Tornado,
+  TrendingUp,
+  Vote,
+  Zap,
+} from 'lucide-react';
+import { ChaosCard, type ChaosCardProps } from '@/components/cards/ChaosCard';
+import { buttonStyles } from '@/components/ui/button-styles';
+import { cn } from '@/lib/utils';
 import { forumAPI } from '@/lib/api';
-import { Debat } from '@/types/debat';
+
+/** Pastille de filtre : même forme que les puces de `/recherche`. */
+const filterChip =
+  'inline-flex items-center gap-2 rounded-full border border-line bg-surface-2 px-3.5 py-1.5 text-xs font-medium text-ink-muted transition-colors duration-150 hover:border-line-strong hover:text-ink';
+
+/** Pastille de comptage d'une section. */
+const countBadge =
+  'rounded-full border px-2 py-0.5 text-xs font-semibold tabular-nums';
 
 export default async function ChaosBoardPage() {
-  let chaosTopics: any[] = [];
+  let chaosTopics: ChaosCardProps[] = [];
   
   try {
-    const res = await forumAPI.getDebates() as { data: any[]; meta: unknown };
+    const res = await forumAPI.getDebates();
     // Filtrer les débats de catégorie "chaos-board" et ajouter des données simulées
-    chaosTopics = res.data?.filter(d => d.category === 'chaos-board').map((topic, index) => ({
+    chaosTopics = res.data?.filter(d => d.category === 'chaos-board').map((topic, index): ChaosCardProps => ({
       ...topic,
       author: {
         username: `user${index + 1}`,
-        avatar: null,
       },
       heatLevel: Math.floor(Math.random() * 100), // Niveau de chaos aléatoire
       status: index === 0 ? 'voting' : index === 1 ? 'selected' : index < 4 ? 'proposed' : 'rejected',
@@ -27,131 +47,122 @@ export default async function ChaosBoardPage() {
   }
 
   // Trier par niveau de chaos (plus chaud en premier)
-  chaosTopics.sort((a, b) => b.heatLevel - a.heatLevel);
+  chaosTopics.sort((a, b) => (b.heatLevel ?? 0) - (a.heatLevel ?? 0));
 
   const stats = {
     total: chaosTopics.length,
     voting: chaosTopics.filter(t => t.status === 'voting').length,
     selected: chaosTopics.filter(t => t.status === 'selected').length,
-    avgHeat: chaosTopics.length > 0 ? Math.round(chaosTopics.reduce((sum, t) => sum + t.heatLevel, 0) / chaosTopics.length) : 0,
+    avgHeat: chaosTopics.length > 0 ? Math.round(chaosTopics.reduce((sum, t) => sum + (t.heatLevel ?? 0), 0) / chaosTopics.length) : 0,
     totalVotes: chaosTopics.reduce((sum, t) => sum + t.votesCount, 0),
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
-      {/* Header avec ambiance chaotique */}
-      <div className="border-b border-gray-800 bg-gradient-to-r from-gray-900 via-orange-900/20 to-gray-900">
-        <div className="max-w-7xl mx-auto px-4 py-12">
-          <div className="text-center mb-8">
-            <h1 className="text-6xl font-black text-white mb-4 relative">
-              <span className="relative z-10">
-                🌀 <span className="text-orange-400">Chaos Board</span>
-              </span>
-              {/* Effet de chaos */}
-              <div className="absolute inset-0 flex items-center justify-center opacity-20">
-                <span className="text-8xl font-black text-orange-500 animate-pulse">CHAOS</span>
-              </div>
-            </h1>
-            <p className="text-xl text-gray-400 mb-6">
-              Votez pour les sujets les plus chaotiques • Le chaos décide du prochain débat
-            </p>
-            
-            {/* Stats chaotiques */}
-            <div className="flex items-center justify-center gap-8 text-sm flex-wrap">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 bg-orange-400 rounded-full animate-pulse"></span>
-                <span className="text-gray-400">
-                  <span className="text-white font-bold">{stats.total}</span> propositions
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 bg-purple-400 rounded-full"></span>
-                <span className="text-gray-400">
-                  <span className="text-white font-bold">{stats.voting}</span> en vote
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 bg-green-400 rounded-full"></span>
-                <span className="text-gray-400">
-                  <span className="text-white font-bold">{stats.selected}</span> sélectionnés
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 bg-red-400 rounded-full"></span>
-                <span className="text-gray-400">
-                  <span className="text-white font-bold">{stats.avgHeat}%</span> chaos moyen
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 bg-yellow-400 rounded-full"></span>
-                <span className="text-gray-400">
-                  <span className="text-white font-bold">{stats.totalVotes}</span> votes totaux
-                </span>
-              </div>
-            </div>
+    <div className="min-h-screen bg-bg">
+      {/* En-tête */}
+      <section className="border-b border-line bg-surface-1 py-10">
+        <div className="text-center">
+          <h1 className="flex items-center justify-center gap-3 text-h1 font-semibold leading-[1.1] text-ink">
+            <Tornado aria-hidden="true" className="size-8 shrink-0 text-accent" />
+            Chaos Board
+          </h1>
+          <p className="mt-3 text-h4 text-ink-muted">
+            Votez pour les sujets les plus chaotiques • Le chaos décide du prochain débat
+          </p>
+
+          {/* Statistiques */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm">
+            <span className="flex items-center gap-2 text-ink-muted">
+              <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent" />
+              <span className="font-semibold tabular-nums text-ink">{stats.total}</span> propositions
+            </span>
+            <span className="flex items-center gap-2 text-ink-muted">
+              <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-zone-avis" />
+              <span className="font-semibold tabular-nums text-ink">{stats.voting}</span> en vote
+            </span>
+            <span className="flex items-center gap-2 text-ink-muted">
+              <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-zone-place" />
+              <span className="font-semibold tabular-nums text-ink">{stats.selected}</span> sélectionnés
+            </span>
+            <span className="flex items-center gap-2 text-ink-muted">
+              <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-zone-pulse" />
+              <span className="font-semibold tabular-nums text-ink">{stats.avgHeat}%</span> chaos moyen
+            </span>
+            <span className="flex items-center gap-2 text-ink-muted">
+              <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-zone-forum" />
+              <span className="font-semibold tabular-nums text-ink">{stats.totalVotes}</span> votes totaux
+            </span>
           </div>
 
-          {/* Boutons d'action chaotiques */}
-          <div className="flex items-center justify-center gap-4">
-            <button className="px-6 py-3 bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold rounded-xl hover:from-orange-600 hover:to-red-600 transition-all duration-300 hover:scale-105 animate-pulse">
-              🔥 Proposer un sujet chaotique
+          {/* Actions */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <button className={buttonStyles('primary', 'lg')}>
+              <Flame aria-hidden="true" className="size-4" />
+              Proposer un sujet chaotique
             </button>
-            <button className="px-6 py-3 bg-gray-800 text-gray-300 rounded-xl hover:bg-gray-700 transition-all duration-300">
-              🎲 Voir les règles du chaos
+            <button className={buttonStyles('outline', 'lg')}>
+              <Dices aria-hidden="true" className="size-4" />
+              Voir les règles du chaos
             </button>
-            <button className="px-6 py-3 bg-gray-800 text-gray-300 rounded-xl hover:bg-gray-700 transition-all duration-300">
-              📊 Historique du chaos
+            <button className={buttonStyles('outline', 'lg')}>
+              <TrendingUp aria-hidden="true" className="size-4" />
+              Historique du chaos
             </button>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Filtres par niveau de chaos */}
-      <div className="border-b border-gray-800 bg-gray-900/50">
-        <div className="max-w-7xl mx-auto px-4 py-6">
-          <div className="flex items-center justify-center gap-4 flex-wrap">
-            <span className="text-gray-400 text-sm font-medium">Filtrer par chaos:</span>
-            <button className="px-4 py-2 bg-gradient-to-r from-red-500 to-orange-500 text-white rounded-lg hover:from-red-600 hover:to-orange-600 transition-all duration-300">
-              🔥 Extrême (80-100%)
-            </button>
-            <button className="px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors">
-              🌶️ Élevé (60-80%)
-            </button>
-            <button className="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors">
-              ⚡ Modéré (40-60%)
-            </button>
-            <button className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
-              😌 Calme (20-40%)
-            </button>
-            <button className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
-              � Glacial (0-20%)
-            </button>
-            <button className="px-4 py-2 bg-gray-800 text-gray-300 rounded-lg hover:bg-gray-700 transition-colors">
-              Tout afficher
-            </button>
-          </div>
+      <section className="border-b border-line bg-bg py-4">
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <span className="text-xs font-medium text-ink-subtle">Filtrer par chaos:</span>
+          <button className={filterChip}>
+            <Flame aria-hidden="true" className="size-3.5 text-zone-pulse" />
+            Extrême (80-100%)
+          </button>
+          <button className={filterChip}>
+            <FlameKindling aria-hidden="true" className="size-3.5 text-zone-forum" />
+            Élevé (60-80%)
+          </button>
+          <button className={filterChip}>
+            <Zap aria-hidden="true" className="size-3.5 text-accent" />
+            Modéré (40-60%)
+          </button>
+          <button className={filterChip}>
+            <Smile aria-hidden="true" className="size-3.5 text-zone-place" />
+            Calme (20-40%)
+          </button>
+          <button className={filterChip}>
+            <Snowflake aria-hidden="true" className="size-3.5 text-zone-savoir" />
+            Glacial (0-20%)
+          </button>
+          <button className={filterChip}>Tout afficher</button>
         </div>
-      </div>
+      </section>
 
       {/* Contenu principal */}
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="py-8">
         {chaosTopics.length === 0 ? (
-          <div className="text-center py-20">
-            <div className="text-6xl mb-4 animate-bounce">🌀</div>
-            <h3 className="text-2xl font-bold text-white mb-2">Le chaos est vide</h3>
-            <p className="text-gray-400 mb-6">Proposez le premier sujet chaotique !</p>
-            <button className="px-6 py-3 bg-gradient-to-r from-orange-500 to-red-500 text-white font-semibold rounded-xl hover:from-orange-600 hover:to-red-600 transition-all duration-300 hover:scale-105">
-              🎲 Lancer le chaos
+          <div className="rounded-md border border-dashed border-line py-20 text-center">
+            <Tornado aria-hidden="true" className="mx-auto size-8 text-ink-subtle" />
+            <h2 className="mt-4 text-h4 font-semibold text-ink">Le chaos est vide</h2>
+            <p className="mt-1 text-sm text-ink-muted">Proposez le premier sujet chaotique !</p>
+            <button className={buttonStyles('primary', 'lg', 'mt-6')}>
+              <Dices aria-hidden="true" className="size-4" />
+              Lancer le chaos
             </button>
           </div>
         ) : (
-          <div className="space-y-8">
+          <div className="space-y-10">
             {/* Sujets en vote */}
             {chaosTopics.filter(t => t.status === 'voting').length > 0 && (
-              <div>
-                <div className="flex items-center gap-2 mb-6">
-                  <h2 className="text-2xl font-bold text-white">🔥 Sujets en vote</h2>
-                  <span className="px-2 py-1 bg-purple-500/20 text-purple-400 rounded-full text-xs animate-pulse">
+              <section>
+                <div className="mb-5 flex items-center gap-2.5">
+                  <h2 className="flex items-center gap-2 text-h3 font-semibold text-ink">
+                    <Vote aria-hidden="true" className="size-4 text-zone-avis" />
+                    Sujets en vote
+                  </h2>
+                  <span className={cn(countBadge, 'border-zone-avis/30 bg-zone-avis/10 text-zone-avis')}>
                     {chaosTopics.filter(t => t.status === 'voting').length}
                   </span>
                 </div>
@@ -160,57 +171,62 @@ export default async function ChaosBoardPage() {
                     <ChaosCard key={topic.id} {...topic} />
                   ))}
                 </div>
-              </div>
+              </section>
             )}
 
             {/* Sujets les plus chauds */}
-            {chaosTopics.filter(t => t.heatLevel >= 60).length > 0 && (
-              <div>
-                <div className="flex items-center gap-2 mb-6">
-                  <h2 className="text-2xl font-bold text-white">🌶️ Sujets les plus chauds</h2>
-                  <span className="px-2 py-1 bg-red-500/20 text-red-400 rounded-full text-xs">
-                    {chaosTopics.filter(t => t.heatLevel >= 60).length}
+            {chaosTopics.filter(t => (t.heatLevel ?? 0) >= 60).length > 0 && (
+              <section>
+                <div className="mb-5 flex items-center gap-2.5">
+                  <h2 className="flex items-center gap-2 text-h3 font-semibold text-ink">
+                    <Flame aria-hidden="true" className="size-4 text-zone-pulse" />
+                    Sujets les plus chauds
+                  </h2>
+                  <span className={cn(countBadge, 'border-zone-pulse/30 bg-zone-pulse/10 text-zone-pulse')}>
+                    {chaosTopics.filter(t => (t.heatLevel ?? 0) >= 60).length}
                   </span>
                 </div>
                 <div className="grid gap-6 lg:grid-cols-2">
-                  {chaosTopics.filter(t => t.heatLevel >= 60 && t.status !== 'voting').map((topic) => (
+                  {chaosTopics.filter(t => (t.heatLevel ?? 0) >= 60 && t.status !== 'voting').map((topic) => (
                     <ChaosCard key={topic.id} {...topic} />
                   ))}
                 </div>
-              </div>
+              </section>
             )}
 
             {/* Autres propositions */}
-            {chaosTopics.filter(t => t.heatLevel < 60 && t.status !== 'voting').length > 0 && (
-              <div>
-                <div className="flex items-center gap-2 mb-6">
-                  <h2 className="text-2xl font-bold text-white">💭 Autres propositions</h2>
-                  <span className="px-2 py-1 bg-gray-500/20 text-gray-400 rounded-full text-xs">
-                    {chaosTopics.filter(t => t.heatLevel < 60 && t.status !== 'voting').length}
+            {chaosTopics.filter(t => (t.heatLevel ?? 0) < 60 && t.status !== 'voting').length > 0 && (
+              <section>
+                <div className="mb-5 flex items-center gap-2.5">
+                  <h2 className="flex items-center gap-2 text-h3 font-semibold text-ink">
+                    <Lightbulb aria-hidden="true" className="size-4 text-ink-subtle" />
+                    Autres propositions
+                  </h2>
+                  <span className={cn(countBadge, 'border-line bg-surface-2 text-ink-muted')}>
+                    {chaosTopics.filter(t => (t.heatLevel ?? 0) < 60 && t.status !== 'voting').length}
                   </span>
                 </div>
                 <div className="grid gap-6 lg:grid-cols-2">
-                  {chaosTopics.filter(t => t.heatLevel < 60 && t.status !== 'voting').map((topic) => (
+                  {chaosTopics.filter(t => (t.heatLevel ?? 0) < 60 && t.status !== 'voting').map((topic) => (
                     <ChaosCard key={topic.id} {...topic} />
                   ))}
                 </div>
-              </div>
+              </section>
             )}
           </div>
         )}
       </div>
 
-      {/* Footer chaotique */}
-      <div className="border-t border-gray-800 bg-gray-900/50 mt-12">
-        <div className="max-w-7xl mx-auto px-4 py-8">
-          <div className="text-center">
-            <p className="text-gray-400 mb-4">
-              🌀 Le Chaos Board est alimenté par la communauté d'Agora
-            </p>
-            <p className="text-gray-500 text-sm">
-              Les sujets les plus chaotiques sont sélectionnés chaque semaine pour devenir des débats officiels
-            </p>
-          </div>
+      {/* Pied de page */}
+      <div className="mt-12 border-t border-line bg-surface-1 py-8">
+        <div className="text-center">
+          <p className="flex items-center justify-center gap-2 text-ink-muted">
+            <Tornado aria-hidden="true" className="size-4 text-accent" />
+            {"Le Chaos Board est alimenté par la communauté d'Agora"}
+          </p>
+          <p className="mt-3 text-xs text-ink-subtle">
+            Les sujets les plus chaotiques sont sélectionnés chaque semaine pour devenir des débats officiels
+          </p>
         </div>
       </div>
     </div>

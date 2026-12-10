@@ -58,6 +58,7 @@ occurrence, et capture Playwright de `/` sans défaut de contraste, de focus ni 
 | Cartes partagées | `SharePanel`, `HallOfFameCard`, `ChaosCard` sur les tokens | Terminado | F5 |
 | Explorateur d'articles | `/articles` : en-tête `h1`, filtres, grille, pagination | Terminado | F6 |
 | Recherche | `/recherche` : formulaire, historique, 4 sections de résultats sur données réelles | Terminado | F7 |
+| Tokenisation complète | Tout le front servi : 0 palette / 0 hex / 0 SVG, 16 routes vérifiées | Terminado | F8 |
 
 ## Arquitectura y seguridad
 
@@ -443,4 +444,80 @@ colonne flex sans `min-w-0`.
   à 380 : `overflow = 0`.
 - 2026-12-10 : erreurs console après défilement complet = les 5 `404` de préchargement du pied de
   page (dette connue, cf. correction du registro F6), pas cette page.
+
+---
+
+## F8 — Tokenisation complète du front (toutes les pages restantes)
+
+**Objectif** : porter à **zéro** le nombre de classes de palette, de couleurs hex et de SVG inline
+dans le front servi, sans inventer de données ni casser les parcours existants.
+
+### Descripción
+Il restait 935 classes de palette sur 83 fichiers après F7. Le travail a été réparti en lots
+fichiers disjoints : primitives UI et reputation, cartes et composants d'accueil, pages
+`forum`/`profil`, pages de section (`pulse`/`place`/`savoir`/`avis`), authentification et composants
+`avis`/annonces/éditeur. Cinq sous-agents ont écrit une partie des fichiers puis ont été interrompus
+par l'épuisement de leur quota de modèles gratuits : l'état réel a été **mesuré sur le disque**
+(comptage palette/hex/SVG/emoji + `tsc` + `eslint`) avant de reprendre la main, pas supposé d'après
+leurs comptes rendus.
+
+### Criterios de aceptación
+- **0 classe de palette, 0 hex, 0 `<svg>` inline** dans le front servi → script de comptage :
+  **0 / 0 / 0** (le seul fichier encore signalé est `AvisChoicesConfig.tsx` pour 8 emoji,
+  valeur envoyée à l'API comme libellé de sondage, pas une icône d'interface)
+- `tsc --noEmit` = **0 erreur**, `next build` vert
+- `eslint` = **0 problème** sur les fichiers UI touchés (les erreurs restantes sont dans
+  `hooks/`, `context/`, `lib/` et la copie admin non servie — code de production hors lot)
+- 16 routes servies à **200**, `h1` présent sur chacune, couleur `rgb(244, 239, 230)` (`--ink`),
+  zéro débordement à 1440 **et** 380, zéro entité HTML visible, zéro emoji rendu → Playwright
+- Hall of Fame branché sur l'API : le vrai titre « L'Afrique concentre… » et son lien
+  `/pulse/<slug>` sont présents ; les cinq contenus codés en dur (`techmaster`, `MacBook Pro M3`,
+  `15420` vues…) ont disparu → Playwright
+- Aucune requête vouée au 404 : `/api/articles/:id/difficulty` (mauvais hôte) corrigé vers
+  `${NEXT_PUBLIC_API_URL}/articles/:id/difficulty` (**200** mesuré) ; les avis d'annonce, sans
+  endpoint dans l'API, affichent un état explicite au lieu d'un formulaire mort
+- Code mort supprimé : `config/navigation.ts`, `components/layout/MobileMenu.tsx`,
+  `header/{NavItem,ZoneDropdown}.tsx`, `app/forum/[id]/arena.tsx` (aucun import, aucune route,
+  données simulées) → 41 classes de palette en moins, `tsc` toujours vert
+
+### Pasos
+1. (fait) Primitives `Button`, `Badge`, `Input`, `Avatar`, `Modal`, `Toast`, `ToastContainer`,
+   `Tooltip`, `Skeleton`, `EmptyState`, `ErrorState`, `ImageUploader` sur les tokens ;
+   `ScoreBadge`/`UserBadges`/`UseBadges` passent des dégradés + emoji aux pastilles + `lucide-react`.
+2. (fait) Cartes `ArenaCard`, `ArticleCard`, `ArticleCardLarge`, `AvisCard`, `DebatCard`,
+   `TutoCard`, `AnnonceCard` et composants d'accueil, sans dégradé ni ombre néon.
+3. (fait) Pages `forum`, `profil`, `pulse`, `place`, `savoir`, `avis`, `dossiers`, `auth`,
+   `chaos-board` et `hall-of-fame` : un `h1` par page, sections en `h2`, boutons sur `buttonStyles`.
+4. (fait) `HallOfFamePage` réécrite sur `hallOfFameAPI` (projection déclarée dans `lib/api.ts`),
+   `topArticles`/`topUsers` réels, état vide explicite, plus de chiffres inventés.
+5. (fait) Contrats d'API vérifiés au curl avant correction : `/articles/:id/difficulty` = 200,
+   `/annonces/:id/reviews` = 404 (aucun contrôleur) ; `notificationsAPI` lit `status` (table réelle)
+   et `isRead` (type déclaré).
+6. (fait) Dead code du front retiré ; la copie **non suivie et non servie** `agora/src/**`
+   (16 fichiers, ~250 hex, `/admin` = 404 sur le front) est laissée intacte — suppression à décider
+   par l'utilisateur, rien ne l'importe.
+7. (fait) Vérification Playwright de 16 routes à 1440 et 9 à 380, captures relues.
+
+### Archivos tocados
+75 fichiers sous `agora/` (voir `git show --stat` du commit) : `app/**`, `components/**`,
+`config/navigation.ts` (supprimé), `lib/api.ts`, plus 5 fichiers supprimés listés ci-dessus.
+
+### Registro de avance
+- 2026-12-10 : front à **0 palette / 0 hex / 0 SVG inline**, `tsc` = 0, `next build` vert.
+  16 routes à 200, `overflow = 0` aux deux largeurs, `h1` tokenisé partout (ajout sur
+  `/auth/login` et `/auth/register`, qui n'en avaient aucun), 0 entité HTML et 0 emoji rendu
+  (hors libellés de sondage envoyés à l'API).
+- 2026-12-10 : cinq sous-agents interrompus par le quota gratuit → leurs fichiers ont été
+  **mesurés puis complétés** à la main ; le compte rendu des agents n'a servi d'aucune preuve.
+  Deux erreurs `tsc` laissées par leurs réécritures (`heatLevel` optionnel, `Confrontation`
+  appelée avec une prop inexistante) corrigées avant le build.
+- 2026-12-10 : `hall-of-fame` était une maquette avec cinq contenus et des compteurs inventés ;
+  elle affiche maintenant uniquement les données réelles de `/hall-of-fame` (5 articles, 1 membre),
+  et l'état vide est explicite quand l'API ne renvoie rien.
+- 2026-12-10 : deux requêtes mortes corrigées/supprimées ; le seul résidu console des parcours
+  vérifiés est une image externe `pbs.twimg.com` en 404 (hôte amont, `onError` déjà en place) et
+  les 5 liens de pied de page sans route (dette connue depuis F6).
+- 2026-12-10 : hors périmètre et non traité — `agora-admin` (app Vite séparée, 480 hex, port 4173),
+  `agora/src/**` (copie d'admin non suivie, non servie, ~250 hex), et 10 erreurs `eslint`
+  préexistantes dans `hooks/`, `context/`, `lib/` (code de production, à traiter par un lot code).
 

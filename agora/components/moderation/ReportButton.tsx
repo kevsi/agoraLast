@@ -16,7 +16,7 @@ export const ReportButton: React.FC<ReportButtonProps> = ({ small }) => {
   return (
     <button
       onClick={handleClick}
-      className={`text-xs text-red-400 hover:text-red-200 transition-colors ${
+      className={`text-xs text-zone-pulse transition-colors duration-150 hover:text-ink ${
         small ? '' : 'px-2 py-1'
       }`}
       disabled={reported}

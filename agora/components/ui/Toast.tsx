@@ -23,7 +23,7 @@ export const Toast: React.FC<ToastProps> = ({
       setProgress(remaining);
       if (remaining <= 0) {
         clearInterval(interval);
-        onClose && onClose();
+        onClose?.();
       }
     }, 50);
 
@@ -31,12 +31,12 @@ export const Toast: React.FC<ToastProps> = ({
   }, [duration, onClose]);
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 animate-slide-up">
-      <div className="bg-gray-800/90 backdrop-blur-sm text-white px-6 py-4 rounded-2xl shadow-2xl border border-white/10 min-w-[300px] relative overflow-hidden">
+    <div className="fixed bottom-4 right-4 z-50">
+      <div className="relative min-w-[300px] overflow-hidden rounded-md border border-line bg-surface-2/95 px-6 py-4 text-ink shadow-lg backdrop-blur-sm">
         <p className="font-medium">{message}</p>
-        <div className="absolute bottom-0 left-0 right-0 h-1 bg-gray-700">
+        <div className="absolute bottom-0 left-0 right-0 h-1 bg-surface-3">
           <div
-            className="h-full bg-yellow-400 transition-all duration-50 ease-linear"
+            className="h-full bg-accent transition-all duration-100 ease-linear"
             style={{ width: `${progress}%` }}
           />
         </div>

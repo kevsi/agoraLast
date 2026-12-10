@@ -35,7 +35,7 @@ export async function generateMetadata({
       title: tuto.title,
       description: desc || tuto.title,
       openGraph: {
-        title: `📚 ${tuto.title}`,
+        title: ` ${tuto.title}`,
         description: `Tutoriel ${diff}${readTime} — ${
           tuto.excerpt?.slice(0, 100) ?? ""
         }`,
@@ -49,7 +49,7 @@ export async function generateMetadata({
       },
       twitter: {
         card: "summary_large_image",
-        title: `📚 ${tuto.title}`,
+        title: ` ${tuto.title}`,
         description: desc || tuto.title,
         images: [tuto.coverImage ?? "/og/og-default-savoir.svg"],
       },
@@ -78,9 +78,9 @@ export default async function TutoDetail({ params }: Props) {
   
   return (
     <div className="max-w-4xl mx-auto py-8 px-4">
-      <article className="prose lg:prose-xl dark:prose-invert">
-        <div className="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-800">
-          <div className="flex items-center gap-3 text-sm text-gray-500">
+      <article>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
+          <div className="flex items-center gap-3 text-xs text-ink-subtle">
             <span>{new Date(article.createdAt).toLocaleDateString('fr-FR')}</span>
             {article.readTime && <><span>•</span><span>{article.readTime} min</span></>}
           </div>
@@ -96,7 +96,7 @@ export default async function TutoDetail({ params }: Props) {
           />
         </div>
 
-        <h1 className="text-3xl font-bold text-white mb-6">{article.title}</h1>
+        <h1 className="mb-6 text-h1 font-semibold leading-[1.1] text-ink">{article.title}</h1>
 
         {/* Difficulty Vote - Niveau de difficulté */}
         <div className="mb-6">
@@ -108,7 +108,7 @@ export default async function TutoDetail({ params }: Props) {
         </div>
 
         {/* Comments Section */}
-        <div className="mt-12 p-6 bg-gray-900/50 rounded-xl border border-gray-800">
+        <div className="mt-12 rounded-md border border-line bg-surface-1 p-6">
           <CommentSection 
             targetId={article.id}
             targetType="article"

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { avisAPI } from '@/lib/api';
+import { cn } from '@/lib/utils';
 
 interface AvisChoicesConfigProps {
   articleId: number;
@@ -12,6 +13,8 @@ interface AvisChoicesConfigProps {
 type Template = 'film' | 'produit' | 'opinion';
 type Duration = '24h' | '48h' | '72h' | '7j';
 
+type TemplateChoice = { label: string; emoji: string; color: string };
+
 const DURATION_MAP: Record<Duration, number> = {
   '24h': 24 * 60 * 60 * 1000,
   '48h': 48 * 60 * 60 * 1000,
@@ -19,24 +22,42 @@ const DURATION_MAP: Record<Duration, number> = {
   '7j': 7 * 24 * 60 * 60 * 1000,
 };
 
-const TEMPLATES = {
+/**
+ * L'API attend une chaîne `color` par choix (colonne NOT NULL) : on y envoie la classe de jauge
+ * du design system plutôt qu'un hex, pour qu'aucune couleur hors thème ne circule ni ne soit
+ * stockée. L'affichage de la jauge est de toute façon porté par les tokens (cf. `AvisChoices`).
+ */
+const CHOICE_BAR = 'bg-accent/20';
+
+const TEMPLATES: Record<Template, TemplateChoice[]> = {
   film: [
-    { label: "À voir", emoji: "🍿", color: "#FF6B6B" },
-    { label: "Moyen", emoji: "😐", color: "#FFD93D" },
-    { label: "À éviter", emoji: "👎", color: "#6BCB77" },
+    { label: "À voir", emoji: "🍿", color: CHOICE_BAR },
+    { label: "Moyen", emoji: "😐", color: CHOICE_BAR },
+    { label: "À éviter", emoji: "👎", color: CHOICE_BAR },
   ],
   produit: [
-    { label: "Excellent", emoji: "⭐", color: "#4ECDC4" },
-    { label: "Convenable", emoji: "👍", color: "#FFE66D" },
-    { label: "Décevant", emoji: "❌", color: "#FF6B6B" },
+    { label: "Excellent", emoji: "⭐", color: CHOICE_BAR },
+    { label: "Convenable", emoji: "👍", color: CHOICE_BAR },
+    { label: "Décevant", emoji: "❌", color: CHOICE_BAR },
   ],
   opinion: [
-    { label: "D'accord", emoji: "👍", color: "#51CF66" },
-    { label: "Pas d'accord", emoji: "👎", color: "#FF6B6B" },
-    { label: "Nuancé", emoji: "🤔", color: "#FFD93D" },
-    { label: "Sans opinion", emoji: "🤷", color: "#95A5A6" },
+    { label: "D'accord", emoji: "👍", color: CHOICE_BAR },
+    { label: "Pas d'accord", emoji: "👎", color: CHOICE_BAR },
+    { label: "Nuancé", emoji: "🤔", color: CHOICE_BAR },
+    { label: "Sans opinion", emoji: "🤷", color: CHOICE_BAR },
   ],
 };
+
+const fieldClass =
+  'w-full rounded-sm border border-line bg-surface-2 px-4 py-2 text-ink placeholder:text-ink-subtle transition-colors duration-150 focus:border-accent focus:outline-none';
+
+const optionClass = (isSelected: boolean) =>
+  cn(
+    'rounded-sm border p-3 text-sm transition-colors duration-150',
+    isSelected
+      ? 'border-accent bg-accent/10 font-semibold text-accent'
+      : 'border-line bg-surface-2 text-ink-muted hover:border-line-strong hover:text-ink',
+  );
 
 export const AvisChoicesConfig: React.FC<AvisChoicesConfigProps> = ({
   articleId,
@@ -57,12 +78,12 @@ export const AvisChoicesConfig: React.FC<AvisChoicesConfigProps> = ({
 
     try {
       const deadline = new Date(Date.now() + DURATION_MAP[duration]);
-      const choices = TEMPLATES[template] as Array<{ label: string; emoji: string; color: string }>;
+      const choices = TEMPLATES[template];
 
       await avisAPI.createChoices(articleId, {
         label,
         deadline: deadline.toISOString(),
-        choices: choices.map((c: any) => ({
+        choices: choices.map((c) => ({
           label: c.label,
           emoji: c.emoji,
           color: c.color,
@@ -79,43 +100,40 @@ export const AvisChoicesConfig: React.FC<AvisChoicesConfigProps> = ({
     }
   };
 
-  const selectedTemplate = TEMPLATES[template];
-
   return (
-    <div className="bg-gray-900/50 rounded-xl border border-gray-800 p-6 space-y-6">
-      <h3 className="text-xl font-bold text-white">Activer les choix (Avis)</h3>
+    <div className="space-y-6 rounded-lg border border-line bg-surface-1 p-6">
+      <h3 className="text-h4 font-semibold text-ink">Activer les choix (Avis)</h3>
 
       {/* Question Label */}
       <div>
-        <label className="block text-sm font-semibold text-gray-300 mb-2">
+        <label htmlFor="avis-choices-label" className="mb-2 block text-sm font-semibold text-ink-muted">
           Question pour tes lecteurs
         </label>
         <input
+          id="avis-choices-label"
           type="text"
           value={label}
           onChange={(e) => setLabel(e.target.value)}
           placeholder="Ex: Que penses-tu de cet article?"
           maxLength={100}
-          className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 transition-colors"
+          className={fieldClass}
         />
-        <p className="text-xs text-gray-400 mt-1">{label.length}/100</p>
+        <p className="mt-1 text-xs text-ink-subtle">{label.length}/100</p>
       </div>
 
       {/* Template Selection */}
       <div>
-        <label className="block text-sm font-semibold text-gray-300 mb-3">
+        <span className="mb-3 block text-sm font-semibold text-ink-muted">
           Modèle de sondage
-        </label>
+        </span>
         <div className="grid grid-cols-2 gap-2">
           {(Object.keys(TEMPLATES) as Template[]).map((t) => (
             <button
               key={t}
+              type="button"
               onClick={() => setTemplate(t)}
-              className={`p-3 rounded-lg transition-all ${
-                template === t
-                  ? 'bg-yellow-400 text-gray-950 font-bold'
-                  : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-              }`}
+              aria-pressed={template === t}
+              className={optionClass(template === t)}
             >
               {t.charAt(0).toUpperCase() + t.slice(1)}
             </button>
@@ -125,19 +143,17 @@ export const AvisChoicesConfig: React.FC<AvisChoicesConfigProps> = ({
 
       {/* Duration Selection */}
       <div>
-        <label className="block text-sm font-semibold text-gray-300 mb-3">
+        <span className="mb-3 block text-sm font-semibold text-ink-muted">
           Durée du vote
-        </label>
+        </span>
         <div className="grid grid-cols-4 gap-2">
           {(Object.keys(DURATION_MAP) as Duration[]).map((d) => (
             <button
               key={d}
+              type="button"
               onClick={() => setDuration(d)}
-              className={`p-2 rounded-lg transition-all text-sm ${
-                duration === d
-                  ? 'bg-yellow-400 text-gray-950 font-bold'
-                  : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-              }`}
+              aria-pressed={duration === d}
+              className={optionClass(duration === d)}
             >
               {d}
             </button>
@@ -147,21 +163,17 @@ export const AvisChoicesConfig: React.FC<AvisChoicesConfigProps> = ({
 
       {/* Preview */}
       <div>
-        <label className="block text-sm font-semibold text-gray-300 mb-3">
+        <span className="mb-3 block text-sm font-semibold text-ink-muted">
           Aperçu des choix
-        </label>
+        </span>
         <div className="space-y-2">
-          {(TEMPLATES[template] as Array<{ label: string; emoji: string; color: string }>).map((choice: any, idx: number) => (
+          {TEMPLATES[template].map((choice, idx) => (
             <div
               key={idx}
-              className="bg-gray-800 rounded-lg p-3 flex items-center gap-3 border border-gray-700"
+              className="flex items-center gap-3 rounded-sm border border-line bg-surface-2 p-3"
             >
-              <span className="text-2xl">{choice.emoji}</span>
-              <span className="text-gray-300 font-medium">{choice.label}</span>
-              <div
-                className="w-4 h-4 rounded-full ml-auto border border-gray-600"
-                style={{ backgroundColor: choice.color }}
-              />
+              <span aria-hidden="true" className="text-2xl">{choice.emoji}</span>
+              <span className="font-medium text-ink-muted">{choice.label}</span>
             </div>
           ))}
         </div>
@@ -169,7 +181,10 @@ export const AvisChoicesConfig: React.FC<AvisChoicesConfigProps> = ({
 
       {/* Error Message */}
       {error && (
-        <div className="bg-red-900/30 border border-red-500/50 rounded-lg p-3 text-red-300 text-sm">
+        <div
+          role="alert"
+          className="rounded-sm border border-zone-pulse/30 bg-zone-pulse/10 p-3 text-sm text-zone-pulse"
+        >
           {error}
         </div>
       )}
@@ -177,16 +192,21 @@ export const AvisChoicesConfig: React.FC<AvisChoicesConfigProps> = ({
       {/* Actions */}
       <div className="flex gap-3 pt-4">
         <button
+          type="button"
           onClick={handleCreate}
           disabled={loading}
-          className="flex-1 bg-yellow-400 hover:not-disabled:bg-yellow-300 disabled:opacity-50 text-gray-950 font-bold py-2 px-4 rounded-lg transition-all hover:not-disabled:translate-y-[-1px]"
+          className={cn(
+            'flex-1 rounded-sm bg-accent px-4 py-2 font-semibold text-accent-ink transition-colors duration-150',
+            'hover:bg-accent/90 disabled:pointer-events-none disabled:opacity-45',
+          )}
         >
           {loading ? 'Création...' : 'Créer les choix'}
         </button>
         {onClose && (
           <button
+            type="button"
             onClick={onClose}
-            className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 font-medium rounded-lg transition-colors"
+            className="rounded-sm border border-line bg-surface-2 px-4 py-2 font-medium text-ink-muted transition-colors duration-150 hover:border-line-strong hover:text-ink"
           >
             Annuler
           </button>

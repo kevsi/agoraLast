@@ -1,6 +1,16 @@
 'use client';
 
+import type { LucideIcon } from 'lucide-react';
+import { SearchX } from 'lucide-react';
+import { buttonStyles } from './button-styles';
+
 interface EmptyStateProps {
+  /** Icône du thème. Le thème n'utilise pas d'emoji. */
+  icon?: LucideIcon;
+  /**
+   * @deprecated Le design system n'utilise plus d'emoji comme icône : la prop est acceptée
+   * pour ne casser aucun appelant, mais ignorée à l'affichage.
+   */
   emoji?: string;
   title: string;
   subtitle?: string;
@@ -9,22 +19,19 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({
-  emoji = '🔍',
+  icon: Icon = SearchX,
   title,
   subtitle,
   ctaLabel,
   ctaHref,
 }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 px-4">
-      <div className="text-6xl mb-6">{emoji}</div>
-      <h2 className="text-2xl font-bold text-white mb-2">{title}</h2>
-      {subtitle && <p className="text-[#888] text-center max-w-md mb-6">{subtitle}</p>}
+    <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
+      <Icon aria-hidden="true" className="mb-6 size-10 text-ink-subtle" />
+      <h2 className="mb-2 text-h3 font-semibold text-ink">{title}</h2>
+      {subtitle && <p className="mb-6 max-w-md text-sm text-ink-muted">{subtitle}</p>}
       {ctaLabel && ctaHref && (
-        <a
-          href={ctaHref}
-          className="bg-yellow-400 text-[#030305] font-bold px-6 py-3 rounded-lg hover:translate-y-[-2px] transition-transform"
-        >
+        <a href={ctaHref} className={buttonStyles('primary', 'md')}>
           {ctaLabel}
         </a>
       )}

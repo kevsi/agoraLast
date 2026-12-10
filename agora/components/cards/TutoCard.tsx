@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { BookOpen } from 'lucide-react';
 
 export interface TutoCardProps {
   title: string;
@@ -17,28 +18,29 @@ export const TutoCard: React.FC<TutoCardProps> = ({
   return (
     <Link
       href={`/savoir/${slug}`}
-      className="block bg-gray-800 rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl hover:shadow-blue-500/30 hover:translate-y-[-8px] transition-all duration-500 group data-[zone=savoir]:hover:shadow-blue-500/40"
+      className="group relative block overflow-hidden rounded-md border border-line bg-surface-1 transition-colors duration-200 ease-out hover:border-line-strong"
       data-zone="savoir"
     >
       {image && (
-        <div className="h-40 w-full relative overflow-hidden">
-          <img src={image} alt={title} className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-          <div className="absolute top-3 left-3 bg-blue-500 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 group-hover:scale-110 transition-transform">
-            <span className="text-sm group-hover:animate-bounce">📚</span>
+        <div className="relative h-40 w-full overflow-hidden bg-surface-2">
+          {/* eslint-disable-next-line @next/next/no-img-element -- visuel distant de carte : l'optimiseur n'apporte rien ici */}
+          <img src={image} alt={title} className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" />
+          <div className="absolute inset-0 bg-gradient-to-t from-bg/60 via-transparent to-transparent" />
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-zone-savoir px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-bg">
+            <BookOpen aria-hidden="true" className="size-3" />
             Savoir
-          </div>
+          </span>
         </div>
       )}
-      <div className="p-6 relative">
-        <h3 className="text-xl font-black text-white mb-4 leading-tight">{title}</h3>
-        <div className="h-3 w-full bg-gray-700 rounded-full overflow-hidden">
+      <div className="relative p-6">
+        <h3 className="mb-4 text-h4 font-semibold leading-snug text-ink">{title}</h3>
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
           <div
-            className="h-full bg-blue-500 transition-all duration-500 group-hover:bg-blue-400"
+            className="h-full rounded-full bg-zone-savoir transition-[width] duration-500 ease-out"
             style={{ width: `${progress}%` }}
           />
         </div>
-        <div className="absolute bottom-0 left-6 right-6 h-0.5 bg-blue-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
+        <div className="absolute bottom-0 left-6 right-6 h-0.5 origin-left scale-x-0 rounded-full bg-zone-savoir transition-transform duration-500 group-hover:scale-x-100" />
       </div>
     </Link>
   );

@@ -9,7 +9,7 @@ export const Tooltip: React.FC<TooltipProps> = ({ text, children }) => {
   return (
     <div className="relative group inline-block">
       {children}
-      <div className="absolute bottom-full mb-2 hidden group-hover:block bg-gray-800 text-white text-xs rounded py-1 px-2 whitespace-no-wrap z-10">
+      <div className="absolute bottom-full z-10 mb-2 hidden whitespace-nowrap rounded-xs border border-line bg-surface-2 px-2 py-1 text-xs text-ink group-hover:block">
         {text}
       </div>
     </div>

@@ -41,12 +41,12 @@ export const Input: React.FC<InputProps> = ({
   return (
     <div className={`relative ${className}`}>
       <input
-        className={`w-full px-4 py-3 bg-gray-800/50 backdrop-blur-sm border-2 rounded-xl placeholder-transparent text-white focus:outline-none focus:ring-0 focus:border-yellow-400 shadow-sm transition-all duration-300 ${
+        className={`w-full rounded-sm border bg-surface-2 px-4 py-3 text-ink placeholder-transparent transition-colors duration-200 focus:border-accent focus:outline-none ${
           isFocused
-            ? 'border-yellow-400 shadow-lg shadow-yellow-400/20'
+            ? 'border-accent'
             : error
-            ? 'border-red-500'
-            : 'border-gray-600/50 hover:border-gray-500'
+            ? 'border-zone-pulse'
+            : 'border-line hover:border-line-strong'
         }`}
         onFocus={handleFocus}
         onBlur={handleBlur}
@@ -58,17 +58,17 @@ export const Input: React.FC<InputProps> = ({
       {label && (
         <label
           htmlFor={rest.id}
-          className={`absolute left-4 transition-all duration-300 pointer-events-none ${
+          className={`pointer-events-none absolute left-4 transition-all duration-300 ${
             isLabelFloated
-              ? 'top-1 text-xs text-yellow-400 font-semibold'
-              : 'top-1/2 -translate-y-1/2 text-gray-400 text-base'
+              ? 'top-1 text-xs font-semibold text-accent'
+              : 'top-1/2 -translate-y-1/2 text-base text-ink-subtle'
           }`}
         >
           {label}
         </label>
       )}
       {error && (
-        <span id={`error-${rest.id}`} className="mt-2 text-xs text-red-400 block" role="alert">
+        <span id={`error-${rest.id}`} className="mt-2 block text-xs text-zone-pulse" role="alert">
           {error}
         </span>
       )}

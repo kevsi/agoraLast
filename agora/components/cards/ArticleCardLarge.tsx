@@ -1,7 +1,9 @@
 import React from 'react';
 import Link from 'next/link';
-import { getImageUrl, blurDataUrl } from '@/lib/imageUtils';
+import { Zap } from 'lucide-react';
+import { getImageUrl } from '@/lib/imageUtils';
 import { ArticleAuthor } from '@/components/ui/ArticleAuthor';
+import type { ArticleAuthorArticle } from '@/components/ui/ArticleAuthor';
 
 export interface ArticleCardLargeProps {
   title: string;
@@ -10,7 +12,7 @@ export interface ArticleCardLargeProps {
   image?: string;
   date?: string;
   zone?: string;
-  article?: any; // Article object with author/external info
+  article?: ArticleAuthorArticle; // Article object with author/external info
 }
 
 export const ArticleCardLarge: React.FC<ArticleCardLargeProps> = ({
@@ -38,29 +40,32 @@ export const ArticleCardLarge: React.FC<ArticleCardLargeProps> = ({
   return (
     <Link
       href={`/pulse/${slug}`}
-      className="block bg-gray-800 rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl hover:shadow-red-500/40 hover:translate-y-[-10px] transition-all duration-500 group data-[zone=pulse]:hover:shadow-red-500/50"
+      className="group relative block overflow-hidden rounded-md border border-line bg-surface-1 transition-colors duration-200 ease-out hover:border-line-strong"
       data-zone="pulse"
     >
-      <div className="relative h-64 w-full overflow-hidden bg-gray-700">
+      <div className="relative h-64 w-full overflow-hidden bg-surface-2">
+        {/* eslint-disable-next-line @next/next/no-img-element -- couverture distante : l'hôte amont peut répondre 403 */}
         <img
           src={imageSrc}
           alt={title}
           onError={handleImageError}
-          className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
+          className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           loading="lazy"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-        <div className="absolute top-4 left-4 bg-red-500 text-white px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2 group-hover:scale-110 transition-transform">
-          <span className="text-lg group-hover:animate-bounce">⚡</span>
+        <div className="absolute inset-0 bg-gradient-to-t from-bg/70 via-transparent to-transparent" />
+        <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-zone-pulse px-3 py-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-bg">
+          <Zap aria-hidden="true" className="size-3.5" />
           Pulse
-        </div>
+        </span>
       </div>
-      <div className="p-8 relative">
-        <h2 className="text-3xl font-black text-white mb-3 leading-tight">{title}</h2>
+      <div className="relative p-8">
+        <h2 className="mb-3 text-h2 font-semibold leading-snug text-ink transition-colors duration-150 group-hover:text-accent">
+          {title}
+        </h2>
         {article && <div className="mb-4">{<ArticleAuthor article={article} size="md" />}</div>}
-        {!article && date && <p className="text-sm text-gray-400 mb-4">{date}</p>}
-        <p className="text-gray-300 text-base leading-relaxed mb-6">{excerpt}</p>
-        <div className="absolute bottom-0 left-8 right-8 h-1 bg-red-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
+        {!article && date && <p className="mb-4 text-sm text-ink-subtle">{date}</p>}
+        <p className="mb-6 text-base leading-relaxed text-ink-muted">{excerpt}</p>
+        <div className="absolute bottom-0 left-8 right-8 h-1 origin-left scale-x-0 bg-zone-pulse transition-transform duration-500 group-hover:scale-x-100" />
       </div>
     </Link>
   );

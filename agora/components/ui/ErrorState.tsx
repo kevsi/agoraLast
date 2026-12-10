@@ -1,5 +1,8 @@
 'use client';
 
+import { TriangleAlert } from 'lucide-react';
+import { buttonStyles } from './button-styles';
+
 interface ErrorStateProps {
   message?: string;
   onRetry?: () => void;
@@ -10,15 +13,12 @@ export function ErrorState({
   onRetry,
 }: ErrorStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 px-4 bg-red-500/5 border border-red-500/20 rounded-lg">
-      <div className="text-6xl mb-6">⚠️</div>
-      <h2 className="text-2xl font-bold text-white mb-2">Erreur</h2>
-      <p className="text-[#888] text-center max-w-md mb-6">{message}</p>
+    <div className="flex flex-col items-center justify-center rounded-md border border-zone-pulse/30 bg-zone-pulse/5 px-4 py-16 text-center">
+      <TriangleAlert aria-hidden="true" className="mb-6 size-10 text-zone-pulse" />
+      <h2 className="mb-2 text-h3 font-semibold text-ink">Erreur</h2>
+      <p className="mb-6 max-w-md text-sm text-ink-muted">{message}</p>
       {onRetry && (
-        <button
-          onClick={onRetry}
-          className="bg-yellow-400 text-[#030305] font-bold px-6 py-3 rounded-lg hover:translate-y-[-2px] transition-transform"
-        >
+        <button type="button" onClick={onRetry} className={buttonStyles('secondary', 'md')}>
           Réessayer
         </button>
       )}

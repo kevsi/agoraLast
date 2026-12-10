@@ -8,9 +8,9 @@ export interface DebatArgumentProps {
 
 export const DebatArgument: React.FC<DebatArgumentProps> = ({ author, text }) => {
   return (
-    <div className="bg-gray-800 p-3 rounded mb-2">
-      <span className="text-sm font-semibold text-white">{author}</span>
-      <p className="text-gray-300 text-sm mt-1">{text}</p>
+    <div className="mb-2 rounded-xs border border-line bg-surface-2 p-3">
+      <span className="text-sm font-semibold text-ink">{author}</span>
+      <p className="mt-1 text-sm text-ink-muted">{text}</p>
     </div>
   );
 };

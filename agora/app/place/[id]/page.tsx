@@ -27,13 +27,13 @@ export async function generateMetadata({
 
     const price = annonce.price ? ` · ${annonce.price}€` : "";
     const location = annonce.location ? ` à ${annonce.location}` : "";
-    const desc = `📢 ${annonce.category ?? ""}${price}${location}`;
+    const desc = ` ${annonce.category ?? ""}${price}${location}`;
 
     return {
       title: annonce.title,
       description: desc,
       openGraph: {
-        title: `📢 ${annonce.title}`,
+        title: ` ${annonce.title}`,
         description: `${annonce.category ?? ""}${price}${location}`,
         images: [
           {
@@ -45,7 +45,7 @@ export async function generateMetadata({
       },
       twitter: {
         card: "summary_large_image",
-        title: `📢 ${annonce.title}`,
+        title: ` ${annonce.title}`,
         description: desc,
         images: [annonce.images?.[0] ?? "/og/og-default-place.svg"],
       },
@@ -73,9 +73,9 @@ export default async function AnnonceDetail({ params }: Props) {
   }
   
   return (
-    <div className="py-8 max-w-4xl mx-auto px-4">
-      <div className="flex items-start justify-between gap-4 mb-6">
-        <h1 className="text-4xl font-bold text-white">{annonce.title}</h1>
+    <div className="mx-auto max-w-4xl px-4 py-8">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <h1 className="text-h1 font-semibold leading-[1.1] text-ink">{annonce.title}</h1>
         <ShareButton
           type="annonce"
           id={id}
@@ -87,30 +87,30 @@ export default async function AnnonceDetail({ params }: Props) {
         />
       </div>
       
-      <div className="flex items-center gap-4 text-sm text-gray-400 mb-6 pb-4 border-b border-gray-800">
+      <div className="mb-6 flex flex-wrap items-center gap-3 border-b border-line pb-4 text-xs text-ink-subtle">
         <span>Par {annonce.authorName || `utilisateur #${annonce.authorId}`}</span>
-        <span>•</span>
+        <span aria-hidden="true">•</span>
         <span>{annonce.location}</span>
-        <span>•</span>
+        <span aria-hidden="true">•</span>
         <span>{new Date(annonce.createdAt).toLocaleDateString('fr-FR')}</span>
       </div>
 
       {annonce.price && (
         <div className="mb-6">
-          <span className="text-3xl font-bold text-yellow-400">
+          <span className="text-h2 font-semibold tabular-nums text-accent">
             {annonce.price} {annonce.currency || '€'}
           </span>
         </div>
       )}
       
-      <div className="mt-8 prose prose-invert max-w-none">
+      <div className="mt-8">
         <RichTextRenderer content={annonce.description} />
       </div>
 
       {annonce.contact && (
-        <div className="mt-8 p-4 bg-gray-900/50 rounded-lg border border-gray-800">
-          <h3 className="text-lg font-semibold text-white mb-2">Contact</h3>
-          <p className="text-gray-300">{annonce.contact}</p>
+        <div className="mt-8 rounded-md border border-line bg-surface-2 p-5">
+          <h2 className="mb-2 text-h3 font-semibold text-ink">Contact</h2>
+          <p className="text-sm leading-relaxed text-ink-muted">{annonce.contact}</p>
         </div>
       )}
 
@@ -118,7 +118,7 @@ export default async function AnnonceDetail({ params }: Props) {
       <AnnonceReviews annonceId={annonce.id} />
 
       {/* Comments Section */}
-      <div className="mt-12 p-6 bg-gray-900/50 rounded-xl border border-gray-800">
+      <div className="mt-12 rounded-md border border-line bg-surface-1 p-6">
         <CommentSection 
           targetId={annonce.id}
           targetType="annonce"

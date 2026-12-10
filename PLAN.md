@@ -520,4 +520,9 @@ leurs comptes rendus.
 - 2026-12-10 : hors périmètre et non traité — `agora-admin` (app Vite séparée, 480 hex, port 4173),
   `agora/src/**` (copie d'admin non suivie, non servie, ~250 hex), et 10 erreurs `eslint`
   préexistantes dans `hooks/`, `context/`, `lib/` (code de production, à traiter par un lot code).
+- 2026-12-10 (correctif visuel) : sur les pages de section courtes (`/savoir`, `/pulse/monde`…),
+  la dernière carte de l'aside (« Catégories » sur Pulse) touchait le bloc « Restez informé » du
+  pied de page — mesuré `gap = 0` entre le bas de la carte et le haut du footer. Ajout de `pb-12`
+  sur le conteneur commun de `ClientLayout` (pas sur un seul rail) : `gap = 48 px` mesuré à 1440
+  et 1024 sur `/savoir`, `/pulse/monde`, `/avis/produits`, `/place/emploi`, `overflow = 0`.
 

@@ -66,8 +66,10 @@ export default function ClientLayout({ children }: ClientLayoutProps) {
           {isHomePage ? (
             <>{children}</>
           ) : (
-            <div className="flex max-w-7xl mx-auto px-4">
-              {/* `min-w-0` : sans lui, la colonne ne peut pas descendre sous sa largeur de
+            <div className="mx-auto flex max-w-7xl px-4 pb-12">
+              {/* `pb-12` : respiration avant le pied de page — sans lui, la colonne la plus haute
+                  (souvent l'aside) collait au bloc « Restez informé » du footer.
+                  `min-w-0` : sans lui, la colonne ne peut pas descendre sous sa largeur de
                   contenu minimale (un `input` a une largeur intrinsèque), et toute page qui en
                   contient un débordait horizontalement sur mobile. */}
               <div className="flex-1 min-w-0 pt-6">{children}</div>

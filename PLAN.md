@@ -24,9 +24,11 @@ occurrence, et capture Playwright de `/` sans défaut de contraste, de focus ni 
   shadcn (props + variantes), basées sur tokens uniquement.
 - Accueil `/` refondu : Hero, bandeau ticker, zones, à la une, débats, annonces, stats, CTA.
 - Bandeau de marque et pied de page alignés sur le nouveau système.
+- **F3** : écran article (`/pulse/[slug]`) — coquille tokenisée, corps de texte typographié
+  (`.prose-agora`), blocs Thermomètre / Verdict / commentaires et barre d'auteur alignés.
 
 ### Fuera de alcance (à ne pas faire dans ce lot)
-- Les 42 autres routes (article, forum, avis, place, profil, recherche, admin) : lots suivants.
+- Les autres routes (forum, avis, place, profil, recherche, admin) : lots suivants.
 - Toute logique métier, tout `fetch`, tout hook de données : le câblage reste identique.
 - Changement de stack, de routeur ou de bibliothèque de composants.
 
@@ -49,6 +51,7 @@ occurrence, et capture Playwright de `/` sans défaut de contraste, de focus ni 
 |---|---|---|---|
 | Système de design | Tokens + typographie + primitives `components/ui/` | Terminado | F1 |
 | Accueil refondu | Écran de référence appliquant le système | Terminado | F2 |
+| Écran article | `/pulse/[slug]` : coquille, corps typographié, blocs Thermomètre/Verdict, commentaires | En curso | F3 |
 
 ## Arquitectura y seguridad
 
@@ -156,4 +159,66 @@ unique, accent laiton utilisé avec parcimonie.
 - 2026-12-10 : accueil livré et vérifié. Défauts trouvés à la vérification et corrigés : (a) menu de zone ouvert par défaut (`useState('Pulse')` → `null`) ; (b) titres de débat coupés en pleine ligne (`min-h-[3.5rem]` > 2 lignes en `line-height` → `min-h-[2lh]`) ; (c) image de couverture 403 affichant son texte alternatif sur la carte → repli sur le dégradé ; (d) « 1 articles » → pluriel conditionnel ; (e) initiales du Hall of Fame (« A ») incohérentes avec les pseudos affichés.
 - 2026-12-10 (2ᵉ passe) : défauts supplémentaires trouvés en rejouant la vérification, et corrigés : (f) **chiffres inventés** — `12 000+ membres • 3 000+ articles • 850+ débats` dans la sidebar et `+12k` sous cinq fausses initiales, en contradiction avec les **8 / 700 / 1** de l'API → remplacés par du texte et par les vrais contributeurs ; (g) suffixe « + » retiré des comptes exacts et libellés pluralisés (`1 DÉBAT`) ; (h) HoF : podium fabriqué avec `@user1..3` alors que l'API renvoie `topUsers: []` → état vide explicite, pastille de rang au lieu d'un monogramme ; (i) carrousel de débats : coupe de la 4ᵉ carte à l'arête sans affordance → boutons ◀ ▶ (défilement de 368 px, `prefers-reduced-motion` respecté) + barre fine tokenisée + `snap-x` ; (j) cartes de débat en `bg-surface-2` (elles étaient de la même valeur que la section) ; (k) `h2` du HoF aligné sur `leading-[1.1]` de `SectionHeading`.
 - 2026-12-10 : suites à prévoir (hors périmètre F2) — routes du footer mortes (`/contact`, `/mentions`, `/privacy`, `/cookies`, `/admin/signalements` = 404, préexistant ; elles produisent 5 `404` de prefetch dès que le footer entre dans le viewport) ; `GET /hall-of-fame` ne renvoie aucun `topUsers` (défaut d'API, pas d'affichage) ; bordure des champs (`--line`, 1.85:1) sous le 3:1 exigé pour les composants d'interface.
+
+---
+
+## F3 — Écran article (`/pulse/[slug]`)
+
+**Objectif** : le second écran le plus lu doit lire et se lire comme l'accueil — corps de texte
+typographié, une seule accentuation, zéro valeur en dur.
+
+### Descripción
+Le lecteur ouvre un article : il voit le titre, la provenance, la fiabilité, le corps, le verdict et
+les commentaires. Aujourd'hui le corps est en gris froid (`#9CA3AF`) avec des liens **jaunes**
+(`#FACC15`, une seconde accentuation qui n'existe nulle part ailleurs) et la coquille porte des
+couleurs Tailwind (`gray-800`, `bg-gray-900/50`) et des styles en ligne.
+
+### Criterios de aceptación
+- Corps de texte sur tokens → vérifié par `grep '#[0-9a-fA-F]\{6\}' app/globals.css` : **0** hors bloc `:root`
+- Liens du corps en `--accent`, titres en `--ink`, texte courant en `--ink-muted` → vérifié par Playwright (`getComputedStyle(a).color === rgb(227,198,139)`)
+- Aucun débordement horizontal à 1440 / 768 / 380 → vérifié par `scrollWidth == clientWidth`
+- Coquille sans couleur Tailwind ni style en ligne → vérifié par `grep` sur `app/pulse/[slug]/page.tsx`
+- Zéro `console.log` de debug en production → vérifié par `grep 'console.log'` = **0**
+
+### Pasos
+1. (fait) Tokeniser `.prose-agora` + purger les hex résiduels de `globals.css` (scrollbar au survol, `::selection`, override `prefers-color-scheme: light`).
+2. Refondre la coquille `app/pulse/[slug]/page.tsx` (en-tête, provenance externe, blocs) sur les primitives.
+3. Tokeniser `ThermoVérité` + `VerdictDuPeuple`.
+4. Tokeniser la barre d'auteur (`ArticleAuthor`, `CredibilityScore`, `ShareButton`) et `CommentSection`.
+5. Vérifier au navigateur aux 3 largeurs, avec une URL d'article réelle.
+
+### Archivos tocados
+`agora/app/globals.css`, `agora/app/pulse/[slug]/page.tsx`, `agora/components/article/{ThermoVérité,VerdictDuPeuple}.tsx`, `agora/components/{reputation/CredibilityScore,ui/ArticleAuthor,ui/ShareButton,comments/CommentSection}.tsx`
+
+### Registro de avance
+- 2026-12-10 : F3 ouvert. Mesures de départ sur `/pulse/us-secretary-of-state-rubio-…` : corps
+  `rgb(156,163,175)` (gris froid hors système), liens `#FACC15` (seconde accentuation), coquille
+  `border-gray-800`/`bg-gray-900/50` + 5 hex en ligne, `console.log` de debug dans le rendu serveur.
+- 2026-12-10 : étapes 1 et 2 livrées et vérifiées — `globals.css` n'a plus de hex hors `:root`,
+  coquille sans couleur en dur (0 hex, 0 `gray-*`, 0 `console.log`), `tsc` + `next build` verts,
+  `overflow = 0` à 1440/768/380. Vérifié au navigateur : `h1` en display `rgb(244,239,230)`,
+  corps `rgb(179,170,156)` (`--ink-muted`), lien du corps `rgb(227,198,139)` (`--accent`),
+  cartes `rgb(20,18,15)` (`--surface-1`), filet de barre d'auteur `rgb(48,43,36)` (`--line`).
+  *Fausse alerte corrigée* : le libellé « Thermomètre de Vrité » vu sur une capture d'élément
+  réduite est en réalité **correct** dans la source (`ThermoVérite.tsx:74` = « Thermomètre de
+  Vérité ») — un accent perdu à la réduction ne se déclare pas comme un défaut de contenu.
+- 2026-12-10 : étape 3 livrée — `ThermoVérité` et `VerdictDuPeuple` tokenisés. Vérifié au
+  navigateur : jauge `rgb(196,85,63)` (`--pulse`) à 0 %, trois boutons `border-line`,
+  `aria-pressed="false"`, icônes `lucide-react`, **0 emoji** dans le bloc.
+- 2026-12-10 : **défaut fonctionnel trouvé et corrigé** — le vote « Verdict du peuple » ne pouvait
+  pas fonctionner : le front envoyait `{targetId: "802", value: 1}` là où le DTO attend
+  `{targetId: 802, voteType: "up"|"down"}` (prouvé par `curl` : **400** avec
+  `property value should not exist`, `targetId must be a number`, `voteType must be one of the
+  following values: up, down`), et le composant comptait `vote.value` sur des lignes qui portent
+  `voteType` — donc « Pour 0 % / Contre 0 % » quoi qu'il arrive. `types/vote.ts` décrit désormais
+  la ligne réelle, `votesAPI.vote` envoie le bon contrat (corrigé : **201** puis relecture `GET`
+  renvoyant la ligne). Reste **non vérifiable à l'écran** : sur 500 articles interrogés, **aucun**
+  n'a de `verdictQuestion` → le bloc ne s'affiche nulle part (même famille que `topUsers` vide).
+- 2026-12-10 : étape 4 entamée — `CredibilityScore` (anneau tokenisé, plus de dégradé néon ni
+  d'emoji) et `ShareButton` (bouton `secondary`, icône `Share2`, plus d'échelle/glow jaune) ;
+  vérifié au navigateur (`bg` surface-2, bordure `--line`, aucune emoji, anneau de focus accent
+  `2px solid rgb(227,199,141)`, panneau de partage qui s'ouvre toujours).
+- 2026-12-10 : reste — `ArticleAuthor` (27 hex en styles en ligne) et `CommentSection` (20 hex,
+  emoji « Récents/Populaires », barre de tri) ; 4 fichiers morts supprimés au passage
+  (`ArticleBody`, `ArticleHeader`, `ProgressBar`, `ArticleContent` — aucun import dans le dépôt).
 

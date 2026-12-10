@@ -10,6 +10,7 @@ import { CredibilityScore } from '@/components/reputation/CredibilityScore';
 import CommentSection from '@/components/comments/CommentSection';
 import ShareButton from '@/components/ui/ShareButton';
 import { ArticleAuthor } from '@/components/ui/ArticleAuthor';
+import { Card } from '@/components/ui/card';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -61,35 +62,27 @@ export async function generateMetadata({
 export default async function ArticleDetail({ params }: Props) {
   const { slug } = await params;
   let article: Article | null = null;
-  
+
   try {
-    console.log(`[DEBUG] Fetching article with slug: ${slug}`);
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
-    console.log(`[DEBUG] Using API URL: ${apiUrl}`);
     article = await articlesAPI.getOne(slug) as Article;
-    console.log(`[DEBUG] Article fetched successfully:`, article);
   } catch (error) {
-    console.error('[ERROR] Error fetching article:', error);
-    console.error('[ERROR] Error details:', JSON.stringify(error, null, 2));
+    // Le message d'erreur reste visible côté serveur : le lecteur, lui, voit un 404.
+    console.error(`[article] échec du chargement de « ${slug} » :`, error);
   }
-  
+
   if (!article) {
-    console.error(`[ERROR] Article not found for slug: ${slug}`);
     return notFound();
   }
   
   return (
-    <div className="max-w-4xl mx-auto py-8 px-4">
-      <article className="prose lg:prose-xl dark:prose-invert">
-        <div className="flex items-center justify-between gap-4 mb-8 pb-4 border-b border-gray-800">
+    <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8">
+      <article>
+        {/* Barre d'identification : qui parle, quelle fiabilité, partage */}
+        <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-line pb-5">
           <div className="flex items-center gap-4">
-            <div className="text-sm">
-              <ArticleAuthor article={article} size="md" />
-            </div>
+            <ArticleAuthor article={article} size="md" />
             {article.reliabilityScore !== undefined && article.reliabilityScore > 0 && (
-              <div className="ml-auto">
-                <CredibilityScore score={article.reliabilityScore} size="sm" />
-              </div>
+              <CredibilityScore score={article.reliabilityScore} size="sm" />
             )}
           </div>
           <ShareButton
@@ -102,59 +95,49 @@ export default async function ArticleDetail({ params }: Props) {
             sharesCount={article.sharesCount ?? 0}
             size="md"
           />
-        </div>
+        </header>
 
-        <h1 className="text-4xl font-bold text-white mb-4">{article.title}</h1>
+        <h1 className="mt-8 text-h1 font-semibold leading-[1.1] text-ink">{article.title}</h1>
 
-        {/* Encadré source externe */}
-        {article.isExternal && article.sourceUrl && (
-          <div
-            style={{
-              background: '#0f0f0f',
-              border: '1px solid #1a1a1a',
-              borderLeft: '3px solid #374151',
-              borderRadius: 8,
-              padding: '10px 16px',
-              marginBottom: 24,
-              fontSize: 13,
-              color: '#6b7280',
-            }}
-          >
+        {article.excerpt ? (
+          <p className="mt-4 text-lg leading-relaxed text-ink-muted">{article.excerpt}</p>
+        ) : null}
+
+        {/* Provenance : l'article vient d'un média tiers, on le dit sans le cacher */}
+        {article.isExternal && article.sourceUrl ? (
+          <p className="mt-6 rounded-md border border-line bg-surface-2 px-4 py-3 text-sm text-ink-subtle">
             Importé depuis{' '}
             <a
               href={article.sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              style={{ color: '#9ca3af', fontWeight: 700 }}
+              className="font-semibold text-accent hover:underline"
             >
               {article.sourceName}
             </a>
-          </div>
-        )}
+          </p>
+        ) : null}
 
-        {/* ThermoVérite - Fiabilité de l'article */}
-        <div className="my-6 p-4 bg-gray-900/50 rounded-xl border border-gray-800">
+        {/* ThermoVérite — fiabilité de l'article */}
+        <Card className="mt-8 p-6">
           <ThermoVérite articleId={article.id} />
-        </div>
-        
+        </Card>
+
         <div className="mt-8">
           <RichTextRenderer content={article.content} />
         </div>
 
-        {/* Verdict du peuple - si question définie */}
-        {article.verdictQuestion && (
-          <div className="mt-12 p-6 bg-gray-900/50 rounded-xl border border-gray-800">
+        {/* Verdict du peuple — si question définie */}
+        {article.verdictQuestion ? (
+          <Card className="mt-12 p-6">
             <VerdictDuPeuple articleId={String(article.id)} />
-          </div>
-        )}
+          </Card>
+        ) : null}
 
-        {/* Comments Section */}
-        <div className="mt-12 p-6 bg-gray-900/50 rounded-xl border border-gray-800">
-          <CommentSection 
-            targetId={article.id}
-            targetType="article"
-          />
-        </div>
+        {/* Commentaires */}
+        <Card className="mt-12 p-6">
+          <CommentSection targetId={article.id} targetType="article" />
+        </Card>
       </article>
     </div>
   );

@@ -1,7 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
+import { Share2 } from 'lucide-react';
 import SharePanel from './SharePanel';
+import { buttonStyles } from './button-styles';
+import { cn } from '@/lib/utils';
 
 type ShareType = 'article' | 'tuto' | 'avis' | 'annonce' | 'debat' | 'dossier';
 type ShareButtonSize = 'sm' | 'md';
@@ -40,52 +43,28 @@ export default function ShareButton({
   commentId,
 }: ShareButtonProps) {
   const [showPanel, setShowPanel] = useState(false);
-  const [shares, setShares] = useState(sharesCount);
-  const [isHovered, setIsHovered] = useState(false);
+  const [shares] = useState(sharesCount);
 
   const isSmall = size === 'sm';
 
   return (
     <>
       <button
-        onClickCapture={() => setShowPanel(true)}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        className={`
-          relative flex items-center gap-2 text-gray-400 hover:text-white
-          transition-all duration-300 rounded-xl
-          ${isSmall 
-            ? 'p-2 hover:bg-gradient-to-r hover:from-yellow-400/20 hover:to-yellow-500/20 hover:border-yellow-400/30 border border-transparent' 
-            : 'px-4 py-2.5 bg-gradient-to-r from-gray-800/50 to-gray-900/50 hover:from-yellow-400/20 hover:to-yellow-500/20 border border-gray-700/50 hover:border-yellow-400/30'
-          }
-          ${isHovered ? 'scale-105 shadow-lg shadow-yellow-400/10' : 'scale-100'}
-        `}
-        title="Partager cet article"
+        type="button"
+        onClick={() => setShowPanel(true)}
+        aria-label="Partager"
+        title="Partager"
+        className={cn(
+          buttonStyles('secondary', 'md'),
+          isSmall && 'w-9 gap-0 px-0',
+        )}
       >
-        {/* Icône animée */}
-        <span className={`text-lg transition-transform duration-300 ${isHovered ? 'rotate-12 scale-110' : 'rotate-0 scale-100'}`}>
-          �
-        </span>
-        
-        {!isSmall && (
-          <>
-            <span className="font-medium text-sm">Partager</span>
-            
-            {/* Badge de partage avec animation */}
-            {shares > 0 && (
-              <span className="relative">
-                <span className="absolute -top-1 -right-1 w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></span>
-                <span className="text-xs text-gray-500 font-medium">
-                  {shares > 999 ? `${Math.floor(shares / 1000)}k` : shares}
-                </span>
-              </span>
-            )}
-            
-            {/* Effet de brillance au hover */}
-            {isHovered && (
-              <span className="absolute inset-0 rounded-xl bg-gradient-to-r from-yellow-400/20 to-transparent animate-pulse"></span>
-            )}
-          </>
+        <Share2 aria-hidden="true" className="size-4" />
+        {!isSmall && <span>Partager</span>}
+        {!isSmall && shares > 0 && (
+          <span className="ml-1 text-xs tabular-nums text-ink-subtle">
+            {shares > 999 ? `${Math.floor(shares / 1000)}k` : shares}
+          </span>
         )}
       </button>
 

@@ -1,13 +1,24 @@
-// #12 Thermometer of Truth Component
-// Displays article reliability score with voting buttons
+// #12 Thermomètre de Vérité — fiabilité d'un article, votée par les lecteurs.
+// Purement présentationnel : les couleurs viennent des tokens de zone (aucune valeur en dur),
+// et les icônes des `lucide-react` plutôt que des emoji.
 'use client';
 import React, { useState, useEffect } from 'react';
+import { AlertTriangle, ShieldCheck, XCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { reliabilityAPI } from '@/lib/api';
+import { cn } from '@/lib/utils';
 
 interface ThermoVériteProps {
   articleId: number;
 }
+
+type VoteValue = 'fiable' | 'douteux' | 'faux';
+
+const VOTES: { value: VoteValue; label: string; Icon: typeof ShieldCheck; fill: string }[] = [
+  { value: 'fiable', label: 'Fiable', Icon: ShieldCheck, fill: 'bg-zone-place' },
+  { value: 'douteux', label: 'Douteux', Icon: AlertTriangle, fill: 'bg-zone-forum' },
+  { value: 'faux', label: 'Faux', Icon: XCircle, fill: 'bg-zone-pulse' },
+];
 
 export const ThermoVérite: React.FC<ThermoVériteProps> = ({ articleId }) => {
   const { user } = useAuth();
@@ -17,7 +28,6 @@ export const ThermoVérite: React.FC<ThermoVériteProps> = ({ articleId }) => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    // Fetch initial reliability data
     const fetchData = async () => {
       try {
         const data = await reliabilityAPI.getScore(articleId);
@@ -31,9 +41,8 @@ export const ThermoVérite: React.FC<ThermoVériteProps> = ({ articleId }) => {
     fetchData();
   }, [articleId]);
 
-  const handleVote = async (vote: 'fiable' | 'douteux' | 'faux') => {
+  const handleVote = async (vote: VoteValue) => {
     if (!user) {
-      // Redirect to login
       window.location.href = '/auth/login';
       return;
     }
@@ -44,11 +53,10 @@ export const ThermoVérite: React.FC<ThermoVériteProps> = ({ articleId }) => {
       setScore(data.score);
       setVotes(data.votes);
       setUserVote(data.userVote);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error voting:', error);
-      // If it's a token expiration error, the fetchAPI will handle redirect
-      // Otherwise, show a user-friendly message
-      if (error.message && !error.message.includes('expirée')) {
+      const message = error instanceof Error ? error.message : '';
+      if (message && !message.includes('expirée')) {
         alert('Erreur lors du vote. Veuillez réessayer.');
       }
     } finally {
@@ -56,78 +64,56 @@ export const ThermoVérite: React.FC<ThermoVériteProps> = ({ articleId }) => {
     }
   };
 
-  // Determine color based on score
-  const getColor = () => {
-    if (score >= 70) return 'from-emerald-500 to-emerald-400';
-    if (score >= 40) return 'from-amber-500 to-amber-400';
-    return 'from-red-500 to-red-400';
-  };
-
-  const getLabel = () => {
-    if (score >= 70) return 'Fiable';
-    if (score >= 40) return 'Douteux';
-    return 'Non fiable';
-  };
+  const current = VOTES.find((v) => v.value === userVote);
+  const fill = current?.fill ?? (score >= 70 ? 'bg-zone-place' : score >= 40 ? 'bg-zone-forum' : 'bg-zone-pulse');
+  const label = score >= 70 ? 'Fiable' : score >= 40 ? 'Douteux' : 'Non fiable';
 
   return (
-    <div className="my-6 p-4 bg-gray-900 rounded-lg border border-gray-800">
-      <h3 className="text-sm font-semibold text-gray-300 mb-3">Thermomètre de Vérité</h3>
-      
-      {/* Score Bar */}
-      <div className="mb-4">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-medium text-gray-400">{getLabel()}</span>
-          <span className="text-sm font-bold text-yellow-400">{score}%</span>
+    <div>
+      <h3 className="text-h4 font-semibold text-ink">Thermomètre de Vérité</h3>
+
+      {/* Jauge */}
+      <div className="mt-4">
+        <div className="flex items-center justify-between">
+          <span className="text-xs uppercase tracking-[0.12em] text-ink-subtle">{label}</span>
+          <span className="text-sm font-semibold tabular-nums text-ink">{score}%</span>
         </div>
-        <div className="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
+        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
           <div
-            className={`h-full bg-gradient-to-r ${getColor()} transition-all duration-300`}
-            style={{ width: `${Math.min(score, 100)}%` }}
+            className={cn('h-full rounded-full transition-[width] duration-500 ease-out', fill)}
+            style={{ width: `${Math.min(Math.max(score, 0), 100)}%` }}
           />
         </div>
       </div>
 
-      {/* Vote Buttons */}
-      <div className="flex gap-2 mb-3">
-        <button
-          onClick={() => handleVote('fiable')}
-          disabled={loading}
-          className={`flex-1 py-2 px-3 rounded text-xs font-medium transition-all ${
-            userVote === 'fiable'
-              ? 'bg-emerald-500 text-white scale-105'
-              : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-          } disabled:opacity-50`}
-        >
-          ✅ Fiable
-        </button>
-        <button
-          onClick={() => handleVote('douteux')}
-          disabled={loading}
-          className={`flex-1 py-2 px-3 rounded text-xs font-medium transition-all ${
-            userVote === 'douteux'
-              ? 'bg-amber-500 text-white scale-105'
-              : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-          } disabled:opacity-50`}
-        >
-          ⚠️ Douteux
-        </button>
-        <button
-          onClick={() => handleVote('faux')}
-          disabled={loading}
-          className={`flex-1 py-2 px-3 rounded text-xs font-medium transition-all ${
-            userVote === 'faux'
-              ? 'bg-red-500 text-white scale-105'
-              : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-          } disabled:opacity-50`}
-        >
-          ❌ Faux
-        </button>
+      {/* Vote */}
+      <div className="mt-5 flex gap-2">
+        {VOTES.map(({ value, label: voteLabel, Icon }) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => handleVote(value)}
+            disabled={loading}
+            aria-pressed={userVote === value}
+            className={cn(
+              'inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-sm border px-3 text-xs font-medium',
+              'transition-colors duration-150 ease-out',
+              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+              'disabled:pointer-events-none disabled:opacity-45',
+              userVote === value
+                ? 'border-accent bg-surface-3 text-ink'
+                : 'border-line text-ink-muted hover:border-line-strong hover:text-ink',
+            )}
+          >
+            <Icon aria-hidden="true" className="size-3.5" />
+            {voteLabel}
+          </button>
+        ))}
       </div>
 
-      {/* Vote Count */}
-      <div className="text-xs text-gray-500 text-center">
+      <p className="mt-3 text-center text-xs tabular-nums text-ink-subtle">
         {votes} {votes === 1 ? 'vote' : 'votes'}
-      </div>
+      </p>
     </div>
   );
 };

@@ -191,7 +191,9 @@ export const avisAPI = {
 
 // ── Votes ─────────────────────────────────────────────
 export const votesAPI = {
-  vote: (data: { targetId: string; targetType: string; value: number }) =>
+  // Contrat réel du DTO : `voteType: 'up' | 'down'` et un `targetId` **numérique**
+  // (envoyer `value` ou une chaîne fait rejeter la requête en 400).
+  vote: (data: { targetId: number; targetType: string; voteType: 'up' | 'down' }) =>
     fetchAPI<Vote>('/votes', { method: 'POST', body: JSON.stringify(data) }),
   getByTarget: (targetId: string, targetType: string) => 
     fetchAPI<Vote[]>(`/votes/target/${targetId}/${targetType}`),

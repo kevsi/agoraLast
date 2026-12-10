@@ -20,12 +20,12 @@ export const VerdictDuPeuple: React.FC<VerdictDuPeupleProps> = ({ articleId }) =
         const data = await votesAPI.getByTarget(articleId, 'article');
         let pourCount = 0;
         let contreCount = 0;
-        
-        data.forEach((vote: any) => {
-          if (vote.value === 1) pourCount++;
-          else if (vote.value === -1) contreCount++;
+
+        data.forEach((vote) => {
+          if (vote.voteType === 'up') pourCount++;
+          else if (vote.voteType === 'down') contreCount++;
         });
-        
+
         setPour(pourCount);
         setContre(contreCount);
       } catch (error) {
@@ -40,18 +40,17 @@ export const VerdictDuPeuple: React.FC<VerdictDuPeupleProps> = ({ articleId }) =
     fetchVotes();
   }, [articleId]);
 
-  const handleVote = async (value: 1 | -1) => {
+  const handleVote = async (direction: 'up' | 'down') => {
     if (!isAuthenticated) return;
 
     try {
       await votesAPI.vote({
-        targetId: articleId,
+        targetId: Number(articleId),
         targetType: 'article',
-        value,
+        voteType: direction,
       });
 
-      // Update local counts
-      if (value === 1) {
+      if (direction === 'up') {
         setPour(prev => prev + 1);
         setUserVote('pour');
       } else {
@@ -65,9 +64,9 @@ export const VerdictDuPeuple: React.FC<VerdictDuPeupleProps> = ({ articleId }) =
 
   if (loading) {
     return (
-      <div className="mt-6">
-        <h4 className="text-sm font-semibold text-white mb-2">Verdict du peuple</h4>
-        <div className="w-full bg-gray-700 rounded-full h-4 animate-pulse"></div>
+      <div>
+        <h4 className="text-h4 font-semibold text-ink">Verdict du peuple</h4>
+        <div className="mt-4 h-1.5 w-full animate-pulse rounded-full bg-surface-3" />
       </div>
     );
   }
@@ -77,50 +76,47 @@ export const VerdictDuPeuple: React.FC<VerdictDuPeupleProps> = ({ articleId }) =
   const contrePercent = 100 - pourPercent;
 
   return (
-    <div className="mt-6">
-      <h4 className="text-sm font-semibold text-white mb-2">Verdict du peuple</h4>
-      <div className="w-full bg-gray-700 rounded-full h-4 overflow-hidden mb-3">
-        <div
-          className="h-full bg-green-500 transition-all duration-300"
-          style={{ width: `${pourPercent}%` }}
-        />
-        <div
-          className="h-full bg-red-600 transition-all duration-300"
-          style={{ width: `${contrePercent}%` }}
-        />
+    <div>
+      <h4 className="text-h4 font-semibold text-ink">Verdict du peuple</h4>
+
+      {/* Barre pour / contre — les deux parts sont côte à côte, la barre ne ment pas */}
+      <div className="mt-4 flex h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
+        <div className="bg-zone-place transition-[width] duration-500 ease-out" style={{ width: `${pourPercent}%` }} />
+        <div className="bg-zone-pulse transition-[width] duration-500 ease-out" style={{ width: `${contrePercent}%` }} />
       </div>
-      <div className="flex justify-between text-xs text-gray-300 mb-3">
-        <span>Pour {pourPercent}% ({pour})</span>
-        <span>Contre {contrePercent}% ({contre})</span>
+
+      <div className="mt-3 flex justify-between text-xs uppercase tracking-[0.1em] text-ink-muted">
+        <span className="tabular-nums">Pour · {pourPercent}% ({pour})</span>
+        <span className="tabular-nums">Contre · {contrePercent}% ({contre})</span>
       </div>
-      
+
       {isAuthenticated && !userVote && (
-        <div className="flex space-x-2">
+        <div className="mt-5 flex gap-2">
           <button
-            onClick={() => handleVote(1)}
-            className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm transition-colors"
+            type="button"
+            onClick={() => handleVote('up')}
+            className="inline-flex h-9 flex-1 items-center justify-center rounded-sm border border-line px-3 text-xs font-medium text-ink-muted transition-colors duration-150 ease-out hover:border-line-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Pour
           </button>
           <button
-            onClick={() => handleVote(-1)}
-            className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm transition-colors"
+            type="button"
+            onClick={() => handleVote('down')}
+            className="inline-flex h-9 flex-1 items-center justify-center rounded-sm border border-line px-3 text-xs font-medium text-ink-muted transition-colors duration-150 ease-out hover:border-line-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Contre
           </button>
         </div>
       )}
-      
+
       {userVote && (
-        <div className="text-center text-sm text-gray-400">
-          Vous avez voté {userVote === 'pour' ? 'pour' : 'contre'}
-        </div>
+        <p className="mt-5 text-sm text-ink-muted">
+          Vous avez voté {userVote === 'pour' ? 'pour' : 'contre'}.
+        </p>
       )}
-      
+
       {!isAuthenticated && (
-        <div className="text-center text-sm text-gray-500">
-          Connectez-vous pour voter
-        </div>
+        <p className="mt-5 text-sm text-ink-subtle">Connectez-vous pour voter.</p>
       )}
     </div>
   );

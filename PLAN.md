@@ -1,0 +1,156 @@
+# Refonte du design AGORA — une seule identité éditoriale, zéro valeur magique
+
+**Objectif** : remplacer 304 couleurs codées en dur et l'absence de système par un design system
+tokenisé (direction « éditoriale sombre premium »), appliqué d'abord à l'accueil comme écran de
+référence.
+**Critère de succès vérifiable** : `grep '#[0-9a-fA-F]\{6\}' app/page.tsx components/ui/*` → **0**
+occurrence, et capture Playwright de `/` sans défaut de contraste, de focus ni de débordement.
+
+## Stack technique
+
+| Élément | Valeur |
+|---|---|
+| Front | Next.js 16.1.6 (App Router) + React 19.2.3 + Tailwind 4 (`@theme inline`) |
+| Back / API | NestJS 11 + Drizzle (inchangé, `localhost:3001`) |
+| Base | PostgreSQL 17.2 portable + Redis (environnement de démo local) |
+| Design | Direction « éditoriale sombre premium » ; polices locales Quadrillion Sb (display) + Bastore (wordmark) ; DM Sans (texte) ; accent unique laiton `#E3C68B` ; couleurs de zones désaturées |
+| Plan | Ce fichier (`PLAN.md`), ancre locale |
+
+## Alcance
+
+### Dentro
+- Tokens : couleurs, typographie (échelle fluide), espacement, rayons, ombres, motion.
+- Primitives UI réutilisables dans `components/ui/` (Button, Badge, Card, SectionHeading) au format
+  shadcn (props + variantes), basées sur tokens uniquement.
+- Accueil `/` refondu : Hero, bandeau ticker, zones, à la une, débats, annonces, stats, CTA.
+- Bandeau de marque et pied de page alignés sur le nouveau système.
+
+### Fuera de alcance (à ne pas faire dans ce lot)
+- Les 42 autres routes (article, forum, avis, place, profil, recherche, admin) : lots suivants.
+- Toute logique métier, tout `fetch`, tout hook de données : le câblage reste identique.
+- Changement de stack, de routeur ou de bibliothèque de composants.
+
+## Casos límite
+
+| Cas | Comportement attendu | Réf |
+|---|---|---|
+| API indisponible / base vide | Squelettes puis états vides explicites, jamais de trou visuel | → F2 |
+| Titre d'article très long (>120 car.) | Troncature sur 2 lignes avec ellipse, hauteur réservée `min-h-[2lh]` (aucune demi-ligne visible) | → F2 |
+| Image de couverture absente | Fond dégradé tokenisé + libellé de zone lisible | → F2 |
+| Image de couverture refusée par l'hôte amont (403) | L'image se retire d'elle-même, le dégradé tokenisé reste : jamais de texte alternatif sur la mise en page | → F2 |
+| Focus clavier | Anneau visible sur tout élément interactif (`:focus-visible` tokenisé) | → F1 |
+| Contraste texte/fond | ≥ 4.5:1 pour le texte courant, ≥ 3:1 pour le texte large | → F1 |
+| `prefers-reduced-motion` | Animations décoratives neutralisées | → F1 |
+| Mobile ≤ 380 px | Aucun débordement horizontal, typo fluide | → F2 |
+
+## Funcionalidades
+
+| Nom | Description | État | Subpage |
+|---|---|---|---|
+| Système de design | Tokens + typographie + primitives `components/ui/` | Terminado | F1 |
+| Accueil refondu | Écran de référence appliquant le système | Terminado | F2 |
+
+## Arquitectura y seguridad
+
+- `app/globals.css` : **source unique** des tokens (`:root`, `@theme inline`). Aucune couleur en
+  dur ailleurs.
+- `components/ui/` : présentation pure, aucune donnée, aucun `fetch`.
+- `lib/utils.ts` : `cn()` (clsx + tailwind-merge) pour composer les classes.
+- Pas de secret, pas d'appel réseau ajouté, pas de dépendance lourde (3 paquets : clsx,
+  tailwind-merge, lucide-react).
+
+## Riesgos
+
+| Risque | Mitigation |
+|---|---|
+| Casser une animation existante en réécrivant `globals.css` | Chaque bloc `@keyframes`/`.animate-*` existant est conservé tel quel |
+| Régression de données sur l'accueil | Aucune modification des hooks `useAutoRefresh`/`useLiveFeed` ni des fonctions `fetch*` |
+| Polices Google bloquées par la CSP | `style-src`/`font-src` élargis à `fonts.googleapis.com`/`fonts.gstatic.com` ; polices locales en secours |
+| Diff énorme non relu | Application par lots, vérification Playwright après chaque écran |
+
+## Registro de avance
+
+- 2026-12-09 : audit du design existant (138 `.tsx`, 304 hex, 46 teintes, 7 tokens, 0 shadcn) ;
+  décisions prises (direction éditoriale sombre premium, design system + accueil, code direct,
+  plan local).
+- 2026-12-10 : F1 et F2 terminés et vérifiés (0 hex dans l'accueil, 0 débordement à 1440/768/380,
+  contrastes AA mesurés, `tsc --noEmit` et `next build` verts). Rien n'est commité : deux lots
+  restent à séparer (build/démo et refonte design).
+- 2026-12-10 (2ᵉ passe) : re-vérification section par section (débats, communauté, Hall of Fame) →
+  5 défauts de contenu corrigés (chiffres inventés, suffixe « + », podium fabriqué, carrousel sans
+  affordance, cartes sans relief). Console : plus **aucune** erreur sauf les 5 `404` de prefetch des
+  routes mortes du footer (preexistantes, listées ci-dessus comme suite hors périmètre).
+
+---
+
+## F1 — Système de design
+
+**Objectif** : fournir un socle de tokens et de primitives qui rend toute couleur en dur inutile.
+
+### Descripción
+L'app expose un jeu de variables CSS (couleurs sémantiques, échelle typographique fluide,
+espacements, rayons, ombres, durées) consommées par Tailwind via `@theme inline`, plus quatre
+primitives `components/ui/` au format shadcn (variantes, `cn()`, `focus-visible`, `disabled`).
+
+### Criterios de aceptación
+- Tous les tokens exposés sous `--color-*`/`--font-*` dans `@theme inline` → vérifié par lecture de `app/globals.css`
+- Contraste texte ≥ 4.5:1 → vérifié par calcul (WCAG) sur les paires mesurées : `ink`/`bg` **17.27**, `ink-muted`/`bg` **8.62**, `ink-muted`/`surface-2` **7.63**, `ink-subtle`/`bg` **5.60**, `ink-subtle`/`surface-2` **5.29**, `accent`/`bg` **11.98**, `accent-ink`/`accent` **11.32**
+- Chaque primitive a un état `hover`, `focus-visible`, `disabled` → vérifié par Playwright (`main a[href="/auth/register"]` : fond `rgb(227,198,139)`, hover 90 %, anneau `2px solid rgb(227,198,139)`)
+- Aucune valeur hexadécimale dans les primitives livrées → vérifié par `grep` : `button-styles.ts`, `card.tsx`, `section-heading.tsx` = **0** (le `Badge.tsx` historique, encore à 6 couleurs nommées, relève du lot suivant)
+- `prefers-reduced-motion` neutralise les animations décoratives → vérifié par lecture CSS (`@media (prefers-reduced-motion: reduce)`) + émulation Playwright
+
+### Pasos
+1. Réécrire le bloc `:root` + `@theme inline` de `app/globals.css` (tokens sémantiques + conservation des `--pulse/--savoir/--avis/--place/--forum`).
+2. Ajouter le bloc `@media (prefers-reduced-motion: reduce)`.
+3. Créer `lib/utils.ts` (`cn`).
+4. Créer `components/ui/button-styles.ts`, `card.tsx`, `section-heading.tsx` (format shadcn : `cn()`, variantes, `focus-visible`, `disabled`). Le `Badge.tsx` existant est conservé tel quel (API `color` toujours consommée par d'autres écrans) et migrera avec son lot.
+5. Élargir la CSP (`style-src`/`font-src`) pour les polices.
+6. Vérifier `tsc --noEmit`.
+
+### Archivos tocados
+`agora/app/globals.css`, `agora/lib/utils.ts`, `agora/components/ui/{button-styles.ts,card.tsx,section-heading.tsx}`, `agora/next.config.ts`, `agora/package.json`
+
+### Registro de avance
+- 2026-12-09 : lot ouvert.
+- 2026-12-10 : tokens + 4 primitives livrés ; contraste recalculé et `--ink-subtle` relevé de `#7C7367` (4.24:1 sur `bg`, sous AA) à `#918779` (5.60:1) ; `tsc --noEmit` = 0, `next build` = 0. *Reste hors F1 : 29 hex dans les anciens `ArticleAuthor/EmptyState/ErrorState` (lots suivants).*
+
+
+---
+
+## F2 — Accueil refondu (écran de référence)
+
+**Objectif** : l'accueil applique le système F1, sans qu'aucune logique de données ne change.
+
+### Descripción
+Hero éditorial, bandeau d'actualités, grille des zones, « à la une », débats, annonces, statistiques
+et appel à l'action — reconstruits avec les tokens et les primitives, hiérarchie typographique
+unique, accent laiton utilisé avec parcimonie.
+
+### Criterios de aceptación
+- Zéro couleur en dur dans `app/page.tsx` → vérifié par `grep` = **0**
+- Les articles de l'API s'affichent (3 « à la une » + 5 tendances = 8 cartes) → vérifié par comptage DOM Playwright : `featuredTitles=3`, `trendingTitles=5`, `annonces=6`, `debats=4`
+- Aucun débordement horizontal à 1440 px, 768 px et 380 px → vérifié par Playwright : `overflow = 0` aux trois largeurs (`scrollWidth == clientWidth`)
+- États hover/focus visibles sur CTA et cartes → vérifié par capture : hover `oklab(0.8376 … / 0.9)`, focus `outline 2px solid rgb(227,198,139)`
+- État vide explicite si l'API ne répond pas → vérifié par lecture du JSX (`debates.length === 0`, `articles.length === 0` avec message)
+- Câblage données inchangé → vérifié par `git diff` (aucune fonction `fetch*` modifiée)
+- Menu de zone du header fermé au chargement, ouvert au survol, fermé à la sortie → vérifié par Playwright : `aria-expanded=false` (au repos) → `true` (survol) → `false` (sortie)
+- Carrousel de débats : affordance explicite et réelle → vérifié par Playwright : `scrollLeft 0 → 240 (max) → 0` via les boutons « Débats suivants / précédents », anneau de focus `2px solid` (rgb 205,185,147 sur surface-1)
+- Aucun chiffre inventé sur l'écran → vérifié par `grep` (plus aucun `12 000`, `850`, `+12k`, `@userN` de secours) et par comptage réel : stats API **8 / 700 / 1**, rendues sans suffixe « + »
+- Hall of Fame sans contributeur classé : état vide explicite, jamais de pseudo de secours → vérifié par lecture JSX + capture (l'API renvoie `topUsers: []`)
+- Widget « Rejoins AGORA » : aucune statistique marketing codée en dur → vérifié par `grep` = 0
+
+### Pasos
+1. Recomposer `app/page.tsx` avec les sections présentationnelles + les primitives (fait en un seul fichier, pas de dossier `_home/`).
+2. Aligner `components/layout/Header.tsx`, `Footer.tsx`, `ClientLayout.tsx` et les satellites (`AuthButtons`, `MobileMenu`, `SearchModal`, `NotificationsPanel`, squelettes, bandeaux) sur les tokens.
+3. Lancer le build, servir, capturer aux 3 largeurs, corriger.
+4. Re-vérifier contraste et focus.
+
+### Archivos tocados
+`agora/app/page.tsx`, `agora/components/layout/{Header,Footer,ClientLayout}.tsx`, `agora/components/layout/header/{AuthButtons,MobileMenu}.tsx`, `agora/components/{search/SearchModal,notifications/NotificationsPanel,home/LastUpdatedBadge,home/LiveBanner}.tsx`, `agora/components/skeletons/*.tsx`
+
+### Registro de avance
+- 2026-12-09 : lot ouvert.
+- 2026-12-10 : accueil livré et vérifié. Défauts trouvés à la vérification et corrigés : (a) menu de zone ouvert par défaut (`useState('Pulse')` → `null`) ; (b) titres de débat coupés en pleine ligne (`min-h-[3.5rem]` > 2 lignes en `line-height` → `min-h-[2lh]`) ; (c) image de couverture 403 affichant son texte alternatif sur la carte → repli sur le dégradé ; (d) « 1 articles » → pluriel conditionnel ; (e) initiales du Hall of Fame (« A ») incohérentes avec les pseudos affichés.
+- 2026-12-10 (2ᵉ passe) : défauts supplémentaires trouvés en rejouant la vérification, et corrigés : (f) **chiffres inventés** — `12 000+ membres • 3 000+ articles • 850+ débats` dans la sidebar et `+12k` sous cinq fausses initiales, en contradiction avec les **8 / 700 / 1** de l'API → remplacés par du texte et par les vrais contributeurs ; (g) suffixe « + » retiré des comptes exacts et libellés pluralisés (`1 DÉBAT`) ; (h) HoF : podium fabriqué avec `@user1..3` alors que l'API renvoie `topUsers: []` → état vide explicite, pastille de rang au lieu d'un monogramme ; (i) carrousel de débats : coupe de la 4ᵉ carte à l'arête sans affordance → boutons ◀ ▶ (défilement de 368 px, `prefers-reduced-motion` respecté) + barre fine tokenisée + `snap-x` ; (j) cartes de débat en `bg-surface-2` (elles étaient de la même valeur que la section) ; (k) `h2` du HoF aligné sur `leading-[1.1]` de `SectionHeading`.
+- 2026-12-10 : suites à prévoir (hors périmètre F2) — routes du footer mortes (`/contact`, `/mentions`, `/privacy`, `/cookies`, `/admin/signalements` = 404, préexistant ; elles produisent 5 `404` de prefetch dès que le footer entre dans le viewport) ; `GET /hall-of-fame` ne renvoie aucun `topUsers` (défaut d'API, pas d'affichage) ; bordure des champs (`--line`, 1.85:1) sous le 3:1 exigé pour les composants d'interface.
+

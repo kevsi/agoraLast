@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { bastore } from '@/lib/fonts';
 import SearchModal from '@/components/search/SearchModal';
 import NotificationsPanel from '@/components/notifications/NotificationsPanel';
 import AuthButtons from '@/components/layout/header/AuthButtons';
@@ -19,11 +18,11 @@ interface Zone {
 
 // ── Configuration ────────────────────────────────────────────────────────────
 const ZONES: Zone[] = [
-  { name: 'Pulse', emoji: '⚡', href: '/pulse', color: 'from-yellow-400 to-amber-500' },
-  { name: 'Savoir', emoji: '📚', href: '/savoir', color: 'from-blue-400 to-cyan-500' },
-  { name: 'Avis', emoji: '💬', href: '/avis', color: 'from-purple-400 to-pink-500' },
-  { name: 'Place', emoji: '🏪', href: '/place', color: 'from-green-400 to-emerald-500' },
-  { name: 'Forum', emoji: '💭', href: '/forum', color: 'from-orange-400 to-red-500' },
+  { name: 'Pulse', emoji: '⚡', href: '/pulse', color: 'bg-zone-pulse' },
+  { name: 'Savoir', emoji: '📚', href: '/savoir', color: 'bg-zone-savoir' },
+  { name: 'Avis', emoji: '💬', href: '/avis', color: 'bg-zone-avis' },
+  { name: 'Place', emoji: '🏪', href: '/place', color: 'bg-zone-place' },
+  { name: 'Forum', emoji: '💭', href: '/forum', color: 'bg-zone-forum' },
 ];
 
 // ── Icônes ─────────────────────────────────────────────────────────────────
@@ -32,7 +31,7 @@ const SearchButton = ({ onClick }: { onClick: () => void }) => (
     onClick={onClick}
     aria-label="Ouvrir la recherche"
     title="Ctrl+K pour chercher"
-    className="w-9 h-9 flex items-center justify-center rounded-xl text-gray-500 hover:text-white hover:bg-white/[0.08] focus:outline-none focus:ring-2 focus:ring-yellow-400/50 transition-all duration-200 group"
+    className="flex size-9 items-center justify-center rounded-sm text-ink-subtle transition-colors duration-200 hover:bg-surface-2 hover:text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent group"
   >
     <svg className="w-4 h-4 group-hover:scale-110 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -43,12 +42,12 @@ const SearchButton = ({ onClick }: { onClick: () => void }) => (
 const MobileBurger = ({ isOpen, onClick }: { isOpen: boolean; onClick: () => void }) => (
   <button
     onClick={onClick}
-    className="lg:hidden w-10 h-10 flex flex-col items-center justify-center gap-1.5 rounded-xl hover:bg-white/[0.08] transition-all duration-200"
+    className="flex size-10 flex-col items-center justify-center gap-1.5 rounded-sm transition-colors duration-200 hover:bg-surface-2 lg:hidden"
     aria-label="Menu"
   >
-    <span className={`w-6 h-0.5 bg-gray-400 transition-all duration-300 ${isOpen ? 'rotate-45 translate-y-2' : ''}`} />
-    <span className={`w-6 h-0.5 bg-gray-400 transition-all duration-300 ${isOpen ? 'opacity-0' : ''}`} />
-    <span className={`w-6 h-0.5 bg-gray-400 transition-all duration-300 ${isOpen ? '-rotate-45 -translate-y-2' : ''}`} />
+    <span className={`h-0.5 w-6 bg-ink-muted transition-all duration-300 ${isOpen ? 'rotate-45 translate-y-2' : ''}`} />
+    <span className={`h-0.5 w-6 bg-ink-muted transition-all duration-300 ${isOpen ? 'opacity-0' : ''}`} />
+    <span className={`h-0.5 w-6 bg-ink-muted transition-all duration-300 ${isOpen ? '-rotate-45 -translate-y-2' : ''}`} />
   </button>
 );
 
@@ -57,7 +56,7 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [openZone, setOpenZone] = useState<string | null>('Pulse');
+  const [openZone, setOpenZone] = useState<string | null>(null);
   const [activeZone, setActiveZone] = useState<string>('Pulse');
   
   const router = useRouter();
@@ -116,13 +115,13 @@ export default function Header() {
   // ── Render ────────────────────────────────────────────────────────────────
   return (
     <>
-      <header className={`sticky top-0 z-50 transition-all duration-500 ${scrolled ? "backdrop-blur-xl bg-gray-950/85 shadow-2xl shadow-black/50" : "bg-gray-950/60 backdrop-blur-sm"}`}>
-        <div className="h-[1px] bg-gradient-to-r from-red-500/60 via-purple-500/60 via-blue-500/60 to-amber-400/60" />
+      <header className={`sticky top-0 z-50 border-b border-line transition-colors duration-300 ${scrolled ? "bg-bg/90 backdrop-blur-xl" : "bg-bg/70 backdrop-blur-sm"}`}>
+        <div className="h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
 
-        <div className="max-w-7xl mx-auto px-4 lg:px-6 flex items-center justify-between h-16">
-          {/* Logo avec police Bastore */}
-          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-            <span className={`font-black text-2xl tracking-[0.12em] text-white/90 group-hover:text-yellow-400 transition-all duration-300 group-hover:tracking-[0.15em] ${bastore.variable}`}>
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 lg:px-6">
+          {/* Logo */}
+          <Link href="/" className="group flex shrink-0 items-center gap-2.5">
+            <span className="font-wordmark text-2xl tracking-[0.14em] text-ink transition-colors duration-300 group-hover:text-accent">
               AGORA
             </span>
           </Link>
@@ -145,7 +144,7 @@ export default function Header() {
           <div className="hidden lg:flex items-center gap-2">
             <SearchButton onClick={() => setSearchOpen(true)} />
             <NotificationsPanel />
-            <div className="w-px h-5 bg-gray-800/60" />
+            <div className="h-5 w-px bg-line" />
             <AuthButtons />
           </div>
 
@@ -207,17 +206,16 @@ function NavItem({
       <Link
         href={zone.href}
         scroll={true}
-        className={`relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium tracking-wide focus:outline-none focus:ring-2 focus:ring-yellow-400/50 transition-all duration-200 ${isOpen ? "text-white bg-white/[0.08]" : "text-gray-400 hover:text-white hover:bg-white/[0.06]"}`}
+        className={`relative flex items-center gap-2 rounded-sm px-3.5 py-2.5 text-sm font-medium tracking-wide transition-colors duration-200 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${isOpen ? "bg-surface-2 text-ink" : "text-ink-muted hover:bg-surface-2 hover:text-ink"}`}
         aria-expanded={isOpen}
         aria-haspopup="menu"
       >
-        <span className="text-base">{zone.emoji}</span>
         <span>{zone.name}</span>
         {isActive && (
-          <div className={`w-1.5 h-1.5 rounded-full ${zone.color} animate-pulse`} />
+          <span className={`size-1.5 rounded-full ${zone.color}`} />
         )}
         <ChevronIcon isOpen={isOpen} />
-        <span className={`absolute bottom-1 left-4 right-4 h-[1.5px] rounded-full ${zone.color} transition-all duration-300 ease-out origin-left ${isActive ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"}`} />
+        <span className={`absolute inset-x-3.5 bottom-1 h-[1.5px] origin-left rounded-full ${zone.color} transition-all duration-300 ease-out ${isActive ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"}`} />
       </Link>
 
       <ZoneDropdown
@@ -291,16 +289,16 @@ function ZoneDropdown({
 
   return (
     <div
-      className="absolute top-full left-0 mt-1 w-56 bg-gray-900/95 backdrop-blur-xl border border-gray-800/50 rounded-xl shadow-2xl shadow-black/50 overflow-hidden z-50"
+      className="absolute left-0 top-full z-50 mt-1 w-56 overflow-hidden rounded-md border border-line bg-surface-1/95 shadow-lg backdrop-blur-xl"
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
-      <div className="p-2">
+      <div className="p-1.5">
         {subzones.map((subzone) => (
           <Link
             key={subzone.href}
             href={subzone.href}
-            className="block px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/[0.08] rounded-lg transition-all duration-200"
+            className="block rounded-xs px-3 py-2 text-sm text-ink-muted transition-colors duration-150 hover:bg-surface-2 hover:text-ink"
           >
             {subzone.name}
           </Link>

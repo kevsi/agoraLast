@@ -1,6 +1,14 @@
 /**
  * Format a date as relative time (e.g., "Il y a 2min", "Il y a 3h", "Il y a 5j", "12 mars 2026")
  */
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+/** Compose des classes Tailwind en résolvant les conflits (convention shadcn/ui). */
+export function cn(...inputs: ClassValue[]): string {
+  return twMerge(clsx(inputs));
+}
+
 export function dateRelative(dateStr: string): string {
   const date = new Date(dateStr);
   const now = new Date();

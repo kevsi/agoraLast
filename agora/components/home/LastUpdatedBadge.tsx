@@ -28,10 +28,10 @@ export function LastUpdatedBadge({ lastUpdated, isRefreshing }: LastUpdatedBadge
   const timeAgo = lastUpdated ? formatTimeAgo(lastUpdated) : '';
 
   return (
-    <div className="flex items-center gap-2 text-xs text-[#555]">
+    <div className="flex items-center gap-2 text-xs text-ink-subtle">
       {/* Spinner */}
       <div 
-        className={`w-3 h-3 border border-[#333] border-t-yellow-400 rounded-full transition-opacity ${isRefreshing ? 'opacity-100 animate-spin' : 'opacity-0'}`}
+        className={`size-3 rounded-full border border-line-strong border-t-accent transition-opacity ${isRefreshing ? 'opacity-100 animate-spin' : 'opacity-0'}`}
         style={{ animationDuration: '1s' }}
       />
       

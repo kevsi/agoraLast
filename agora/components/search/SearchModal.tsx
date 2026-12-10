@@ -6,12 +6,12 @@ import { searchAPI } from "@/lib/api";
 
 // zone colour map used in badge
 const zoneColor: Record<string, string> = {
-  pulse: "bg-red-500",
-  savoir: "bg-blue-500",
-  avis: "bg-purple-500",
-  place: "bg-emerald-500",
-  forum: "bg-amber-500",
-  profil: "bg-gray-500",
+  pulse: "bg-zone-pulse",
+  savoir: "bg-zone-savoir",
+  avis: "bg-zone-avis",
+  place: "bg-zone-place",
+  forum: "bg-zone-forum",
+  profil: "bg-ink-subtle",
 };
 
 export interface SearchResultItem {
@@ -131,54 +131,55 @@ export default function SearchModal({ open, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center p-4"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-bg/80 p-4 backdrop-blur-sm"
       onMouseDown={handleBackdrop}
     >
-      <div className="relative mt-20 w-full max-w-xl bg-gray-900 border border-gray-800 rounded-2xl shadow-2xl transition-all duration-200 transform opacity-100 translate-y-0">
+      <div className="relative mt-20 w-full max-w-xl rounded-md border border-line bg-surface-1 shadow-lg">
         <input
           ref={inputRef}
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="w-full px-4 py-3 bg-gray-800 text-white rounded-t-2xl outline-none"
+          className="w-full rounded-t-md border-b border-line bg-surface-2 px-4 py-3 text-ink placeholder:text-ink-subtle focus:outline-none"
           placeholder="Rechercher..."
+          aria-label="Rechercher sur AGORA"
         />
         {loading && (
-          <div className="absolute top-3 right-4 w-5 h-5 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin" />
+          <div className="absolute right-4 top-3 size-5 animate-spin rounded-full border-2 border-accent/30 border-t-accent" />
         )}
 
         <div className="max-h-[60vh] overflow-auto">
           {query.trim() === "" ? (
-            <div className="p-4 text-gray-500">
+            <div className="p-4 text-ink-subtle">
               <p className="mb-2">Suggestions :</p>
-              <ul className="list-disc list-inside">
+              <ul className="list-inside list-disc">
                 {suggestions.map((s) => (
                   <li key={s}>{s}</li>
                 ))}
               </ul>
             </div>
           ) : results.length === 0 && !loading ? (
-            <div className="p-6 text-center text-gray-500">
-              <p className="text-4xl mb-4">🔍</p>
-              <p className="font-bold text-white">Aucun résultat</p>
-              <p className="text-sm mt-1">Essayez avec d'autres termes</p>
+            <div className="p-6 text-center text-ink-subtle">
+              <p className="mb-4 text-4xl">🔍</p>
+              <p className="font-semibold text-ink">Aucun résultat</p>
+              <p className="mt-1 text-sm">Essayez avec d'autres termes</p>
             </div>
           ) : (
-            <ul className="divide-y divide-gray-800">
+            <ul className="divide-y divide-line">
               {results.map((r) => (
                 <li key={r.id}>
                   <Link
                     href={r.link}
                     onClick={onClose}
-                    className="block px-4 py-3 hover:bg-gray-800 transition-colors"
+                    className="block px-4 py-3 transition-colors hover:bg-surface-2"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className={`w-2 h-2 rounded-full ${zoneColor[r.zone]}`} />
-                      <span className="flex-1 text-white truncate">{r.title}</span>
-                      <span className="text-gray-400">→</span>
+                      <span className={`size-2 shrink-0 rounded-full ${zoneColor[r.zone]}`} />
+                      <span className="flex-1 truncate text-ink">{r.title}</span>
+                      <span className="text-ink-subtle">→</span>
                     </div>
                     {r.excerpt && (
-                      <p className="text-sm text-gray-400 truncate mt-1">{r.excerpt}</p>
+                      <p className="mt-1 truncate text-sm text-ink-muted">{r.excerpt}</p>
                     )}
                   </Link>
                 </li>

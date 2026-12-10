@@ -1,26 +1,108 @@
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
+/* ============================================================
+   AGORA — Design tokens (source unique de vérité)
+   Direction : éditoriale sombre « encre chaude » + accent laiton.
+   Aucune couleur ne doit être écrite en dur ailleurs que ici.
+   ============================================================ */
+
 :root {
-  --background: #030305;
-  --foreground: #f5f5f4;
-  --accent: #facc15;
-  --pulse: #ef4444;
-  --savoir: #3b82f6;
-  --avis: #8b5cf6;
-  --place: #22c55e;
-  --forum: #f59e0b;
+  /* Surfaces (noir chaud, jamais un gris bleuté) */
+  --bg: #0B0A09;
+  --surface-1: #14120F;
+  --surface-2: #1C1915;
+  --surface-3: #26221C;
+  --line: #302B24;
+  --line-strong: #453D32;
+
+  /* Encre */
+  --ink: #F4EFE6;
+  --ink-muted: #B3AA9C;
+  --ink-subtle: #918779;
+
+  /* Accent unique (laiton clair) */
+  --accent: #E3C68B;
+  --accent-ink: #14120F;
+
+  /* Zones éditoriales (désaturées, une par univers) */
+  --pulse: #C4553F;
+  --savoir: #5E90AC;
+  --avis: #9B84C4;
+  --place: #6FA36F;
+  --forum: #C08B3E;
+
+  /* Alias historiques conservés pour les composants existants */
+  --background: var(--bg);
+  --foreground: var(--ink);
+
+  /* Typographie */
+  --font-display-stack: var(--font-quadrillion), 'Quadrillion', Georgia, serif;
+  --font-wordmark-stack: var(--font-bastore), var(--font-quadrillion), Georgia, serif;
+  --font-sans-stack: 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Mouvement */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 150ms;
+  --dur: 250ms;
+  --dur-slow: 500ms;
   --stagger-delay: 100ms;
   --transition-duration: 300ms;
-  --transition-easing: cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-easing: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
+  /* Couleurs sémantiques → bg-bg, bg-surface-2, text-ink, border-line… */
+  --color-bg: var(--bg);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+
+  --color-zone-pulse: var(--pulse);
+  --color-zone-savoir: var(--savoir);
+  --color-zone-avis: var(--avis);
+  --color-zone-place: var(--place);
+  --color-zone-forum: var(--forum);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: 'DM Sans', sans-serif;
-  --font-display: 'Syne', sans-serif;
-  --font-mono: var(--font-geist-mono);
+
+  /* Typographie */
+  --font-sans: var(--font-sans-stack);
+  --font-display: var(--font-display-stack);
+  --font-wordmark: var(--font-wordmark-stack);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Échelle fluide */
+  --text-display: clamp(2.75rem, 6vw, 5.5rem);
+  --text-h1: clamp(2rem, 3.6vw, 3.25rem);
+  --text-h2: clamp(1.5rem, 2.4vw, 2.125rem);
+  --text-h3: 1.25rem;
+  --text-h4: 1.0625rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.75rem;
+
+  /* Rayons sobres */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+
+  /* Ombres basses (pas de néon) */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.6);
+  --shadow-md: 0 10px 30px -18px rgb(0 0 0 / 0.9);
+  --shadow-lg: 0 30px 60px -30px rgb(0 0 0 / 0.95);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 * {
@@ -32,15 +114,41 @@ html {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans-stack);
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-display);
+  font-family: var(--font-display-stack);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
 }
+
+/* Anneau de focus unique, visible sur fond sombre */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {

@@ -2,11 +2,11 @@
 
 export function SkeletonStats() {
   return (
-    <div className="grid grid-cols-3 gap-16 mb-16">
+    <div className="grid grid-cols-3 gap-6 sm:gap-12">
       {[1, 2, 3].map((i) => (
-        <div key={i} className="text-center animate-pulse">
-          <div className="h-20 bg-[#333] rounded-lg mx-auto w-32 mb-2" />
-          <div className="h-4 bg-[#333] rounded w-24 mx-auto" />
+        <div key={i} className="animate-pulse">
+          <div className="mb-3 h-12 w-28 rounded-sm bg-surface-3 sm:h-16" />
+          <div className="h-3 w-20 rounded-xs bg-surface-3" />
         </div>
       ))}
     </div>
@@ -15,22 +15,17 @@ export function SkeletonStats() {
 
 export function SkeletonTrendingItem() {
   return (
-    <div className="group flex items-start gap-4 pb-6 border-b border-[#1a1a1a] animate-pulse">
-      <div className="text-6xl font-black text-white/10">01</div>
+    <div className="flex animate-pulse items-start gap-5 border-t border-line py-6 first:border-t-0 first:pt-0">
+      <div className="w-10 shrink-0 text-3xl font-semibold text-ink/10">01</div>
       <div className="flex-1">
-        {/* Badge */}
-        <div className="inline-block px-2 py-0.5 rounded text-xs font-bold mb-2 w-16 h-4 bg-[#333]" />
-        
-        {/* Title */}
-        <div className="space-y-2 mb-3">
-          <div className="h-4 bg-[#333] rounded w-full" />
-          <div className="h-4 bg-[#333] rounded w-4/5" />
+        <div className="mb-2 h-3 w-16 rounded-xs bg-surface-3" />
+        <div className="mb-3 space-y-2">
+          <div className="h-4 w-full rounded-xs bg-surface-3" />
+          <div className="h-4 w-4/5 rounded-xs bg-surface-3" />
         </div>
-        
-        {/* Meta */}
         <div className="flex gap-2">
-          <div className="h-3 bg-[#333] rounded w-24" />
-          <div className="h-3 bg-[#333] rounded w-32" />
+          <div className="h-3 w-24 rounded-xs bg-surface-3" />
+          <div className="h-3 w-32 rounded-xs bg-surface-3" />
         </div>
       </div>
     </div>
@@ -39,21 +34,16 @@ export function SkeletonTrendingItem() {
 
 export function SkeletonZoneCard() {
   return (
-    <div
-      className="group relative rounded-[20px] p-8 animate-pulse"
-      style={{
-        backgroundColor: '#1a1a1a',
-        border: '1px solid #333',
-        minHeight: '240px',
-      }}
-    >
-      <div className="w-12 h-12 rounded-[12px] bg-[#333] mb-4" />
-      <div className="h-6 bg-[#333] rounded w-20 mb-2" />
-      <div className="space-y-2 mb-4">
-        <div className="h-3 bg-[#333] rounded w-full" />
-        <div className="h-3 bg-[#333] rounded w-4/5" />
+    <div className="flex h-56 animate-pulse flex-col justify-between rounded-md border border-line bg-surface-1 p-6">
+      <div className="size-11 rounded-sm bg-surface-3" />
+      <div>
+        <div className="mb-2 h-5 w-20 rounded-xs bg-surface-3" />
+        <div className="mb-4 space-y-2">
+          <div className="h-3 w-full rounded-xs bg-surface-3" />
+          <div className="h-3 w-4/5 rounded-xs bg-surface-3" />
+        </div>
+        <div className="h-3 w-24 rounded-xs bg-surface-3" />
       </div>
-      <div className="h-3 bg-[#333] rounded w-24" />
     </div>
   );
 }

@@ -52,9 +52,9 @@ export default function ClientLayout({ children }: ClientLayoutProps) {
   return (
     <>
       {/* Scroll Progress Bar */}
-      <div className="fixed top-0 left-0 w-full h-1 bg-gray-800 z-40">
+      <div className="fixed left-0 top-0 z-40 h-px w-full bg-line">
         <div
-          className="h-full bg-yellow-400 transition-all duration-300 ease-out"
+          className="h-full bg-accent transition-all duration-300 ease-out"
           style={{ width: `${scrollProgress}%` }}
         />
       </div>

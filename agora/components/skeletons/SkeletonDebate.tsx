@@ -2,26 +2,23 @@
 
 export function SkeletonDebate() {
   return (
-    <div className="flex-none w-[380px] bg-[#0f0f0f] border border-[#1a1a1a] rounded-[16px] p-6 animate-pulse">
-      {/* Title */}
-      <div className="space-y-2 mb-4">
-        <div className="h-5 bg-[#333] rounded w-full" />
-        <div className="h-5 bg-[#333] rounded w-4/5" />
+    <div className="w-full animate-pulse rounded-md border border-line bg-surface-1 p-6">
+      <div className="mb-5 space-y-2">
+        <div className="h-5 w-full rounded-xs bg-surface-3" />
+        <div className="h-5 w-4/5 rounded-xs bg-surface-3" />
       </div>
 
-      {/* Bar */}
-      <div className="mb-4">
-        <div className="flex h-3 rounded-full overflow-hidden bg-[#333]" />
-        <div className="flex justify-between mt-2">
-          <div className="h-3 bg-[#333] rounded w-24" />
-          <div className="h-3 bg-[#333] rounded w-24" />
+      <div className="mb-5">
+        <div className="h-1.5 w-full rounded-full bg-surface-3" />
+        <div className="mt-3 flex justify-between">
+          <div className="h-3 w-20 rounded-xs bg-surface-3" />
+          <div className="h-3 w-20 rounded-xs bg-surface-3" />
         </div>
       </div>
 
-      {/* Footer stats */}
-      <div className="flex items-center justify-between">
-        <div className="h-3 bg-[#333] rounded w-32" />
-        <div className="h-3 bg-[#333] rounded w-24" />
+      <div className="flex items-center justify-between border-t border-line pt-4">
+        <div className="h-3 w-24 rounded-xs bg-surface-3" />
+        <div className="h-3 w-20 rounded-xs bg-surface-3" />
       </div>
     </div>
   );

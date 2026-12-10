@@ -29,17 +29,17 @@ const AuthButtons = memo(function AuthButtons({ size = "md" }: AuthButtonsProps)
         <div className="flex items-center gap-3 pl-1">
           <Link 
             href="/profil" 
-            className={`flex items-center gap-2.5 ${padding} rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] hover:border-white/[0.15] focus-within:ring-2 focus-within:ring-yellow-400/50 transition-all duration-200`}
+            className={`flex items-center gap-2.5 ${padding} rounded-sm border border-line bg-surface-1 hover:border-line-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-200`}
           >
-            <div className={`rounded-full bg-gradient-to-br from-yellow-400 to-yellow-500 flex items-center justify-center text-gray-900 font-bold shadow-md ${size === "sm" ? "w-6 h-6" : "w-7 h-7"}`} aria-hidden="true">
+            <div className={`flex items-center justify-center rounded-full bg-accent font-semibold text-accent-ink ${size === "sm" ? "size-6" : "size-7"}`} aria-hidden="true">
               {user?.username?.charAt(0).toUpperCase()}
             </div>
-            <span className={`font-medium text-white/90 ${textSize}`}>{user?.username}</span>
+            <span className={`font-medium text-ink ${textSize}`}>{user?.username}</span>
           </Link>
           <button 
             onClick={logout}
             aria-label={`Déconnexion ${user?.username}`}
-            className={`${textSize} font-medium text-gray-500 hover:text-white focus:outline-none focus:ring-2 focus:ring-yellow-400/50 rounded px-2 py-1.5 transition-all duration-200`}
+            className={`${textSize} rounded-xs px-2 py-1.5 font-medium text-ink-subtle transition-colors duration-200 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
           >
             Déconnexion
           </button>
@@ -48,15 +48,15 @@ const AuthButtons = memo(function AuthButtons({ size = "md" }: AuthButtonsProps)
         <>
           <Link 
             href="/auth/login" 
-            className={`${textSize} font-medium text-gray-400 hover:text-white focus:outline-none focus:ring-2 focus:ring-yellow-400/50 rounded px-3 py-2 transition-all duration-200`}
+            className={`${textSize} rounded-xs px-3 py-2 font-medium text-ink-muted transition-colors duration-200 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
           >
             Connexion
           </Link>
           <Link 
             href="/auth/register" 
-            className="bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-300 hover:to-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500/50 text-gray-950 font-bold tracking-wide px-5 py-2 rounded-full transition-all duration-200 shadow-lg shadow-yellow-400/20 hover:shadow-yellow-400/40"
+            className="rounded-sm bg-accent px-5 py-2 text-sm font-semibold tracking-wide text-accent-ink transition-colors duration-200 hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            Rejoindre ✦
+            Rejoindre
           </Link>
         </>
       )}

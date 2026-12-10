@@ -17,14 +17,14 @@ export interface NotificationItem {
 }
 
 const typeIcon: Record<string, string> = {
-  comment: "💬",
-  reply: "↩️",
-  vote: "👍",
-  reaction: "🔥",
-  mention: "📣",
-  system: "⚡",
-  follow: "👤",
-  signalement: "🚨",
+  comment: "ðŸ’¬",
+  reply: "â†©ï¸",
+  vote: "ðŸ‘",
+  reaction: "ðŸ”¥",
+  mention: "ðŸ“£",
+  system: "âš¡",
+  follow: "ðŸ‘¤",
+  signalement: "ðŸš¨",
 };
 
 function timeAgo(dateStr: string) {
@@ -121,7 +121,7 @@ export default function NotificationsPanel() {
     <div className="relative" ref={panelRef}>
       <button
         onClick={handleBellClick}
-        className="relative w-9 h-9 flex items-center justify-center rounded-xl text-gray-500 hover:text-white hover:bg-white/5 transition-all duration-150"
+        className="relative flex size-9 items-center justify-center rounded-sm text-ink-subtle transition-colors duration-150 hover:bg-surface-2 hover:text-ink"
       >
         <svg
           className="w-4 h-4"
@@ -138,7 +138,7 @@ export default function NotificationsPanel() {
           />
         </svg>
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 flex items-center justify-center w-4 h-4 bg-red-500 rounded-full text-[10px] font-bold text-white">
+          <span className="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-zone-pulse text-[10px] font-semibold text-accent-ink">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
@@ -146,14 +146,14 @@ export default function NotificationsPanel() {
 
       {/* panel */}
       <div
-        className={`absolute right-0 mt-2 w-80 bg-gray-900 border border-gray-800 rounded-2xl shadow-2xl shadow-black/60 transition-all duration-200 transform origin-top-right z-50
+        className={`absolute right-0 z-50 mt-2 w-80 origin-top-right rounded-md border border-line bg-surface-1 shadow-lg
           ${open ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}`}
       >
         <div className="p-3 flex items-center justify-between">
           <span className="font-bold">Notifications</span>
           <button
             onClick={markAll}
-            className="text-xs text-gray-400 hover:text-white"
+            className="text-xs text-ink-muted transition-colors hover:text-ink"
             disabled={unreadCount === 0}
           >
             Tout lire
@@ -162,37 +162,37 @@ export default function NotificationsPanel() {
         <div className="max-h-[380px] overflow-auto divide-y divide-gray-800">
           {loading ? (
             <div className="p-4 text-center">
-              <div className="inline-block w-5 h-5 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin" />
+              <div className="inline-block size-5 animate-spin rounded-full border-2 border-accent/30 border-t-accent" />
             </div>
           ) : notifs.length === 0 ? (
-            <div className="p-6 text-center text-gray-500">
-              <p className="text-4xl mb-2">🔕</p>
-              <p className="font-bold text-white">Aucune notification</p>
+            <div className="p-6 text-center text-ink-subtle">
+              <p className="text-4xl mb-2">ðŸ”•</p>
+              <p className="font-semibold text-ink">Aucune notification</p>
             </div>
           ) : (
             notifs.map((n) => (
               <div
                 key={n.id}
                 onClick={() => handleNotifClick(n)}
-                className={`p-3 flex items-start gap-3 cursor-pointer hover:bg-gray-800 transition-colors relative
-                  ${n.status === "unread" ? "bg-gray-800" : ""}`}
+                className={`relative flex cursor-pointer items-start gap-3 p-3 transition-colors hover:bg-surface-2
+                  ${n.status === "unread" ? "bg-surface-2" : ""}`}
               >
-                <span className="text-lg mt-0.5">{typeIcon[n.type] || "🔔"}</span>
+                <span className="text-lg mt-0.5">{typeIcon[n.type] || "ðŸ””"}</span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm text-white leading-tight">{n.message}</p>
-                  <p className="text-xs text-gray-400 mt-1">{timeAgo(n.createdAt)}</p>
+                  <p className="text-sm leading-snug text-ink">{n.message}</p>
+                  <p className="mt-1 text-xs text-ink-muted">{timeAgo(n.createdAt)}</p>
                 </div>
                 {n.status === "unread" && (
-                  <span className="absolute top-3 right-3 w-2 h-2 bg-yellow-400 rounded-full" />
+                  <span className="absolute right-3 top-3 size-2 rounded-full bg-accent" />
                 )}
               </div>
             ))
           )}
         </div>
-        <div className="p-3 border-t border-gray-800 text-center">
+        <div className="border-t border-line p-3 text-center">
           <Link
             href="/profil"
-            className="text-xs text-yellow-400 hover:underline"
+            className="text-xs text-accent hover:underline"
             onClick={() => setOpen(false)}
           >
             Voir toutes

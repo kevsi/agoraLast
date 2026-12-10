@@ -27,34 +27,34 @@ const MobileMenu = memo(function MobileMenu({
   };
 
   return (
-    <div className={`lg:hidden overflow-hidden transition-all duration-300 ease-in-out border-t border-white/[0.06] ${isOpen ? "max-h-screen opacity-100" : "max-h-0 opacity-0"}`}>
-      <nav className="px-4 py-4 flex flex-col gap-1">
+    <div className={`overflow-hidden border-t border-line transition-all duration-300 ease-in-out lg:hidden ${isOpen ? "max-h-screen opacity-100" : "max-h-0 opacity-0"}`}>
+      <nav className="flex flex-col gap-1 px-4 py-4">
         {zones.map((zone) => (
           <Link 
             key={zone.name} 
             href={zone.href} 
             onClick={handleLinkClick}
             scroll={true}
-            className="flex items-center gap-3 px-4 py-3.5 rounded-xl hover:bg-white/[0.06] transition-all duration-200"
+            className="flex items-center gap-3 rounded-sm px-4 py-3.5 transition-colors duration-200 hover:bg-surface-2"
           >
-            <span className="text-xl">{zone.emoji}</span>
-            <span className={`font-medium text-sm text-white`}>{zone.name}</span>
+            <span aria-hidden="true" className={`size-1.5 rounded-full ${zone.color}`} />
+            <span className="text-sm font-medium text-ink">{zone.name}</span>
           </Link>
         ))}
-        <div className="border-t border-white/[0.06] mt-3 pt-3 flex flex-col gap-2">
+        <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
           <Link 
             href="/auth/login" 
             onClick={handleLinkClick}
-            className="px-4 py-3 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all duration-200"
+            className="rounded-sm px-4 py-3 text-sm font-medium text-ink-muted transition-colors duration-200 hover:bg-surface-2 hover:text-ink"
           >
             Connexion
           </Link>
           <Link 
             href="/auth/register" 
             onClick={handleLinkClick}
-            className="px-4 py-3 rounded-xl text-sm font-bold text-gray-950 bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-300 hover:to-yellow-400 text-center transition-all duration-200 shadow-lg shadow-yellow-400/20"
+            className="rounded-sm bg-accent px-4 py-3 text-center text-sm font-semibold text-accent-ink transition-colors duration-200 hover:bg-accent/90"
           >
-            Rejoindre ✦
+            Rejoindre
           </Link>
         </div>
       </nav>

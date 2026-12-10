@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import ClientLayout from "../components/layout/ClientLayout";
 import SearchShortcut from "@/components/search/SearchShortcut";
-import { quadrillion } from "@/lib/fonts";
+import { quadrillion, bastore } from "@/lib/fonts";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -46,8 +46,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className={quadrillion.variable}>
-      <body className="antialiased bg-gray-950 text-white font-quadrillion">
+    <html lang="fr" className={`${quadrillion.variable} ${bastore.variable}`}>
+      <body className="antialiased">
         <SearchShortcut />
         <ClientLayout>{children}</ClientLayout>
       </body>

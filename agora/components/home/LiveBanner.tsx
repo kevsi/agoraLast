@@ -28,10 +28,7 @@ export function LiveBanner({ count, onLoad, connected }: LiveBannerProps) {
       >
         <button
           onClick={onLoad}
-          className="px-6 py-2.5 bg-red-500 text-white font-bold text-xs rounded-full hover:bg-red-600 transition-all shadow-lg hover:shadow-xl"
-          style={{
-            boxShadow: '0 8px 32px rgba(239, 68, 68, 0.4)',
-          }}
+          className="rounded-full bg-zone-pulse px-6 py-2.5 text-xs font-semibold text-white shadow-md transition-colors hover:bg-zone-pulse/85"
         >
           ↑ {count === 1 ? '1 nouvel article' : `${count} nouveaux articles`} — Charger
         </button>
@@ -39,27 +36,15 @@ export function LiveBanner({ count, onLoad, connected }: LiveBannerProps) {
 
       {/* Indicateur Socket.io / Polling */}
       <div
-        className="fixed bottom-4 right-4 z-[200] pointer-events-none"
-        style={{
-          padding: '6px 12px',
-          borderRadius: '99px',
-          fontSize: '11px',
-          fontWeight: '500',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '6px',
-          backgroundColor: connected ? 'rgba(34, 197, 94, 0.15)' : 'rgba(245, 158, 11, 0.15)',
-          color: connected ? '#22c55e' : '#f59e0b',
-        }}
+        className={`pointer-events-none fixed bottom-4 right-4 z-[200] flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium ${
+          connected
+            ? 'border-zone-place/30 bg-zone-place/10 text-zone-place'
+            : 'border-zone-forum/30 bg-zone-forum/10 text-zone-forum'
+        }`}
       >
         <span
-          style={{
-            width: '6px',
-            height: '6px',
-            borderRadius: '50%',
-            backgroundColor: connected ? '#22c55e' : '#f59e0b',
-            display: 'inline-block',
-          }}
+          aria-hidden="true"
+          className={`size-1.5 rounded-full ${connected ? 'bg-zone-place' : 'bg-zone-forum'}`}
         />
         {connected ? 'Live' : 'Polling'}
       </div>

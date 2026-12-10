@@ -1,6 +1,8 @@
 'use client';
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { Mail } from 'lucide-react';
+import { buttonStyles } from '@/components/ui/button-styles';
 
 export const Footer: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -14,34 +16,37 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="bg-gray-950 border-t border-white/10 mt-20">
+    <footer className="border-t border-line bg-bg">
       {/* Newsletter Section */}
-      <div className="bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-pink-500/10 border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 py-12">
-          <div className="grid md:grid-cols-2 gap-8 items-center">
+      <div className="border-b border-line bg-surface-1">
+        <div className="mx-auto max-w-6xl px-4 py-14">
+          <div className="grid items-center gap-8 md:grid-cols-2">
             <div>
-              <h3 className="text-2xl font-black text-white mb-2 flex items-center gap-2">
-                <span className="text-3xl">📧</span>
+              <h3 className="flex items-center gap-2.5 text-h3 font-semibold text-ink">
+                <Mail aria-hidden="true" className="size-5 text-accent" />
                 Restez informé
               </h3>
-              <p className="text-gray-400">Recevez les meilleures actualités, débats et tutoriels directement dans votre boîte mail chaque semaine.</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                Recevez les meilleures actualités, débats et tutoriels directement dans votre
+                boîte mail chaque semaine.
+              </p>
             </div>
             <form onSubmit={handleNewsletter} className="flex gap-2">
+              <label htmlFor="footer-newsletter-email" className="sr-only">
+                Email pour la newsletter
+              </label>
               <input
-                id="newsletter-email"
+                id="footer-newsletter-email"
                 type="email"
                 placeholder="Votre email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="flex-1 px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400/50 transition-all"
-                aria-label="Email pour la newsletter"
+                autoComplete="email"
+                className="h-11 flex-1 rounded-sm border border-line bg-surface-2 px-3.5 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
               />
-              <button
-                type="submit"
-                className="px-6 py-3 bg-blue-500 hover:bg-blue-400 text-white font-bold rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-gray-950 transition-all"
-              >
-                {subscribed ? '✓ Inscrit' : 'S\'inscrire'}
+              <button type="submit" className={buttonStyles('primary', 'md')}>
+                {subscribed ? 'Inscrit' : "S'inscrire"}
               </button>
             </form>
           </div>
@@ -49,17 +54,21 @@ export const Footer: React.FC = () => {
       </div>
 
       {/* Main Footer Content */}
-      <div className="max-w-6xl mx-auto px-4 py-12">
-        <div className="grid md:grid-cols-5 gap-8 mb-12">
+      <div className="mx-auto max-w-6xl px-4 py-14">
+        <div className="mb-12 grid gap-8 md:grid-cols-5">
           {/* Brand */}
           <div>
-            <h4 className="font-black text-white text-lg mb-4">AGORA</h4>
-            <p className="text-sm text-gray-400">La place publique numérique où chaque voix compte.</p>
+            <h4 className="font-wordmark text-lg tracking-[0.12em] text-ink">AGORA</h4>
+            <p className="mt-3 text-sm leading-relaxed text-ink-muted">
+              La place publique numérique où chaque voix compte.
+            </p>
           </div>
 
           {/* Zones */}
           <div>
-            <h5 className="text-sm font-black text-gray-300 mb-4 uppercase tracking-wide">Zones</h5>
+            <h5 className="mb-4 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+              Zones
+            </h5>
             <ul className="space-y-2 text-sm">
               {[
                 { label: 'Explorer', href: '/articles' },
@@ -70,7 +79,7 @@ export const Footer: React.FC = () => {
                 { label: 'Forum', href: '/forum' },
               ].map(({ label, href }) => (
                 <li key={href}>
-                  <Link href={href} className="text-gray-400 hover:text-white transition-colors">
+                  <Link href={href} className="text-ink-muted transition-colors hover:text-ink">
                     {label}
                   </Link>
                 </li>
@@ -80,7 +89,9 @@ export const Footer: React.FC = () => {
 
           {/* Popular */}
           <div>
-            <h5 className="text-sm font-black text-gray-300 mb-4 uppercase tracking-wide">Populaire</h5>
+            <h5 className="mb-4 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+              Populaire
+            </h5>
             <ul className="space-y-2 text-sm">
               {[
                 { label: 'Trending', href: '/pulse?sort=trending' },
@@ -90,7 +101,7 @@ export const Footer: React.FC = () => {
                 { label: 'Débats chauds', href: '/avis/confrontations' },
               ].map(({ label, href }) => (
                 <li key={href}>
-                  <Link href={href} className="text-gray-400 hover:text-white transition-colors">
+                  <Link href={href} className="text-ink-muted transition-colors hover:text-ink">
                     {label}
                   </Link>
                 </li>
@@ -100,7 +111,9 @@ export const Footer: React.FC = () => {
 
           {/* Community */}
           <div>
-            <h5 className="text-sm font-black text-gray-300 mb-4 uppercase tracking-wide">Communauté</h5>
+            <h5 className="mb-4 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+              Communauté
+            </h5>
             <ul className="space-y-2 text-sm">
               {[
                 { label: 'Charte', href: '/charte' },
@@ -109,7 +122,7 @@ export const Footer: React.FC = () => {
                 { label: 'Dossiers', href: '/dossiers' },
               ].map(({ label, href }) => (
                 <li key={href}>
-                  <Link href={href} className="text-gray-400 hover:text-white transition-colors">
+                  <Link href={href} className="text-ink-muted transition-colors hover:text-ink">
                     {label}
                   </Link>
                 </li>
@@ -119,7 +132,9 @@ export const Footer: React.FC = () => {
 
           {/* Legal */}
           <div>
-            <h5 className="text-sm font-black text-gray-300 mb-4 uppercase tracking-wide">Légal</h5>
+            <h5 className="mb-4 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+              Légal
+            </h5>
             <ul className="space-y-2 text-sm">
               {[
                 { label: 'À propos', href: '/' },
@@ -129,7 +144,7 @@ export const Footer: React.FC = () => {
                 { label: 'Contact', href: '/contact' },
               ].map(({ label, href }) => (
                 <li key={href}>
-                  <Link href={href} className="text-gray-400 hover:text-white transition-colors">
+                  <Link href={href} className="text-ink-muted transition-colors hover:text-ink">
                     {label}
                   </Link>
                 </li>
@@ -139,13 +154,13 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="border-t border-white/10 pt-8">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-500">
-            <p>© 2026 AGORA - Plateforme communautaire. Tous droits réservés.</p>
-            <div className="flex gap-4">
-              <a href="#" className="hover:text-white transition-colors">Twitter</a>
-              <a href="#" className="hover:text-white transition-colors">Discord</a>
-              <a href="#" className="hover:text-white transition-colors">GitHub</a>
+        <div className="border-t border-line pt-8">
+          <div className="flex flex-col items-center justify-between gap-4 text-sm text-ink-subtle md:flex-row">
+            <p>© 2026 AGORA — Plateforme communautaire. Tous droits réservés.</p>
+            <div className="flex gap-5">
+              <a href="#" className="transition-colors hover:text-ink">Twitter</a>
+              <a href="#" className="transition-colors hover:text-ink">Discord</a>
+              <a href="#" className="transition-colors hover:text-ink">GitHub</a>
             </div>
           </div>
         </div>

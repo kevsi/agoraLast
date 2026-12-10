@@ -80,6 +80,9 @@ occurrence, et capture Playwright de `/` sans défaut de contraste, de focus ni 
   5 défauts de contenu corrigés (chiffres inventés, suffixe « + », podium fabriqué, carrousel sans
   affordance, cartes sans relief). Console : plus **aucune** erreur sauf les 5 `404` de prefetch des
   routes mortes du footer (preexistantes, listées ci-dessus comme suite hors périmètre).
+- 2026-12-10 : lots commités séparément — `chore(build)` (socle qui fait construire et tourner la
+  démo) puis `feat(ui)` (design system + accueil). Rien n'est poussé sur `origin/main`
+  (`kevsi/agoraLast`) à ce stade.
 
 ---
 

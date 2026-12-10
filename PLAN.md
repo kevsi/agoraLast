@@ -528,4 +528,10 @@ leurs comptes rendus.
 - 2026-12-10 : retrait à la demande de l'utilisateur du repère « Défiler » (texte + flèche
   animée) en bas du hero de l'accueil, import `ArrowDown` retiré ; vérifié au navigateur :
   chaîne absente du DOM à 1440 et 380, `h1` et `overflow = 0` inchangés, build vert.
+- 2026-12-10 : `/articles` garde sa route et sa pagination mais sa grille n'est plus uniforme —
+  tailles dérivées d'un hash stable de l'id (`wide` ≈ 20 %, `tall` ≈ 30 %, normal ≈ 50 %) : cartes
+  larges en `md:col-span-2` + image à gauche, images hautes `h-56`, titres/extraits sur 2 ou 3
+  lignes. Mesuré : largeurs **384 et 784 px** à 1440, **328 et 672 px** à 768, hauteurs 349/436/456 ;
+  `overflow = 0` aux trois largeurs, pagination `?page=2` → « Page 2 / 83 », 0 erreur console,
+  tailles identiques après rechargement (pas de décalage d'hydratation). `tsc`/build/`eslint` verts.
 

@@ -17,7 +17,20 @@ import {
 import { articlesAPI } from '@/lib/api';
 import { Article } from '@/types/article';
 import { buttonStyles } from '@/components/ui/button-styles';
-import { decodeEntities, zoneLabel } from '@/lib/utils';
+import { decodeEntities, zoneLabel, cn } from '@/lib/utils';
+
+/**
+ * Une taille par article, apparemment aléatoire mais **stable** : un hash de l'id évite le
+ * décalage entre le rendu serveur et le client (et les cartes qui sautent à chaque filtrage).
+ * ~20 % de cartes larges, ~30 % de cartes hautes, le reste normal.
+ */
+function cardVariant(id: number): 'wide' | 'tall' | 'normal' {
+  const hash = Math.imul(id ^ (id >>> 16), 2654435761) >>> 0;
+  const n = hash % 10;
+  if (n < 2) return 'wide';
+  if (n < 5) return 'tall';
+  return 'normal';
+}
 
 interface ArticleFilters {
   zone?: string;
@@ -420,61 +433,85 @@ export default function ArticlesExplorerPage() {
               ) : null}
             </div>
 
-            {/* Grille */}
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {filteredArticles.map(article => (
-                <Link
-                  key={article.id}
-                  href={`/${article.zone}/${article.slug}`}
-                  className="group flex flex-col overflow-hidden rounded-md border border-line bg-surface-1 transition-colors duration-200 ease-out hover:border-line-strong"
-                >
-                  {article.coverImage ? (
-                    <div className="relative h-40 overflow-hidden bg-surface-2">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- couvertures distantes : l'hôte amont peut répondre 403 */}
-                      <img
-                        src={article.coverImage}
-                        alt={article.title}
-                        className="size-full object-cover"
-                        onError={e => {
-                          (e.target as HTMLImageElement).style.display = 'none';
-                        }}
-                      />
-                    </div>
-                  ) : null}
+            {/* Grille à dimensions variables, stables par article */}
+            <div className="grid grid-flow-row-dense gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {filteredArticles.map(article => {
+                const variant = cardVariant(article.id);
+                const wide = variant === 'wide';
+                const imageClass =
+                  variant === 'tall'
+                    ? 'h-56'
+                    : wide
+                    ? 'h-40 md:h-full md:min-h-52 md:w-2/5'
+                    : 'h-40';
 
-                  <div className="flex flex-1 flex-col p-4">
-                    <div className="mb-2 flex flex-wrap gap-2">
-                      <span className="rounded-xs bg-surface-2 px-2 py-0.5 text-xs text-ink-subtle">
-                        {zoneLabel(article.zone)}
-                      </span>
-                      {article.category ? (
-                        <span className="rounded-xs bg-accent/10 px-2 py-0.5 text-xs text-accent">
-                          {article.category}
-                        </span>
-                      ) : null}
-                    </div>
-
-                    <h3 className="line-clamp-2 text-h4 font-semibold leading-snug text-ink transition-colors duration-150 group-hover:text-accent">
-                      {decodeEntities(article.title)}
-                    </h3>
-
-                    {article.excerpt ? (
-                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-muted">
-                        {decodeEntities(article.excerpt)}
-                      </p>
+                return (
+                  <Link
+                    key={article.id}
+                    href={`/${article.zone}/${article.slug}`}
+                    className={cn(
+                      'group flex flex-col overflow-hidden rounded-md border border-line bg-surface-1 transition-colors duration-200 ease-out hover:border-line-strong',
+                      wide && 'md:col-span-2 md:flex-row',
+                    )}
+                  >
+                    {article.coverImage ? (
+                      <div className={cn('relative shrink-0 overflow-hidden bg-surface-2', imageClass)}>
+                        {/* eslint-disable-next-line @next/next/no-img-element -- couvertures distantes : l'hôte amont peut répondre 403 */}
+                        <img
+                          src={article.coverImage}
+                          alt={article.title}
+                          className="size-full object-cover"
+                          onError={e => {
+                            (e.target as HTMLImageElement).style.display = 'none';
+                          }}
+                        />
+                      </div>
                     ) : null}
 
-                    <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-xs text-ink-subtle">
-                      <span className="truncate">
-                        {article.author?.username ? `@${article.author.username}` : article.sourceName || 'AGORA'}
-                      </span>
-                      <span className="shrink-0">
-                        {article.createdAt ? new Date(article.createdAt).toLocaleDateString('fr-FR') : ''}
-                      </span>
+                    <div className={cn('flex flex-1 flex-col p-4', wide && 'md:min-w-0')}>
+                      <div className="mb-2 flex flex-wrap gap-2">
+                        <span className="rounded-xs bg-surface-2 px-2 py-0.5 text-xs text-ink-subtle">
+                          {zoneLabel(article.zone)}
+                        </span>
+                        {article.category ? (
+                          <span className="rounded-xs bg-accent/10 px-2 py-0.5 text-xs text-accent">
+                            {article.category}
+                          </span>
+                        ) : null}
+                      </div>
+
+                      <h3
+                        className={cn(
+                          'font-semibold leading-snug text-ink transition-colors duration-150 group-hover:text-accent',
+                          variant === 'normal' ? 'line-clamp-2 text-h4' : 'line-clamp-3 text-h4',
+                        )}
+                      >
+                        {decodeEntities(article.title)}
+                      </h3>
+
+                      {article.excerpt ? (
+                        <p
+                          className={cn(
+                            'mt-2 leading-relaxed text-ink-muted',
+                            variant === 'normal' ? 'line-clamp-2 text-sm' : 'line-clamp-3 text-sm',
+                          )}
+                        >
+                          {decodeEntities(article.excerpt)}
+                        </p>
+                      ) : null}
+
+                      <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-xs text-ink-subtle">
+                        <span className="truncate">
+                          {article.author?.username ? `@${article.author.username}` : article.sourceName || 'AGORA'}
+                        </span>
+                        <span className="shrink-0">
+                          {article.createdAt ? new Date(article.createdAt).toLocaleDateString('fr-FR') : ''}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
 
             {/* Pagination */}

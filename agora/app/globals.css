@@ -665,13 +665,20 @@ PROSE AGORA - Rich Text Content Styles
 }
 
 /* Les contenus importés arrivent avec leurs figures : on cadre l'image et sa légende
-   comme un élément éditorial, jamais comme une image flottante dans le texte. */
+   comme un élément éditorial, jamais comme une image flottante dans le texte.
+   La figure se cale sur la largeur réelle de l'image (`fit-content`, plafonnée à la
+   colonne) : une photo de 664 px n'est pas agrandie à 832 px — l'agrandissement d'une
+   source basse définition est le seul défaut que le rendu ajouterait à la source — et
+   la légende garde exactement la largeur de l'image qu'elle décrit. */
 .prose-agora figure {
-  margin: 2.2em 0;
+  width: fit-content;
+  max-width: 100%;
+  margin: 2.2em auto;
 }
 
 .prose-agora figure img {
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   margin-bottom: 0;
 }
 
@@ -685,6 +692,42 @@ PROSE AGORA - Rich Text Content Styles
   padding-left: 0.85em;
   border-left: 2px solid var(--line-strong);
   text-wrap: pretty;
+}
+
+/* Lecteurs vidéo et iframes importés : le balisage d'origine tient tout son cadre de styles
+   en ligne (ratio 16:9 en `padding-bottom`, iframe en position absolue), styles que le rendu
+   retire pour que le thème reste seul maître du texte. C'est donc ici que le cadre est posé,
+   quelle que soit l'origine (YouTube, Dailymotion, Vimeo, Twitter, vidéo native). */
+.prose-agora iframe,
+.prose-agora video {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+}
+
+.prose-agora iframe {
+  aspect-ratio: 16 / 9;
+  height: auto;
+}
+
+.prose-agora video {
+  /* Sans métadonnées (source distante bloquée par CORP, `src` relatif laissé tel quel),
+     un `<video>` prend sa taille par défaut de 300×150 et s'affiche en bandeau : le ratio
+     est donc posé ici, le contenu restant contenu (jamais rogné) dans ce cadre. */
+  aspect-ratio: 16 / 9;
+  height: auto;
+  max-height: 32rem;
+  object-fit: contain;
+}
+
+/* Un lecteur ne colle jamais au texte : la source omet ses marges en même temps que ses styles. */
+.prose-agora > div:has(> iframe),
+.prose-agora > div:has(> video),
+.prose-agora > iframe,
+.prose-agora > video {
+  margin: 2.2em 0;
 }
 
 .prose-agora hr {

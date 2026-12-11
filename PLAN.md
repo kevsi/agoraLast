@@ -594,4 +594,31 @@ leurs comptes rendus.
   loop playsInline poster>` avec `mix-blend-screen` pour fondre le fond noir dans le hero, cachée
   sous `lg` et en `prefers-reduced-motion`. Vérifié : lecture effective (`currentTime` avance,
   boucle à 3 s) à 1440 et 1024, absence à 380, `overflow = 0`, 0 erreur console.
-
+- 2026-12-11 (audit média, demandé par l'utilisateur — « analyser l'extraction d'informations et
+  auditer l'extraction des médias ») : audit du pipeline `agora-api/src/modules/crawler` contre le
+  corpus réel (2029 articles) et le rendu. **Ce qui est extrait** : 1 227 images (0,62/article),
+  0 `<iframe>`, 0 `<table>`, 3 articles vidéo, 3 `.gif` ; 809 articles (41 %) sous 800 caractères,
+  dont 5 sources à 100 % (France 24 78, 01net 63, Slate 31, Jeuxvideo 55, Ouest France 28) où seul
+  le chapô du flux est stocké. **Pourquoi les images manquent** (mesuré page par page) : `src`
+  relatif ou protocol-relative rejeté par `startsWith('http')` (Al Jazeera : 9/9 relatives) ;
+  `<picture>` jamais traversé et `srcset` jamais lu (Clubic : 13 des 23 images dans un `<picture>`) ;
+  `src` vide avec l'URL réelle en JS (DW : 19 sur 20) ; `alt` perdu dans la branche `figure`
+  (972 images sur 1 227 sans alt). **Deux chemins d'ingestion incompatibles** : `processNode`
+  (cheerio) aplatit le texte — gras, italique et liens internes aux paragraphes perdus sur 94 % des
+  articles — tandis que `textToHTML` **renvoie le HTML du flux tel quel** dès qu'il commence par `<` :
+  1 926 articles sur 2 029 portent donc les `style=` de l'éditeur, rendus en
+  `dangerouslySetInnerHTML` sans sanitizer (407 `onerror` présents, tous émis par notre crawler —
+  aucune injection constatée, la surface reste ouverte). **Métadonnées** : `publishedAt = new Date()`
+  et `authorId = null`, donc un article importé affiche la date de l'import et la signature AGORA.
+  **Médias distants** : jamais re-hébergés — une vidéo Korben est bloquée par CORP
+  (`ERR_BLOCKED_BY_RESPONSE.NotSameOrigin`), une autre a un `src` relatif (`MEDIA_ERR_SRC_NOT_SUPPORTED`),
+  4 couvertures `pbs.twimg.com` en 404. **Rendus corrigés dans ce lot** (design) : cadre 16:9 posé
+  sur `video`/`iframe` (le retrait des styles inline laissait un bandeau 864×150 → mesuré 864×486),
+  `figure` en `fit-content` et image en `width:auto` (plus d'agrandissement 664→832 : 666 px mesurés
+  à 1440, 308 à 380, légende à la largeur exacte de l'image). Vérifié : `tsc` = 0, build vert,
+  7 cas média au navigateur à 1440 et 380 (`overflow = 0`, 0 erreur console), captures relues.
+  **Hors périmètre design → profil `code`** : résolution des `src` relatifs et protocol-relative,
+  traversée `<picture>`/`srcset`, `alt` dans la branche figure, garde de longueur minimale (le score
+  d'admission est à 5/100 et une couverture distante en rapporte 20, d'où des chapôs de 161
+  caractères acceptés), `pubDate` et auteur, sanitizer (DOMPurify) sur le HTML de flux, re-hébergement
+  des médias.

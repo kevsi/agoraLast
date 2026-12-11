@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { db } from '../../db';
 import { articles, debates, annonces, users } from '../../db/schema';
-import { like, or, sql } from 'drizzle-orm';
+import { ilike, or, sql } from 'drizzle-orm';
 
 @Injectable()
 export class SearchService {
@@ -14,8 +14,8 @@ export class SearchService {
         .from(articles)
         .where(
           or(
-            like(articles.title, searchPattern),
-            like(articles.content, searchPattern),
+            ilike(articles.title, searchPattern),
+            ilike(articles.content, searchPattern),
           ),
         );
     }
@@ -26,8 +26,8 @@ export class SearchService {
         .from(debates)
         .where(
           or(
-            like(debates.title, searchPattern),
-            like(debates.description, searchPattern),
+            ilike(debates.title, searchPattern),
+            ilike(debates.description, searchPattern),
           ),
         );
     }
@@ -38,8 +38,8 @@ export class SearchService {
         .from(annonces)
         .where(
           or(
-            like(annonces.title, searchPattern),
-            like(annonces.description, searchPattern),
+            ilike(annonces.title, searchPattern),
+            ilike(annonces.description, searchPattern),
           ),
         );
     }
@@ -50,8 +50,8 @@ export class SearchService {
         .from(users)
         .where(
           or(
-            like(users.username, searchPattern),
-            like(users.displayName, searchPattern),
+            ilike(users.username, searchPattern),
+            ilike(users.displayName, searchPattern),
           ),
         );
     }
@@ -64,8 +64,8 @@ export class SearchService {
           .from(articles)
           .where(
             or(
-              like(articles.title, searchPattern),
-              like(articles.content, searchPattern),
+              ilike(articles.title, searchPattern),
+              ilike(articles.content, searchPattern),
             ),
           )
           .limit(10),
@@ -74,8 +74,8 @@ export class SearchService {
           .from(debates)
           .where(
             or(
-              like(debates.title, searchPattern),
-              like(debates.description, searchPattern),
+              ilike(debates.title, searchPattern),
+              ilike(debates.description, searchPattern),
             ),
           )
           .limit(10),
@@ -84,8 +84,8 @@ export class SearchService {
           .from(annonces)
           .where(
             or(
-              like(annonces.title, searchPattern),
-              like(annonces.description, searchPattern),
+              ilike(annonces.title, searchPattern),
+              ilike(annonces.description, searchPattern),
             ),
           )
           .limit(10),
@@ -94,8 +94,8 @@ export class SearchService {
           .from(users)
           .where(
             or(
-              like(users.username, searchPattern),
-              like(users.displayName, searchPattern),
+              ilike(users.username, searchPattern),
+              ilike(users.displayName, searchPattern),
             ),
           )
           .limit(10),

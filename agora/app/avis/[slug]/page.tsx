@@ -105,7 +105,7 @@ export default async function AvisDetail({ params }: Props) {
         )}
 
         <div className="mt-8">
-          <RichTextRenderer content={article.content} />
+          <RichTextRenderer content={article.content} pageTitle={article.title} />
         </div>
 
         {article.verdictQuestion && (

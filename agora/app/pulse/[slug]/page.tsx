@@ -119,7 +119,7 @@ export default async function ArticleDetail({ params }: Props) {
         ) : null}
 
         <div className="mt-10">
-          <RichTextRenderer content={article.content} />
+          <RichTextRenderer content={article.content} pageTitle={article.title} />
         </div>
 
         {/* ThermoVérite — la fiabilité se juge après lecture, pas avant */}

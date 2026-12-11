@@ -564,6 +564,17 @@ leurs comptes rendus.
   **après** le corps au lieu de couper la lecture. Fiches du pied de page en 16 px. Vérifié :
   `tsc` = 0, build vert, `eslint` = 0 sur les fichiers touchés, 5 pages mesurées au navigateur
   (`overflow = 0` à 1440 et 380, 0 erreur console), captures relues.
+- 2026-12-11 (aération du texte, demandée par l'utilisateur — « tout est concentré dans un
+  paragraphe ») : la cause n'était pas la feuille mais **la donnée importée**. Sur 30 articles
+  mesurés à l'API, **12 arrivent en un seul `<p>`** (jusqu'à **7 862 caractères / 69 phrases** d'un
+  bloc). `RichTextRenderer` scinde désormais les paragraphes dépassant **420 caractères** aux fins de
+  phrase (jamais avant 200 caractères, jamais à l'intérieur d'une balise en ligne : pile d'éléments
+  ouverts). Mesuré après coup, article allemand : **1 paragraphe → 29**, max **5 lignes** (moyenne
+  3,4) ; sur les 10 articles par zone, 12 scindés, **0 balise déséquilibrée**, plus long paragraphe
+  808 caractères (une phrase unique de 808, laissée intacte). Au passage, le **titre dupliqué** en
+  tête de contenu (le `h2` répétant le titre de page, visible sur `/savoir/...`) est retiré via
+  `pageTitle` : `dupTitle = 0` sur les 4 gabarits d'article. Vérifié : `tsc` = 0, build vert,
+  `eslint` = 0, 5 pages au navigateur (`overflow = 0` à 1440 et 380, 0 erreur console), captures relues.
 - 2026-12-10 (navigation) : le bouton « Explorer » du hero de l'accueil pointe désormais vers
   `/articles` (il allait vers `/pulse`) ; le header gagne une entrée **Explorer** en premier, avec
   point d'accent quand la route est active et un sous-menu des 4 catégories

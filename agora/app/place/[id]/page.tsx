@@ -104,7 +104,7 @@ export default async function AnnonceDetail({ params }: Props) {
       )}
       
       <div className="mt-8">
-        <RichTextRenderer content={annonce.description} />
+        <RichTextRenderer content={annonce.description} pageTitle={annonce.title} />
       </div>
 
       {annonce.contact && (

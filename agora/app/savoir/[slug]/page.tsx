@@ -108,7 +108,7 @@ export default async function TutoDetail({ params }: Props) {
         </div>
 
         <div className="mt-8">
-          <RichTextRenderer content={article.content} />
+          <RichTextRenderer content={article.content} pageTitle={article.title} />
         </div>
 
         {/* Comments Section */}

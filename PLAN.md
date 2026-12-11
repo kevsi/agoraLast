@@ -676,3 +676,25 @@ leurs comptes rendus.
   `partenaires/`, `premium/`, `banners/`) ou le jeton `pwa` ; les mots ambigus ne sont plus jugés que
   sur l'`alt`, sans légende uniquement. 7 cas réels → 7/7 conformes via `isJunkImage`. `tsc` propre,
   `nest build` → `dist\main.js`, API/front/admin = 200. Commits `e186743` poussé.
+- 2026-12-11 (audit fonctionnel + correctifs P0/P1, mesurés au navigateur) : audit Playwright des 65
+  routes puis des flux réels — **4 fonctionnalités mortes trouvées et corrigées** :
+  1. **JWT (bloquant, 46b8fa3)** : JwtModule.register() statique s'évaluait à l'import, avant le
+     chargement du .env par ConfigModule → tokens signés avec le fallback, validés avec le secret
+     .env → **401 sur tout endpoint protégé**. Fix egisterAsync ; mesuré : POST /comments 401 → 201.
+  2. **Recherche (325ad3)** : like() sensible à la casse → « star wars » = 0 résultat. Fix
+     ilike() (16 colonnes) ; mesuré : 10 articles, majuscules comprises.
+  3. **Votes (93b1fed)** : boutons « Voter POUR/CONTRE » sans onClick → extraits en composant
+     client VoteArena (POST /votes, resync autoritaire sur GET /votes/target — le champ
+     dénormalisé debates.pourCount est obsolète, mesuré 0 affiché pour 1 vote réel) ; mesuré :
+     POUR 1 → 2 au clic, persistant.
+  4. **Admin (297ee2)** : etch('http://localhost:3001') codé en dur + mauvaise clé de token
+     (ccess_token au lieu d'ccessToken → localStorage « undefined »). Fix VITE_API_URL.
+  Purgé aussi gora/src tout entier (16 fichiers, 3 279 lignes : admin fantôme + orphelins —
+  2268db5, tsc + next build verts sans).
+  **Newsletter réelle (ef61a44)** : POST /newsletter (module, whitelist stricte, idempotent,
+  email de confirmation SMTP non bloquant) + Footer en machine d'états. Mesuré : 201 → « Inscription
+  enregistrée », doublon explicite, lignes en base.
+  Données de test supprimées après vérification (8 comptes audit, 1 commentaire, 2 votes, 2 abonnés).
+  **Reste pour la mise en ligne** (plan gratuit validé) : choix de l'hébergeur API (Oracle free /
+  HF Spaces / Render free + cold starts), crawler paresseux (CRAWLER_ENABLED), rate limiting
+  /auth, .env.example, dump → Postgres distant, recette Playwright re-ciblée sur la prod.

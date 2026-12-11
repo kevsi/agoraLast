@@ -622,3 +622,28 @@ leurs comptes rendus.
   d'admission est à 5/100 et une couverture distante en rapporte 20, d'où des chapôs de 161
   caractères acceptés), `pubDate` et auteur, sanitizer (DOMPurify) sur le HTML de flux, re-hébergement
   des médias.
+- 2026-12-11 (pipeline média, côté `agora-api` — correctifs de l'audit ci-dessus) :
+  - **Images** : `absoluteUrl` résout relatif et protocol-relative (`startsWith('http')` rejetait
+    9/9 images d'Al Jazeera), `pickImageUrl` traverse `<picture> > source` et lit `srcset`
+    (`bestFromSrcset` retient la plus grande largeur), avec repli sur `data-src`, `data-original`,
+    `data-lazy-src` (Clubic sans `src` direct, DW `src` vide). `resolveMediaSources` applique la
+    résolution à `img/src`, `srcset`, `video/src` et `poster` juste avant insertion.
+  - **Texte** : `inlineContent` conserve gras, italique et liens internes au lieu d'aplatir le
+    paragraphe ; `figure` reprend l'`alt` de son `<img>` et la légende en `<figcaption>` sans style.
+  - **Assainissement** : `insertArticle` appelle enfin `ContentValidatorService.validate()`
+    (injecté depuis l'origine, jamais invoqué) — `style`, `onerror` et gestionnaires disparaissent,
+    `img`/`figure`/`figcaption`/`video`/`iframe` restent ; ordre résolution **puis** sanitize pour
+    que `&` soit ré-échappé en `&amp;`.
+  - **Date** : `parseFeedDate` (`isoDate`/`pubDate`/`published`/`updated`, `publishedAt` NewsAPI,
+    `created_utc` Reddit) ; `< 1990` rejeté, futur borné. Un article de la veille n'affiche plus
+    l'heure de l'import.
+  - **Plancher** : `MIN_ARTICLE_WORDS = 120` — plus d'insertion d'un chapitre tronqué (809 articles
+    sous 800 caractères en base) ; ne concerne que les nouveaux crawls.
+  - Mesures : 26 assertions sur les helpers (relatif, protocol-relative, entités, `data:`/`javascript:`
+    rejetés, `srcset` 1600w et 2x, `<picture>`, `figure`, sanitizer, `strong`/`em`/liens, dates) tout
+    vert ; extraction rejouée en direct Al Jazeera 3 images, Clubic 2, Numerama 6, **0 `src` relatif
+    restant, 0 `onerror`, 0 `style=`** ; `tsc` propre, `nest build` vert, API/front/admin = 200.
+    Commit `15ec51c` poussé.
+  - **Reste hors périmètre** : auteur du flux (aucune colonne — `authorId` référence `users` ; la
+    signature affiche déjà `sourceName` pour les articles externes), re-hébergement des médias
+    distants (une vidéo Korben reste bloquée par CORP), 10 erreurs `eslint` de production.

@@ -661,3 +661,18 @@ leurs comptes rendus.
   propre, `eslint` inchangé, API/front/admin = 200. Commit `8b0fa5e` poussé.
   **Les articles déjà en base gardent leur contenu d'origine** (aucune réécriture de masse) : seuls
   les nouveaux crawls sont filtrés.
+- 2026-12-11 (nettoyage de la base + motifs resserrés, à la demande) : le contenu **existant** a été
+  nettoyé du même coup — revue bloc par bloc avant écriture (8 formes distinctes, toutes des blocs
+  promo réels), puis `UPDATE` transactionnel de **54 articles / 226 blocs retirés** (108 paragraphes
+  d'installation PWA Numerama, 54 encarts premium, 54 logos PWA, 5 bandeaux Carrefour), images
+  133 → 15 sur ces pages ; **0 article suspect** (texte < 200 car. ou amputé de moitié). Filet de
+  sécurité : table de sauvegarde `articles_content_backup_20261211` (54 lignes) remplie dans la même
+  transaction — restauration possible par simple `UPDATE … FROM`. Vérification après coup : article
+  #2434 avec 1 vraie image, 0 mention « écran d'accueil » ; les 36 « restes » du motif de contrôle
+  sont des mentions légitimes du mot « partenaire » dans le texte des articles.
+  Le filtre du crawler a été **resserré** dans la foulée : le motif « publicit » à plat retirait à
+  tort une vraie image BFM TV (`Nouvelle-publicite-Intermarche-…jpg`, ligne #1887, mesuré). Les
+  motifs d'URL ne visent plus que des **segments de dossier** (`ads/`, `pub/`, `sponsor/`,
+  `partenaires/`, `premium/`, `banners/`) ou le jeton `pwa` ; les mots ambigus ne sont plus jugés que
+  sur l'`alt`, sans légende uniquement. 7 cas réels → 7/7 conformes via `isJunkImage`. `tsc` propre,
+  `nest build` → `dist\main.js`, API/front/admin = 200. Commits `e186743` poussé.

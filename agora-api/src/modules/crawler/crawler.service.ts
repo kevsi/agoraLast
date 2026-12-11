@@ -259,17 +259,23 @@ const PLACEHOLDER_PATTERNS = [
  * favicon, bandeau partenaire, encart « premium » du site, logo PWA. Mesuré
  * sur 71 images fraîchement crawlées : 32 provenaient de quatre blocs
  * promotionnels répétés, affichés entre deux paragraphes de l'article.
+ *
+ * Les motifs portent sur un **segment de dossier** ou sur l'alt, jamais sur
+ * un simple mot du nom de fichier : une image d'article nommée
+ * `...Nouvelle-publicite-Intermarche...` doit rester (cas BFM TV mesuré).
  */
 const JUNK_IMAGE_URL_PATTERNS = [
   /\.ico(\?|$)/i,
   /favicon/i,
-  /partenaire|sponsor|publicit|advert/i,
-  /(\/|[-_])pwa([-_/.]|$)/i,
-  /\/images\/premium\//i,
+  /(\/|[-_])pwa([-_/.?]|$)/i,
+  /(^|\/)(ads?|adserver|advert|advertising|pub|sponsor|sponsors|partenaires?|banners?|premium)\//i,
 ];
 
 /** Alt qui ne désigne pas un sujet d'article mais une marque ou un logo. */
-const JUNK_IMAGE_ALT_PATTERNS = [/\blogo\b/i];
+const JUNK_IMAGE_ALT_PATTERNS = [
+  /partenaire|sponsor|publicit|advert/i,
+  /\blogo\b/i,
+];
 
 const PAYWALL_PATTERNS = [
   /lecture du monde en cours/i,

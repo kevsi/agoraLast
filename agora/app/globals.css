@@ -502,7 +502,7 @@ ANIMATIONS
 PROSE AGORA - Rich Text Content Styles
 ============================================ */
 /*
- * Corps de lecture : 19 px / interlignage 1,7 / mesure 72 caractères.
+ * Corps de lecture : 19 px / interlignage 1,72, à pleine largeur de la colonne.
  * En thème sombre, le texte a besoin d'être plus grand et plus espacé qu'en clair ;
  * un paragraphe se sépare du suivant par un vrai blanc (1,3 em), jamais par un simple
  * saut de ligne — c'est ce qui distingue un texte éditorial d'un bloc compacté.
@@ -511,8 +511,8 @@ PROSE AGORA - Rich Text Content Styles
   color: var(--ink-muted);
   font-family: var(--font-reading-stack);
   font-size: 1.1875rem;
-  line-height: 1.7;
-  max-width: 72ch;
+  line-height: 1.72;
+  max-width: none;
   hyphens: auto;
   text-wrap: pretty;
   orphans: 2;

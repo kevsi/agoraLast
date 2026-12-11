@@ -79,7 +79,7 @@ export default async function AvisDetail({ params }: Props) {
   }
 
   return (
-    <div className="mx-auto max-w-[44rem] px-4 py-8">
+    <div className="mx-auto max-w-4xl px-4 py-8">
       <article>
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
           <ArticleAuthor article={article} size="md" />

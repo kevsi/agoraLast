@@ -75,7 +75,7 @@ export default async function ArticleDetail({ params }: Props) {
   }
   
   return (
-    <div className="mx-auto max-w-[44rem] px-5 py-10 sm:px-8">
+    <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8">
       <article>
         {/* Barre d'identification : qui parle, quelle fiabilité, partage */}
         <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-line pb-5">
@@ -100,7 +100,7 @@ export default async function ArticleDetail({ params }: Props) {
         <h1 className="mt-8 text-h1 font-semibold leading-[1.08] text-ink text-balance">{article.title}</h1>
 
         {article.excerpt ? (
-          <p className="mt-5 max-w-[62ch] text-xl leading-[1.5] text-ink">{article.excerpt}</p>
+          <p className="mt-5 text-xl leading-[1.5] text-ink">{article.excerpt}</p>
         ) : null}
 
         {/* Provenance : l'article vient d'un média tiers, on le dit sans le cacher */}

@@ -647,3 +647,17 @@ leurs comptes rendus.
   - **Reste hors périmètre** : auteur du flux (aucune colonne — `authorId` référence `users` ; la
     signature affiche déjà `sourceName` pour les articles externes), re-hébergement des médias
     distants (une vidéo Korben reste bloquée par CORP), 10 erreurs `eslint` de production.
+- 2026-12-11 (vignettes de page, mesurées sur la page livrée) : la vérification du correctif média au
+  navigateur a montré son revers — le conteneur de contenu attrapait aussi les blocs promotionnels
+  placés entre deux paragraphes. Sur l'article Numerama servi à 1440 : 6 images affichées dont
+  **favicon 16×16, bandeau « CARREFOUR logo White », bandeau « …BOX_PARTENAIRE_1325x492 », encart
+  « premium » 248×416 et logo PWA 2×2** (image cassée, `naturalWidth = 0`). Mesuré sur les 71 images
+  des articles récents : **32 d'entre elles** venaient de ces quatre blocs répétés.
+  Correctif : `JUNK_IMAGE_URL_PATTERNS` (`.ico`, `favicon`, `partenaire|sponsor|publicit|advert`,
+  jeton `pwa`, dossier `/images/premium/`) et `JUNK_IMAGE_ALT_PATTERNS` (alt contenant `logo`,
+  appliqué seulement aux images sans légende, pour ne pas retirer un logo documenté), via
+  `isJunkImage` dans les deux chemins d'extraction. Mesuré après coup sur 4 articles Numerama
+  rescrapés (cache Redis purgé) : **8 images conservées, toutes légitimes, 0 vignette**. `tsc`
+  propre, `eslint` inchangé, API/front/admin = 200. Commit `8b0fa5e` poussé.
+  **Les articles déjà en base gardent leur contenu d'origine** (aucune réécriture de masse) : seuls
+  les nouveaux crawls sont filtrés.

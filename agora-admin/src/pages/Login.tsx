@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+// Même source que services/api.ts : injectée au build (VITE_API_URL).
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+
 export default function Login() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -14,7 +17,7 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const response = await fetch('http://localhost:3001/auth/login', {
+      const response = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -28,7 +31,8 @@ export default function Login() {
 
       // Check if user has admin role
       if (data.user && (data.user.role === 'admin' || data.user.role === 'moderator')) {
-        localStorage.setItem('admin_token', data.access_token);
+        // L'API renvoie accessToken (mesuré au curl) — pas access_token.
+        localStorage.setItem('admin_token', data.accessToken);
         localStorage.setItem('admin_user', JSON.stringify(data.user));
         navigate('/admin');
       } else {

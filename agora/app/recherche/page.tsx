@@ -153,7 +153,7 @@ export default function RecherchePage() {
               <span aria-hidden="true" className="h-px w-6 bg-accent" />
             </div>
             <h1 className="text-h1 font-semibold leading-[1.1] text-ink">Que cherches-tu ?</h1>
-            <p className="mt-2 text-sm text-ink-muted">Explorez tout le contenu d’AGORA.</p>
+            <p className="reading-copy mt-2 text-sm text-ink-muted">Explorez tout le contenu d’AGORA.</p>
           </div>
 
           <div className="mx-auto max-w-2xl">

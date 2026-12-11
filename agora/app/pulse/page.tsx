@@ -43,7 +43,7 @@ export default function PulsePage() {
       {/* En-tête de zone */}
       <header className="stagger-item">
         <h1 className="font-wordmark text-display font-semibold leading-[1.1] text-ink">PULSE</h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-muted">
+        <p className="reading-copy mt-4 text-base text-ink-muted">
           {"L'info en temps réel. Actualités, analyses et tendances qui font bouger le monde."}
         </p>
         {/* Sections de la zone — chaque puce mène à sa page */}

@@ -100,7 +100,7 @@ export default async function ArticleDetail({ params }: Props) {
         <h1 className="mt-8 text-h1 font-semibold leading-[1.1] text-ink">{article.title}</h1>
 
         {article.excerpt ? (
-          <p className="mt-4 text-lg leading-relaxed text-ink-muted">{article.excerpt}</p>
+          <p className="reading-copy mt-4 text-lg text-ink-muted">{article.excerpt}</p>
         ) : null}
 
         {/* Provenance : l'article vient d'un média tiers, on le dit sans le cacher */}

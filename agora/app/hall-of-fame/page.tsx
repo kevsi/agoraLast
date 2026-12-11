@@ -33,7 +33,7 @@ export default async function HallOfFamePage() {
             <Trophy aria-hidden="true" className="size-8 text-accent" />
             Hall of Fame
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted">
+          <p className="reading-copy mt-3 text-sm text-ink-muted">
             Les publications les mieux classées de la semaine, telles que renvoyées par l&apos;API.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-ink-subtle">

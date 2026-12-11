@@ -543,6 +543,14 @@ leurs comptes rendus.
   Mesuré : 5 routes à 200, `h1` présent, `overflow = 0`, **0 requête 404** au chargement (y compris
   sur `/hall-of-fame`, où le préchargement du footer en générait 5). `tsc` = 0, build vert ; il reste
   les erreurs `eslint` de production (`hooks/`, `context/`, `lib/`) à traiter par le profil `code`.
+- 2026-12-11 : passe typographie **demandée par l'utilisateur** (dérogation explicite au thème
+  verrouillé). `websearch` a échoué (402) : police vérifiée directement via la feuille Google Fonts
+  (`Newsreader`, 400/600, bien servie). `h1/h2` en serif éditoriale Newsreader, `h3+` en DM Sans,
+  hero garde Quadrillion via `h1.font-display` ; `.reading-copy` = 65 ch / interlignage 1,75 /
+  `text-wrap: pretty`, `.prose-agora` = 68 ch / 1,85 / hyphens / Newsreader ; intro du hero coupée
+  en deux paragraphes. Mesuré au navigateur : hero `quadrillion` 86,4 px, `h1` de page `Newsreader`,
+  `h3` `DM Sans`, interlignages 31,5 et 24,5 px, prose `max-width` 544 px, `overflow = 0` à
+  1440/768/380, captures relues. `tsc` = 0, build vert, 10 erreurs `eslint` de production inchangées.
 - 2026-12-10 (navigation) : le bouton « Explorer » du hero de l'accueil pointe désormais vers
   `/articles` (il allait vers `/pulse`) ; le header gagne une entrée **Explorer** en premier, avec
   point d'accent quand la route est active et un sous-menu des 4 catégories

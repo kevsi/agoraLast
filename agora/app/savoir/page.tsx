@@ -32,7 +32,7 @@ export default async function SavoirPage() {
       {/* En-tête de zone */}
       <header className="stagger-item">
         <h1 className="font-wordmark text-display font-semibold leading-[1.1] text-ink">SAVOIR</h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-muted">
+        <p className="reading-copy mt-4 text-base text-ink-muted">
           Apprendre ensemble. Tutoriels, guides et connaissances partagées par la communauté.
         </p>
         {/* Sections de la zone — chaque puce mène à sa page */}

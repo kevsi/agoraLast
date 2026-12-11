@@ -277,7 +277,7 @@ export default function ArticlesExplorerPage() {
                 </span>
               </div>
               <h1 className="text-h1 font-semibold leading-[1.1] text-ink">Tous les articles</h1>
-              <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-ink-muted">
+              <p className="reading-copy mt-2.5 text-sm text-ink-muted">
                 {total > 0
                   ? `${total.toLocaleString()} publication${total > 1 ? 's' : ''} disponible${total > 1 ? 's' : ''}${showAll ? ' · mode « tout afficher »' : ''}`
                   : 'Parcourez toutes les publications d’AGORA.'}

@@ -29,7 +29,7 @@ export function InfoPage({ eyebrow, title, intro, sections, note }: InfoPageProp
             <FileText aria-hidden="true" className="size-8 text-accent" />
             {title}
           </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-muted">{intro}</p>
+          <p className="reading-copy mt-4 text-sm text-ink-muted">{intro}</p>
         </div>
       </section>
 
@@ -37,7 +37,7 @@ export function InfoPage({ eyebrow, title, intro, sections, note }: InfoPageProp
         {sections.map((section) => (
           <section key={section.title}>
             <h2 className="mb-2 text-h3 font-semibold text-ink">{section.title}</h2>
-            <p className="text-sm leading-relaxed text-ink-muted">{section.body}</p>
+            <p className="reading-copy text-sm text-ink-muted">{section.body}</p>
           </section>
         ))}
         {note ? (

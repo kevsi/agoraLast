@@ -33,7 +33,7 @@ export function SectionHeading({
         ) : null}
         <h2 className="text-h2 font-semibold leading-[1.1] text-ink">{title}</h2>
         {description ? (
-          <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-ink-muted">{description}</p>
+          <p className="reading-copy mt-2.5 text-sm text-ink-muted">{description}</p>
         ) : null}
       </div>
       {action ? <div className="flex shrink-0 items-center gap-3">{action}</div> : null}

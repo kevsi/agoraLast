@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap');
 @import "tailwindcss";
 
 /* ============================================================
@@ -39,6 +39,8 @@
   /* Typographie */
   --font-display-stack: var(--font-quadrillion), 'Quadrillion', Georgia, serif;
   --font-wordmark-stack: var(--font-bastore), var(--font-quadrillion), Georgia, serif;
+  /* Serif de lecture : Newsreader (vérifiée sur Google Fonts), x-height généreuse. */
+  --font-reading-stack: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --font-sans-stack: 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   /* Mouvement */
@@ -79,6 +81,7 @@
   /* Typographie */
   --font-sans: var(--font-sans-stack);
   --font-display: var(--font-display-stack);
+  --font-reading: var(--font-reading-stack);
   --font-wordmark: var(--font-wordmark-stack);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -121,11 +124,38 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-display-stack);
+/*
+ * Titres longs : serif éditoriale (plus lisible que la fonte d'affichage, réservée au hero).
+ * Libellés d'interface et titres de cartes : sans, pour rester nets aux petites tailles.
+ */
+h1, h2 {
+  font-family: var(--font-reading-stack);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+h3, h4, h5, h6 {
+  font-family: var(--font-sans-stack);
   font-weight: 600;
   letter-spacing: -0.01em;
+  line-height: 1.25;
+  text-wrap: balance;
   color: var(--ink);
+}
+
+/* Signature de marque : le hero garde Quadrillion (règle sans couche, donc plus forte que l'utilitaire). */
+h1.font-display, h2.font-display {
+  font-family: var(--font-display-stack);
+}
+
+/** Copie de lecture : mesure ~65 caractères, interlignage aéré, coupures jamais orphelines. */
+.reading-copy {
+  max-width: 65ch;
+  line-height: 1.75;
+  text-wrap: pretty;
 }
 
 /* Anneau de focus unique, visible sur fond sombre */
@@ -473,7 +503,11 @@ PROSE AGORA - Rich Text Content Styles
 ============================================ */
 .prose-agora {
   color: var(--ink-muted);
+  font-family: var(--font-reading-stack);
   line-height: 1.85;
+  max-width: 68ch;
+  hyphens: auto;
+  text-wrap: pretty;
 }
 
 .prose-agora h1 {
@@ -482,7 +516,7 @@ PROSE AGORA - Rich Text Content Styles
   line-height: 1.15;
   color: var(--ink);
   margin: 2rem 0 1rem;
-  font-family: var(--font-display);
+  font-family: var(--font-reading-stack);
 }
 
 .prose-agora h2 {
@@ -491,7 +525,7 @@ PROSE AGORA - Rich Text Content Styles
   line-height: 1.2;
   color: var(--ink);
   margin: 2rem 0 0.8rem;
-  font-family: var(--font-display);
+  font-family: var(--font-reading-stack);
 }
 
 .prose-agora h3 {
@@ -500,13 +534,14 @@ PROSE AGORA - Rich Text Content Styles
   line-height: 1.3;
   color: var(--ink);
   margin: 1.6rem 0 0.6rem;
-  font-family: var(--font-display);
+  font-family: var(--font-sans-stack);
 }
 
 .prose-agora p {
   color: var(--ink-muted);
   line-height: 1.85;
   margin-bottom: 1rem;
+  text-wrap: pretty;
 }
 
 .prose-agora strong {

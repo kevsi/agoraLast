@@ -265,6 +265,13 @@ const PAYWALL_PATTERNS = [
 ];
 
 const NO_RETRY_HTTP_CODES = [401, 403, 404, 410, 451];
+
+/**
+ * Longueur minimale d'un article crawlé, indépendante du score de pertinence.
+ * Le score accorde des points à une couverture distante ; sans ce plancher,
+ * un simple chapô de flux (161 caractères mesurés en base) passait la barre.
+ */
+const MIN_ARTICLE_WORDS = 120;
 import { ZONE_MAP } from './zoneMap';
 import { logMetric, metrics } from './metrics';
 import { handleCrawlerError } from './errorHandler';
@@ -858,6 +865,7 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
           sourceUrl: item.url,
           sourceName: item.source?.name ?? 'NewsAPI',
           sourceType: 'newsapi',
+          publishedAt: this.parseFeedDate(item.publishedAt),
         });
         if (saved) {
           inserted++;
@@ -912,6 +920,10 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
           sourceUrl: `https://www.reddit.com${post.permalink}`,
           sourceName: 'Reddit France',
           sourceType: 'rss_redditfrance',
+          publishedAt:
+            typeof post.created_utc === 'number'
+              ? new Date(post.created_utc * 1000)
+              : null,
         });
         if (saved) {
           inserted++;
@@ -1012,6 +1024,9 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
           sourceUrl: item.link ?? null,
           sourceName: cfg.sourceName,
           sourceType: cfg.sourceType,
+          publishedAt: this.parseFeedDate(
+            item.isoDate ?? item.pubDate ?? item.published ?? item.updated,
+          ),
         });
 
         if (saved) {
@@ -1170,7 +1185,7 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
           'script, style, noscript, nav, header, footer, aside, form, button, [class*="cookie"], [class*="pub"], [class*="ad-"], [class*="social"], [class*="share"], [class*="newsletter"], [class*="related"], [class*="widget"], [class*="sidebar"], [class*="paywall"], [class*="subscribe"], [class*="comment"], [class*="tags"], [class*="breadcrumb"]',
         ).remove();
 
-        let contentEl: any = null;
+        let contentEl: cheerio.Cheerio | null = null;
         for (const sel of [
           '[itemprop="articleBody"]',
           'article',
@@ -1190,35 +1205,33 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
         }
 
         const blocks: string[] = [];
+        const seenImages = new Set<string>();
         if (contentEl) {
           contentEl
-            .find('h1,h2,h3,h4,p,li,blockquote,figure,img')
-            .each((_: any, el: any) => {
-              const tag = el.tagName?.toLowerCase();
+            .find('h1,h2,h3,h4,p,li,blockquote,figure,img,picture')
+            .each((_: number, el: cheerio.Element) => {
+              const tag = ('tagName' in el ? el.tagName : '').toLowerCase();
               const text = $(el).text().replace(/\s+/g, ' ').trim();
               if (NOISE_TEXT_PATTERNS.some((p) => p.test(text))) return;
 
-              if (tag === 'img') {
-                const src = $(el).attr('src') ?? $(el).attr('data-src') ?? '';
-                if (src.startsWith('http'))
-                  blocks.push(
-                    `<figure><img src="${src}" style="max-width:100%;border-radius:6px;" loading="lazy"/></figure>`,
-                  );
+              const pushImage = (element: any, caption?: string) => {
+                const src = this.pickImageUrl($(element), url);
+                if (!src || seenImages.has(src)) return;
+                seenImages.add(src);
+                const alt =
+                  $(element).find('img').attr('alt') ?? $(element).attr('alt');
+                const cap = caption?.trim();
+                blocks.push(
+                  `<figure><img src="${src}" alt="${this.escapeAttr(alt)}" loading="lazy"/>` +
+                    (cap ? `<figcaption>${cap}</figcaption>` : '') +
+                    `</figure>`,
+                );
+              };
+
+              if (tag === 'img' || tag === 'picture') {
+                pushImage(el);
               } else if (tag === 'figure') {
-                const src =
-                  $(el).find('img').attr('src') ??
-                  $(el).find('img').attr('data-src') ??
-                  '';
-                const cap = $(el).find('figcaption').text().trim();
-                if (src.startsWith('http')) {
-                  blocks.push(
-                    `<figure style="margin:1.5em 0;"><img src="${src}" style="max-width:100%;border-radius:6px;" loading="lazy"/>` +
-                      (cap
-                        ? `<figcaption style="font-size:.85em;color:#666;text-align:center;">${cap}</figcaption>`
-                        : '') +
-                      `</figure>`,
-                  );
-                }
+                pushImage(el, $(el).find('figcaption').text());
               } else if (['h1', 'h2'].includes(tag)) {
                 if (text.length > 3) blocks.push(`<h2>${text}</h2>`);
               } else if (['h3', 'h4'].includes(tag)) {
@@ -1226,16 +1239,17 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
               } else if (tag === 'blockquote') {
                 if (text.length > 20)
                   blocks.push(
-                    `<blockquote style="border-left:3px solid #facc15;padding:.8em 1.2em;font-style:italic;">${text}</blockquote>`,
+                    `<blockquote>${this.inlineContent($(el))}</blockquote>`,
                   );
               } else if (tag === 'p') {
+                $(el)
+                  .find('img,picture')
+                  .each((_: any, child: any) => pushImage(child));
                 if (text.length > 30)
-                  blocks.push(
-                    `<p style="line-height:1.7;margin-bottom:1em;">${text}</p>`,
-                  );
+                  blocks.push(`<p>${this.inlineContent($(el))}</p>`);
               } else if (tag === 'li') {
                 if (text.length > 10)
-                  blocks.push(`<li style="margin-bottom:.5em;">${text}</li>`);
+                  blocks.push(`<li>${this.inlineContent($(el))}</li>`);
               }
             });
         }
@@ -1405,40 +1419,30 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
         const text = $(el).text().replace(/\s+/g, ' ').trim();
         if (NOISE_TEXT_PATTERNS.some((p) => p.test(text))) return;
 
+        const pushImage = (element: any, caption?: string) => {
+          const src = this.pickImageUrl($(element), url);
+          if (!src || seenImageUrls.has(src)) return;
+          seenImageUrls.add(src);
+          const alt =
+            $(element).find('img').attr('alt') ?? $(element).attr('alt');
+          const cap = caption?.trim();
+          blocks.push(
+            `<figure><img src="${src}" alt="${this.escapeAttr(alt)}" loading="lazy"/>` +
+              (cap
+                ? `<figcaption>${this.decodeHTMLEntities(cap)}</figcaption>`
+                : '') +
+              `</figure>`,
+          );
+        };
+
         switch (tag) {
-          case 'img': {
-            const src =
-              $(el).attr('src') ??
-              $(el).attr('data-src') ??
-              $(el).attr('data-lazy-src') ??
-              '';
-            if (
-              !src.startsWith('http') ||
-              PLACEHOLDER_PATTERNS.some((p) => p.test(src)) ||
-              seenImageUrls.has(src)
-            )
-              return;
-            seenImageUrls.add(src);
-            blocks.push(
-              `<figure><img src="${src}" alt="${$(el).attr('alt') ?? ''}" style="max-width:100%;border-radius:6px;" loading="lazy" onerror="this.style.display='none'"/></figure>`,
-            );
+          case 'img':
+          case 'picture': {
+            pushImage(el);
             break;
           }
           case 'figure': {
-            const src =
-              $(el).find('img').attr('src') ??
-              $(el).find('img').attr('data-src') ??
-              '';
-            const cap = $(el).find('figcaption').text().trim();
-            if (!src.startsWith('http') || seenImageUrls.has(src)) return;
-            seenImageUrls.add(src);
-            blocks.push(
-              `<figure style="margin:1.5em 0;"><img src="${src}" style="max-width:100%;border-radius:6px;" loading="lazy" onerror="this.style.display='none'"/>` +
-                (cap
-                  ? `<figcaption style="font-size:.85em;color:#666;text-align:center;">${this.decodeHTMLEntities(cap)}</figcaption>`
-                  : '') +
-                `</figure>`,
-            );
+            pushImage(el, $(el).find('figcaption').text());
             break;
           }
           case 'h1':
@@ -1454,20 +1458,21 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
           case 'blockquote':
             if (text.length > 20)
               blocks.push(
-                `<blockquote style="border-left:3px solid #facc15;padding:.8em 1.2em;font-style:italic;">${this.decodeHTMLEntities(text)}</blockquote>`,
+                `<blockquote>${this.inlineContent($(el))}</blockquote>`,
               );
             break;
           case 'p':
+            // Les images placées DANS un paragraphe étaient auparavant
+            // aplaties en texte : on les extrait avant le texte.
+            $(el)
+              .find('img,picture')
+              .each((_: any, child: any) => pushImage(child));
             if (text.length > 30)
-              blocks.push(
-                `<p style="line-height:1.7;margin-bottom:1em;">${this.decodeHTMLEntities(text)}</p>`,
-              );
+              blocks.push(`<p>${this.inlineContent($(el))}</p>`);
             break;
           case 'li':
             if (text.length > 10)
-              blocks.push(
-                `<li style="margin-bottom:.5em;">${this.decodeHTMLEntities(text)}</li>`,
-              );
+              blocks.push(`<li>${this.inlineContent($(el))}</li>`);
             break;
           case 'div':
           case 'section':
@@ -1540,6 +1545,7 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
     sourceUrl: string | null;
     sourceName: string;
     sourceType: string;
+    publishedAt?: Date | null;
   }) {
     /**
      * Insère un article crawlé en base.
@@ -1665,22 +1671,52 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
         `insertArticle: score ${relevanceScore}/100 — "${data.title.slice(0, 40)}"`,
       );
 
+      // Médias résolus puis HTML assaini : sans cela, 407 `onerror` et des
+      // centaines d'attributs `style` d'éditeur entraient tels quels en base.
+      const resolvedContent = this.resolveMediaSources(
+        data.content,
+        data.sourceUrl,
+      );
+      const sanitized = this.contentValidatorService.validate(resolvedContent);
+      if (!sanitized.isValid || !sanitized.content) {
+        this.logger.debug(
+          `insertArticle: contenu non assainissable — "${data.title.slice(0, 40)}" (${data.sourceName})`,
+        );
+        return null;
+      }
+      const content = sanitized.content;
+
+      // Plancher de longueur, indépendant du score : une couverture distante
+      // rapporte 20 points, ce qui laissait passer des chapôs de flux.
+      const wordCount = content
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .split(' ')
+        .filter(Boolean).length;
+      if (wordCount < MIN_ARTICLE_WORDS) {
+        this.logger.debug(
+          `insertArticle: trop court (${wordCount} mots < ${MIN_ARTICLE_WORDS}) — "${data.title.slice(0, 40)}" (${data.sourceName})`,
+        );
+        return null;
+      }
+
       const slug = `${this.slugify(data.title)}-${Date.now()}`;
       const favicon = this.getFavicon(data.sourceName);
-      const hasVideo = !!data.content?.match(
+      const hasVideo = !!content.match(
         /<iframe|<video|youtube\.com\/embed|dailymotion\.com\/embed|vimeo\.com\/video/,
       );
 
       // Enrichir le contenu avec yt-dlp si des vidéos sont détectées
-      let enrichedContent = data.content;
+      let enrichedContent = content;
       let enrichedCoverImage = data.coverImage;
       
       if (hasVideo) {
         try {
-          enrichedContent = await this.enrichVideoContent(data.content);
+          enrichedContent = await this.enrichVideoContent(content);
           // Utiliser le thumbnail de la première vidéo comme cover image si pas d'image
           if (!data.coverImage) {
-            enrichedCoverImage = await this.extractVideoThumbnail(data.content);
+            enrichedCoverImage = await this.extractVideoThumbnail(content);
           }
         } catch (error) {
           this.logger.warn(`Erreur lors de l'enrichissement vidéo: ${error.message}`);
@@ -1699,14 +1735,14 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
           status: 'published',
           coverImage: enrichedCoverImage,
           hasVideo,
-          readTime: this.readTime(data.content),
+          readTime: this.readTime(content),
           authorId: null,
           isExternal: true,
           sourceName: data.sourceName,
           sourceUrl: data.sourceUrl,
           sourceType: data.sourceType,
           sourceFavicon: favicon,
-          publishedAt: new Date(),
+          publishedAt: data.publishedAt ?? new Date(),
           createdAt: new Date(),
         })
         .returning();
@@ -2645,6 +2681,21 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
       .replace(/<li>/g, '<li style="margin-bottom:0.5em;">');
   }
 
+  /**
+   * HTML interne d'un bloc de texte, médias retirés (traités à part).
+   * Conserve gras, italique et liens internes au paragraphe, qui étaient
+   * auparavant aplatis par `.text()`.
+   */
+  private inlineContent($el: cheerio.Cheerio): string {
+    return String($el.html() ?? '')
+      .replace(/<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+      .replace(
+        /<\/?(img|picture|source|video|iframe|figure|figcaption)\b[^>]*>/gi,
+        '',
+      )
+      .trim();
+  }
+
   private decodeHTMLEntities(text: string): string {
     return text
       .replace(/&amp;/g, '&')
@@ -2725,9 +2776,175 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  // ── MÉDIAS : résolution d'URL et srcset ────────────────────────────────────
+
+  /**
+   * Résout une URL de média contre l'URL de la page.
+   * Gère les chemins relatifs (`/img.jpg`), protocol-relative (`//cdn/img.jpg`)
+   * et les entités encore encodées (`&amp;`). Renvoie null pour les schémas
+   * non http(s) (`data:`, `javascript:`, `about:`) et pour les valeurs vides.
+   */
+  private absoluteUrl(
+    raw: string | null | undefined,
+    baseUrl: string,
+  ): string | null {
+    if (!raw) return null;
+    const cleaned = this.decodeHTMLEntities(raw).trim();
+    if (
+      !cleaned ||
+      cleaned.startsWith('data:') ||
+      cleaned.startsWith('javascript:') ||
+      cleaned.startsWith('about:') ||
+      cleaned.startsWith('#')
+    )
+      return null;
+    try {
+      const resolved = new URL(cleaned, baseUrl);
+      if (resolved.protocol !== 'http:' && resolved.protocol !== 'https:')
+        return null;
+      return resolved.toString();
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Renvoie l'URL de la plus grande variante d'un attribut `srcset`
+   * (descripteurs `800w` ou `2x`). Les data-URI sont ignorées.
+   */
+  private bestFromSrcset(srcset: string | null | undefined): string | null {
+    if (!srcset) return null;
+    let best: { url: string; score: number } | null = null;
+    for (const candidate of srcset.split(',')) {
+      const [rawUrl, ...descriptors] = candidate.trim().split(/\s+/);
+      if (!rawUrl || rawUrl.startsWith('data:')) continue;
+      let score = 0;
+      for (const descriptor of descriptors) {
+        const width = descriptor.match(/^(\d+(?:\.\d+)?)w$/);
+        const density = descriptor.match(/^(\d+(?:\.\d+)?)x$/);
+        if (width) score = Math.max(score, parseFloat(width[1]));
+        else if (density)
+          score = Math.max(score, parseFloat(density[1]) * 1000);
+      }
+      if (!best || score > best.score) best = { url: rawUrl, score };
+    }
+    return best?.url ?? null;
+  }
+
+  /**
+   * Meilleure URL d'image exploitable pour un élément et ses enfants :
+   * `src` puis variantes paresseuses, `srcset`, l'`<img>` interne (cas
+   * `<picture>`) et enfin les `<source srcset>` du `<picture>`.
+   */
+  private pickImageUrl($el: cheerio.Cheerio, baseUrl: string): string | null {
+    const isUsable = (url: string | null): url is string =>
+      !!url && !PLACEHOLDER_PATTERNS.some((p) => p.test(url));
+
+    const own = [
+      $el.attr('src'),
+      $el.attr('data-src'),
+      $el.attr('data-lazy-src'),
+      $el.attr('data-original'),
+      $el.attr('data-url'),
+      this.bestFromSrcset($el.attr('srcset')),
+      this.bestFromSrcset($el.attr('data-srcset')),
+    ];
+    for (const candidate of own) {
+      const url = this.absoluteUrl(candidate, baseUrl);
+      if (isUsable(url)) return url;
+    }
+
+    const img = $el.find('img').first();
+    if (img.length) {
+      const nested = [
+        img.attr('src'),
+        img.attr('data-src'),
+        img.attr('data-lazy-src'),
+        img.attr('data-original'),
+        this.bestFromSrcset(img.attr('srcset')),
+        this.bestFromSrcset(img.attr('data-srcset')),
+      ];
+      for (const candidate of nested) {
+        const url = this.absoluteUrl(candidate, baseUrl);
+        if (isUsable(url)) return url;
+      }
+    }
+
+    for (const node of $el.find('source').toArray()) {
+      const attribs =
+        (node as unknown as { attribs?: Record<string, string> }).attribs ?? {};
+      const url = this.absoluteUrl(
+        this.bestFromSrcset(attribs.srcset) ?? attribs.src,
+        baseUrl,
+      );
+      if (isUsable(url)) return url;
+    }
+    return null;
+  }
+
+  /**
+   * Résout les `src`, `poster` et `srcset` encore relatifs dans un HTML
+   * (contenu de flux renvoyé tel quel, JSON-LD, HTML reconstruit).
+   * Les `href` sont traités par `fixLinks`, les autres attributs par le
+   * sanitizer : ici on ne touche qu'aux médias.
+   */
+  private resolveMediaSources(html: string, sourceUrl: string | null): string {
+    if (!sourceUrl) return html;
+    let base: URL;
+    try {
+      base = new URL(sourceUrl);
+    } catch {
+      return html;
+    }
+    const baseHref = base.toString();
+    return html.replace(
+      /\b(src|poster|srcset)=(["'])([^"']*)\2/gi,
+      (match, attribute: string, quote: string, value: string) => {
+        if (attribute.toLowerCase() === 'srcset') {
+          const resolved = value
+            .split(',')
+            .map((candidate) => {
+              const [rawUrl, ...descriptors] = candidate.trim().split(/\s+/);
+              const url = this.absoluteUrl(rawUrl, baseHref);
+              return url ? [url, ...descriptors].join(' ') : candidate.trim();
+            })
+            .filter(Boolean)
+            .join(', ');
+          return resolved ? `${attribute}=${quote}${resolved}${quote}` : match;
+        }
+        const url = this.absoluteUrl(value, baseHref);
+        return url ? `${attribute}=${quote}${url}${quote}` : match;
+      },
+    );
+  }
+
+  /** Échappe une valeur destinée à un attribut HTML. */
+  private escapeAttr(value: string | null | undefined): string {
+    return (value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
   // ═══════════════════════════════════════════════════════════════════════════
   // UTILITAIRES GÉNÉRAUX
   // ═══════════════════════════════════════════════════════════════════════════
+  /**
+   * Lit la date de publication d'un item de flux (`isoDate`, `pubDate`,
+   * `dc:date`). Avant ce correctif, `publishedAt` valait `new Date()`, donc
+   * l'heure de l'import : un article de la veille apparaissait « à l'instant ».
+   */
+  private parseFeedDate(raw: unknown): Date | null {
+    if (typeof raw !== 'string' || !raw.trim()) return null;
+    const parsed = new Date(raw);
+    if (Number.isNaN(parsed.getTime())) return null;
+    const now = Date.now();
+    if (parsed.getTime() > now) return new Date(now);
+    if (parsed.getUTCFullYear() < 1990) return null;
+    return parsed;
+  }
+
   private delay(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }

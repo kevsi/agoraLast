@@ -1,11 +1,10 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { Check, X } from 'lucide-react';
 import { forumAPI } from '@/lib/api';
 import { notFound } from 'next/navigation';
 import CommentSection from '@/components/comments/CommentSection';
 import ShareButton from '@/components/ui/ShareButton';
-import { buttonStyles } from '@/components/ui/button-styles';
+import VoteArena from '@/components/forum/VoteArena';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -106,80 +105,14 @@ export default async function DebatDetail({ params }: Props) {
         />
       </header>
 
-      {/* Arène Pour / Contre */}
-      <div className="flex flex-col overflow-hidden rounded-md border border-line lg:flex-row">
-        {/* Pour */}
-        <section className="flex flex-1 flex-col gap-6 border-t-2 border-t-zone-place bg-zone-place/10 p-6">
-          <div className="flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-zone-place/15 text-zone-place"
-            >
-              <Check className="size-5" />
-            </span>
-            <h2 className="text-h2 font-semibold leading-none text-zone-place">POUR</h2>
-            <span className="ml-auto text-h3 font-semibold tabular-nums text-zone-place">
-              {pourCount}
-            </span>
-          </div>
-          <div className="flex-1 rounded-md border border-line bg-surface-1 p-6">
-            <p className="text-sm leading-relaxed text-ink-muted">
-              Arguments en faveur de cette proposition. Les participants pour cette thèse
-              développent leurs idées ici.
-            </p>
-          </div>
-          <button type="button" className={buttonStyles('primary', 'lg', 'w-full')}>
-            Voter POUR
-          </button>
-        </section>
+      {/* Arène Pour / Contre (composant client : les boutons appellent votesAPI) */}
+        <VoteArena
+          debateId={parseInt(id)}
+          initialPour={pourCount}
+          initialContre={contreCount}
+        />
 
-        {/* Barre de votes centrale */}
-        <div className="flex flex-col items-center justify-center gap-4 bg-surface-2 p-4 lg:w-24 lg:border-x lg:border-x-line">
-          <span className="text-[0.6875rem] font-semibold tracking-[0.18em] text-ink-subtle">
-            VOTES
-          </span>
-          <div className="relative h-40 w-6 overflow-hidden rounded-full bg-surface-3 lg:h-auto lg:flex-1">
-            <div
-              className="absolute inset-x-0 bottom-0 bg-zone-place transition-all duration-500 ease-out"
-              style={{ height: `${pourPercent}%` }}
-            />
-            <div
-              className="absolute inset-x-0 top-0 bg-zone-pulse transition-all duration-500 ease-out"
-              style={{ height: `${contrePercent}%` }}
-            />
-          </div>
-          <span className="text-xs font-semibold tabular-nums text-ink-muted">
-            {totalVotes} votes
-          </span>
-        </div>
-
-        {/* Contre */}
-        <section className="flex flex-1 flex-col gap-6 border-t-2 border-t-zone-pulse bg-zone-pulse/10 p-6">
-          <div className="flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-zone-pulse/15 text-zone-pulse"
-            >
-              <X className="size-5" />
-            </span>
-            <h2 className="text-h2 font-semibold leading-none text-zone-pulse">CONTRE</h2>
-            <span className="ml-auto text-h3 font-semibold tabular-nums text-zone-pulse">
-              {contreCount}
-            </span>
-          </div>
-          <div className="flex-1 rounded-md border border-line bg-surface-1 p-6">
-            <p className="text-sm leading-relaxed text-ink-muted">
-              Arguments contre cette proposition. Les opposants développent leurs contre-arguments
-              ici.
-            </p>
-          </div>
-          <button type="button" className={buttonStyles('primary', 'lg', 'w-full')}>
-            Voter CONTRE
-          </button>
-        </section>
-      </div>
-
-      {/* Commentaires */}
+        {/* Commentaires */}
       <div className="rounded-md border border-line bg-surface-1 p-6">
         <CommentSection
           targetId={parseInt(id)}

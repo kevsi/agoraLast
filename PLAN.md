@@ -546,4 +546,11 @@ leurs comptes rendus.
   (`page|zone|category|sourceName`), avec une réf pour ne pas refetch après un changement local.
   Mesuré : `?category=TUTORIELS` → select à `TUTORIELS` et pastille « Retirer le filtre Tutoriels ».
   `tsc`/build/`eslint` verts sur les 3 fichiers.
+- 2026-12-10 (hero) : planète 3D en rotation sur son axe à droite du titre « L'info qui pulse
+  vraiment. ». Générée en Blender 5.3 headless (sphère UV + matériau procédural bruit/océans/terres,
+  lumière laiton, rotation linéaire 0→2π sur 36 images à 12 fps), encodée en MP4 H.264
+  (`ffprobe` : 480×480, 36 images, 3,00 s, 233 Ko) avec poster. Intégrée en `<video autoplay muted
+  loop playsInline poster>` avec `mix-blend-screen` pour fondre le fond noir dans le hero, cachée
+  sous `lg` et en `prefers-reduced-motion`. Vérifié : lecture effective (`currentTime` avance,
+  boucle à 3 s) à 1440 et 1024, absence à 380, `overflow = 0`, 0 erreur console.
 

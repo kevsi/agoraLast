@@ -191,44 +191,59 @@ function HeroSection({ userCount }: { userCount: number }) {
         <div className="noise absolute inset-0 opacity-[0.02]" />
       </div>
 
-      <div className="relative mx-auto flex min-h-[86vh] max-w-6xl flex-col justify-center px-5 py-28 sm:px-8">
-        <div className="mb-8 flex items-center gap-3">
-          <span aria-hidden="true" className="h-px w-8 bg-accent" />
-          <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.22em] text-accent">
-            La place publique numérique
-          </span>
+      <div className="relative mx-auto flex min-h-[86vh] max-w-6xl flex-col justify-center px-5 py-28 sm:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-10">
+        <div>
+          <div className="mb-8 flex items-center gap-3">
+            <span aria-hidden="true" className="h-px w-8 bg-accent" />
+            <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.22em] text-accent">
+              La place publique numérique
+            </span>
+          </div>
+
+          <h1 className="max-w-4xl text-display font-semibold leading-[0.92] tracking-[-0.02em] text-ink">
+            L’info qui{' '}
+            <span className="text-accent">pulse</span>
+            <br className="hidden sm:block" /> vraiment.
+          </h1>
+
+          <p className="mt-8 max-w-xl text-lg leading-relaxed text-ink-muted">
+            Lis. Réagis. Publie. Débats. Cinq univers éditoriaux, une seule communauté —
+            et aucune algorithmie qui décide à ta place.
+          </p>
+
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link href="/auth/register" className={buttonStyles('primary', 'lg')}>
+              Rejoindre AGORA
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+            <Link href="/articles" className={buttonStyles('outline', 'lg')}>
+              Explorer
+              <ArrowUpRight aria-hidden="true" className="size-4" />
+            </Link>
+          </div>
+
+          <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-ink-subtle">
+            <span className="inline-flex items-center gap-2">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-zone-place" />
+              {userCount.toLocaleString()} membres
+            </span>
+            <span aria-hidden="true" className="hidden h-3 w-px bg-line-strong sm:block" />
+            <span>Actualités, savoir, avis, annonces et débats</span>
+          </div>
         </div>
 
-        <h1 className="max-w-4xl text-display font-semibold leading-[0.92] tracking-[-0.02em] text-ink">
-          L’info qui{' '}
-          <span className="text-accent">pulse</span>
-          <br className="hidden sm:block" /> vraiment.
-        </h1>
-
-        <p className="mt-8 max-w-xl text-lg leading-relaxed text-ink-muted">
-          Lis. Réagis. Publie. Débats. Cinq univers éditoriaux, une seule communauté —
-          et aucune algorithmie qui décide à ta place.
-        </p>
-
-        <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Link href="/auth/register" className={buttonStyles('primary', 'lg')}>
-            Rejoindre AGORA
-            <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
-          <Link href="/articles" className={buttonStyles('outline', 'lg')}>
-            Explorer
-            <ArrowUpRight aria-hidden="true" className="size-4" />
-          </Link>
-        </div>
-
-        <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-ink-subtle">
-          <span className="inline-flex items-center gap-2">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-zone-place" />
-            {userCount.toLocaleString()} membres
-          </span>
-          <span aria-hidden="true" className="hidden h-3 w-px bg-line-strong sm:block" />
-          <span>Actualités, savoir, avis, annonces et débats</span>
-        </div>
+        {/* Planète 3D tournant sur son axe, fondue sur le hero (fond noir de la vidéo). */}
+        <video
+          aria-hidden="true"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/planet-3d-poster.png"
+          src="/planet-3d.mp4"
+          className="hidden size-56 mix-blend-screen motion-reduce:hidden lg:block xl:size-72"
+        />
       </div>
     </section>
   );

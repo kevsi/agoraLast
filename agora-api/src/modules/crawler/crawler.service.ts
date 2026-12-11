@@ -254,6 +254,23 @@ const PLACEHOLDER_PATTERNS = [
   /beacon/i,
 ];
 
+/**
+ * Vignettes de page que les sélecteurs de contenu attrapent dans le corps :
+ * favicon, bandeau partenaire, encart « premium » du site, logo PWA. Mesuré
+ * sur 71 images fraîchement crawlées : 32 provenaient de quatre blocs
+ * promotionnels répétés, affichés entre deux paragraphes de l'article.
+ */
+const JUNK_IMAGE_URL_PATTERNS = [
+  /\.ico(\?|$)/i,
+  /favicon/i,
+  /partenaire|sponsor|publicit|advert/i,
+  /(\/|[-_])pwa([-_/.]|$)/i,
+  /\/images\/premium\//i,
+];
+
+/** Alt qui ne désigne pas un sujet d'article mais une marque ou un logo. */
+const JUNK_IMAGE_ALT_PATTERNS = [/\blogo\b/i];
+
 const PAYWALL_PATTERNS = [
   /lecture du monde en cours/i,
   /vous ne pouvez lire/i,
@@ -1217,10 +1234,11 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
               const pushImage = (element: any, caption?: string) => {
                 const src = this.pickImageUrl($(element), url);
                 if (!src || seenImages.has(src)) return;
-                seenImages.add(src);
                 const alt =
                   $(element).find('img').attr('alt') ?? $(element).attr('alt');
                 const cap = caption?.trim();
+                if (this.isJunkImage(src, alt, cap)) return;
+                seenImages.add(src);
                 blocks.push(
                   `<figure><img src="${src}" alt="${this.escapeAttr(alt)}" loading="lazy"/>` +
                     (cap ? `<figcaption>${cap}</figcaption>` : '') +
@@ -1422,10 +1440,11 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
         const pushImage = (element: any, caption?: string) => {
           const src = this.pickImageUrl($(element), url);
           if (!src || seenImageUrls.has(src)) return;
-          seenImageUrls.add(src);
           const alt =
             $(element).find('img').attr('alt') ?? $(element).attr('alt');
           const cap = caption?.trim();
+          if (this.isJunkImage(src, alt, cap)) return;
+          seenImageUrls.add(src);
           blocks.push(
             `<figure><img src="${src}" alt="${this.escapeAttr(alt)}" loading="lazy"/>` +
               (cap
@@ -2880,6 +2899,24 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
       if (isUsable(url)) return url;
     }
     return null;
+  }
+
+  /**
+   * Vrai si l'image est une vignette de page et non un média d'article.
+   * Les motifs d'URL sont sans ambiguïté (favicon, bandeau partenaire,
+   * encart premium, logo PWA) ; le motif d'alt n'est appliqué qu'aux images
+   * sans légende, pour ne pas retirer un logo légitime documenté par une
+   * `figcaption`.
+   */
+  private isJunkImage(
+    src: string,
+    alt: string | undefined,
+    caption?: string,
+  ): boolean {
+    if (JUNK_IMAGE_URL_PATTERNS.some((p) => p.test(src))) return true;
+    if (caption) return false;
+    const label = alt ?? '';
+    return JUNK_IMAGE_ALT_PATTERNS.some((p) => p.test(label));
   }
 
   /**

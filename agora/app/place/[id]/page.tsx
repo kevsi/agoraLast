@@ -73,7 +73,7 @@ export default async function AnnonceDetail({ params }: Props) {
   }
   
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
+    <div className="mx-auto max-w-[44rem] px-4 py-8">
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <h1 className="text-h1 font-semibold leading-[1.1] text-ink">{annonce.title}</h1>
         <ShareButton

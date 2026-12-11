@@ -551,6 +551,19 @@ leurs comptes rendus.
   en deux paragraphes. Mesuré au navigateur : hero `quadrillion` 86,4 px, `h1` de page `Newsreader`,
   `h3` `DM Sans`, interlignages 31,5 et 24,5 px, prose `max-width` 544 px, `overflow = 0` à
   1440/768/380, captures relues. `tsc` = 0, build vert, 10 erreurs `eslint` de production inchangées.
+- 2026-12-11 (correction lecture, demandée par l'utilisateur — capture « les paragraphes et la
+  disposition ») : le corps d'article était **écrasé par les styles inline des contenus importés**
+  (`<p style="line-height:1.7;margin-bottom:1em">`, `<figcaption style="font-size:.85em;color:#666">`)
+  — d'où des paragraphes collés et une légende grise illisible. `RichTextRenderer` retire désormais
+  l'attribut `style` (transformation de chaîne identique serveur/client) et le design system redevient
+  seul maître du texte. Mesure et rythme refaits : `.prose-agora` = **19 px / interlignage 1,7 /
+  72 ch**, écart de paragraphe **1,3 em (24,7 px)**, légende de figure en 13 px avec filet.
+  La colonne de lecture passe de 544 px flottant dans 832 px à **640-672 px alignés** (`max-w-[44rem]`
+  sur `/pulse/:slug`, `/savoir/:slug`, `/avis/:slug`, `/place/:id`), le chapeau passe à 20 px en `ink`,
+  le `h1` d'un contenu importé est ramené à l'échelle d'un `h2` (il répétait le titre) et le
+  Thermomètre de vérité passe **après** le corps au lieu de couper la lecture. Fiches du pied de page
+  en 16 px. Vérifié : `tsc` = 0, build vert, `eslint` = 0 sur les fichiers touchés, 5 pages mesurées
+  au navigateur (`overflow = 0` à 1440 et 380, 0 erreur console), captures relues.
 - 2026-12-10 (navigation) : le bouton « Explorer » du hero de l'accueil pointe désormais vers
   `/articles` (il allait vers `/pulse`) ; le header gagne une entrée **Explorer** en premier, avec
   point d'accent quand la route est active et un sous-menu des 4 catégories

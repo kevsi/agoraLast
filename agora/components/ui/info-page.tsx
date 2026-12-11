@@ -29,15 +29,15 @@ export function InfoPage({ eyebrow, title, intro, sections, note }: InfoPageProp
             <FileText aria-hidden="true" className="size-8 text-accent" />
             {title}
           </h1>
-          <p className="reading-copy mt-4 text-sm text-ink-muted">{intro}</p>
+          <p className="reading-copy mt-4 text-base text-ink-muted">{intro}</p>
         </div>
       </section>
 
-      <div className="mx-auto max-w-3xl space-y-8 px-5 py-10 sm:px-8">
+      <div className="mx-auto max-w-3xl space-y-10 px-5 py-10 sm:px-8">
         {sections.map((section) => (
           <section key={section.title}>
-            <h2 className="mb-2 text-h3 font-semibold text-ink">{section.title}</h2>
-            <p className="reading-copy text-sm text-ink-muted">{section.body}</p>
+            <h2 className="mb-3 text-h3 font-semibold text-ink">{section.title}</h2>
+            <p className="reading-copy text-base text-ink-muted">{section.body}</p>
           </section>
         ))}
         {note ? (

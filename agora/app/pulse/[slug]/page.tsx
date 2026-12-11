@@ -75,7 +75,7 @@ export default async function ArticleDetail({ params }: Props) {
   }
   
   return (
-    <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8">
+    <div className="mx-auto max-w-[44rem] px-5 py-10 sm:px-8">
       <article>
         {/* Barre d'identification : qui parle, quelle fiabilité, partage */}
         <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-line pb-5">
@@ -97,10 +97,10 @@ export default async function ArticleDetail({ params }: Props) {
           />
         </header>
 
-        <h1 className="mt-8 text-h1 font-semibold leading-[1.1] text-ink">{article.title}</h1>
+        <h1 className="mt-8 text-h1 font-semibold leading-[1.08] text-ink text-balance">{article.title}</h1>
 
         {article.excerpt ? (
-          <p className="reading-copy mt-4 text-lg text-ink-muted">{article.excerpt}</p>
+          <p className="mt-5 max-w-[62ch] text-xl leading-[1.5] text-ink">{article.excerpt}</p>
         ) : null}
 
         {/* Provenance : l'article vient d'un média tiers, on le dit sans le cacher */}
@@ -118,24 +118,24 @@ export default async function ArticleDetail({ params }: Props) {
           </p>
         ) : null}
 
-        {/* ThermoVérite — fiabilité de l'article */}
-        <Card className="mt-8 p-6">
-          <ThermoVérite articleId={article.id} />
-        </Card>
-
-        <div className="mt-8">
+        <div className="mt-10">
           <RichTextRenderer content={article.content} />
         </div>
 
+        {/* ThermoVérite — la fiabilité se juge après lecture, pas avant */}
+        <Card className="mt-12 p-6">
+          <ThermoVérite articleId={article.id} />
+        </Card>
+
         {/* Verdict du peuple — si question définie */}
         {article.verdictQuestion ? (
-          <Card className="mt-12 p-6">
+          <Card className="mt-6 p-6">
             <VerdictDuPeuple articleId={String(article.id)} />
           </Card>
         ) : null}
 
         {/* Commentaires */}
-        <Card className="mt-12 p-6">
+        <Card className="mt-6 p-6">
           <CommentSection targetId={article.id} targetType="article" />
         </Card>
       </article>

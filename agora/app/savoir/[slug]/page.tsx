@@ -77,7 +77,7 @@ export default async function TutoDetail({ params }: Props) {
   }
   
   return (
-    <div className="max-w-4xl mx-auto py-8 px-4">
+    <div className="max-w-[44rem] mx-auto py-8 px-4">
       <article>
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
           <div className="flex items-center gap-3 text-xs text-ink-subtle">
@@ -96,7 +96,11 @@ export default async function TutoDetail({ params }: Props) {
           />
         </div>
 
-        <h1 className="mb-6 text-h1 font-semibold leading-[1.1] text-ink">{article.title}</h1>
+        <h1 className="mb-6 text-h1 font-semibold leading-[1.08] text-ink text-balance">{article.title}</h1>
+
+        {article.excerpt ? (
+          <p className="mb-6 max-w-[62ch] text-xl leading-[1.5] text-ink">{article.excerpt}</p>
+        ) : null}
 
         {/* Difficulty Vote - Niveau de difficulté */}
         <div className="mb-6">

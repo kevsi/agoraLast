@@ -501,47 +501,71 @@ ANIMATIONS
 /* ============================================
 PROSE AGORA - Rich Text Content Styles
 ============================================ */
+/*
+ * Corps de lecture : 19 px / interlignage 1,7 / mesure 72 caractères.
+ * En thème sombre, le texte a besoin d'être plus grand et plus espacé qu'en clair ;
+ * un paragraphe se sépare du suivant par un vrai blanc (1,3 em), jamais par un simple
+ * saut de ligne — c'est ce qui distingue un texte éditorial d'un bloc compacté.
+ */
 .prose-agora {
   color: var(--ink-muted);
   font-family: var(--font-reading-stack);
-  line-height: 1.85;
-  max-width: 68ch;
+  font-size: 1.1875rem;
+  line-height: 1.7;
+  max-width: 72ch;
   hyphens: auto;
   text-wrap: pretty;
+  orphans: 2;
+  widows: 2;
 }
 
+/* Un titre de niveau 1 dans le corps d'un article répète le titre de la page :
+   il prend donc la taille d'un titre de section, jamais celle du hero. */
 .prose-agora h1 {
-  font-size: var(--text-h1);
+  font-size: var(--text-h2);
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.2;
   color: var(--ink);
-  margin: 2rem 0 1rem;
+  margin: 1.8em 0 0.5em;
   font-family: var(--font-reading-stack);
+  text-wrap: balance;
 }
 
 .prose-agora h2 {
   font-size: var(--text-h2);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.15;
   color: var(--ink);
-  margin: 2rem 0 0.8rem;
+  margin: 2.4em 0 0.55em;
   font-family: var(--font-reading-stack);
+  text-wrap: balance;
 }
 
 .prose-agora h3 {
-  font-size: var(--text-h3);
+  font-size: 1.3rem;
   font-weight: 600;
   line-height: 1.3;
   color: var(--ink);
-  margin: 1.6rem 0 0.6rem;
+  margin: 2em 0 0.45em;
   font-family: var(--font-sans-stack);
+  text-wrap: balance;
 }
 
 .prose-agora p {
   color: var(--ink-muted);
-  line-height: 1.85;
-  margin-bottom: 1rem;
+  margin: 0 0 1.3em;
   text-wrap: pretty;
+}
+
+/* Un titre ne traîne jamais de blanc avant lui quand il suit un paragraphe déjà espacé. */
+.prose-agora > :first-child,
+.prose-agora > :first-child > p {
+  margin-top: 0;
+}
+
+.prose-agora h2 + p,
+.prose-agora h3 + p {
+  margin-top: 0;
 }
 
 .prose-agora strong {
@@ -572,31 +596,39 @@ PROSE AGORA - Rich Text Content Styles
 
 .prose-agora ul {
   list-style: disc;
-  padding-left: 1.5rem;
+  padding-left: 1.35em;
   color: var(--ink-muted);
-  margin-bottom: 1rem;
+  margin: 0 0 1.3em;
 }
 
 .prose-agora ol {
   list-style: decimal;
-  padding-left: 1.5rem;
+  padding-left: 1.35em;
   color: var(--ink-muted);
-  margin-bottom: 1rem;
+  margin: 0 0 1.3em;
 }
 
 .prose-agora li {
-  margin-bottom: 0.4rem;
-  line-height: 1.7;
+  margin-bottom: 0.5em;
+  padding-left: 0.2em;
+}
+
+.prose-agora li::marker {
+  color: var(--accent);
+}
+
+.prose-agora li > p {
+  margin-bottom: 0.5em;
 }
 
 .prose-agora blockquote {
-  border-left: 3px solid var(--accent);
-  padding: 0.8rem 1rem;
-  color: var(--ink-muted);
+  border-left: 2px solid var(--accent);
+  padding: 0.2em 0 0.2em 1.25em;
+  color: var(--ink);
   font-style: italic;
-  margin: 1.5rem 0;
-  background: var(--surface-2);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  font-size: 1.05em;
+  line-height: 1.6;
+  margin: 1.8em 0;
 }
 
 .prose-agora code {
@@ -627,9 +659,32 @@ PROSE AGORA - Rich Text Content Styles
 .prose-agora img {
   max-width: 100%;
   border-radius: var(--radius-md);
-  margin: 1.5rem auto;
+  margin: 0 auto;
   display: block;
   border: 1px solid var(--line);
+}
+
+/* Les contenus importés arrivent avec leurs figures : on cadre l'image et sa légende
+   comme un élément éditorial, jamais comme une image flottante dans le texte. */
+.prose-agora figure {
+  margin: 2.2em 0;
+}
+
+.prose-agora figure img {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.prose-agora figcaption,
+.prose-agora figure > p {
+  color: var(--ink-subtle);
+  font-family: var(--font-sans-stack);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  margin: 0.7em 0 0;
+  padding-left: 0.85em;
+  border-left: 2px solid var(--line-strong);
+  text-wrap: pretty;
 }
 
 .prose-agora hr {

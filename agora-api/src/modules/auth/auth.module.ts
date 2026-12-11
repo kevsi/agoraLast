@@ -13,11 +13,18 @@ import { createRedisClient } from '../../config/redis.config';
     UsersModule,
     MailModule,
     PassportModule.register({ defaultStrategy: 'jwt' }),
-    JwtModule.register({
-      secret:
-        process.env.JWT_SECRET ||
-        'your-super-secret-jwt-key-change-in-production',
-      signOptions: { expiresIn: '15m' },
+    // Le secret doit être lu à l'instantiation (DI), pas à l'import du module :
+    // JwtModule.register() statique s'évaluait AVANT que ConfigModule.forRoot
+    // n'ait chargé le .env, donc signait avec le fallback alors que la
+    // JwtStrategy validait avec le secret du .env -> 401 sur tout endpoint
+    // protégé. registerAsync garantit que les deux côtés lisent la même valeur.
+    JwtModule.registerAsync({
+      useFactory: () => ({
+        secret:
+          process.env.JWT_SECRET ||
+          'your-super-secret-jwt-key-change-in-production',
+        signOptions: { expiresIn: '15m' },
+      }),
     }),
   ],
   controllers: [AuthController],

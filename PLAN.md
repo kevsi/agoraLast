@@ -534,6 +534,15 @@ leurs comptes rendus.
   lignes. Mesuré : largeurs **384 et 784 px** à 1440, **328 et 672 px** à 768, hauteurs 349/436/456 ;
   `overflow = 0` aux trois largeurs, pagination `?page=2` → « Page 2 / 83 », 0 erreur console,
   tailles identiques après rechargement (pas de décalage d'hydratation). `tsc`/build/`eslint` verts.
+- 2026-12-10 : retrait de la **planète 3D** du hero (`<video>` + `planet-3d.mp4` + poster, 0,42 Mo
+  libérés) ; le hero reste sur la typographie et les deux CTA, `video = 0` mesuré au navigateur.
+- 2026-12-10 : les 5 liens morts du pied de page ont leurs routes : `/contact`, `/mentions`,
+  `/privacy`, `/cookies`, `/admin/signalements`, sur une primitive partagée `InfoPage`. Les textes
+  sont volontairement factuels (jeton `agora_token` pour les cookies, état réel des signalements)
+  et **n'inventent aucune mention légale ni coordonnée** : à remplacer par les textes officiels.
+  Mesuré : 5 routes à 200, `h1` présent, `overflow = 0`, **0 requête 404** au chargement (y compris
+  sur `/hall-of-fame`, où le préchargement du footer en générait 5). `tsc` = 0, build vert ; il reste
+  les erreurs `eslint` de production (`hooks/`, `context/`, `lib/`) à traiter par le profil `code`.
 - 2026-12-10 (navigation) : le bouton « Explorer » du hero de l'accueil pointe désormais vers
   `/articles` (il allait vers `/pulse`) ; le header gagne une entrée **Explorer** en premier, avec
   point d'accent quand la route est active et un sous-menu des 4 catégories

@@ -231,19 +231,6 @@ function HeroSection({ userCount }: { userCount: number }) {
             <span>Actualités, savoir, avis, annonces et débats</span>
           </div>
         </div>
-
-        {/* Planète 3D tournant sur son axe, fondue sur le hero (fond noir de la vidéo). */}
-        <video
-          aria-hidden="true"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster="/planet-3d-poster.png"
-          src="/planet-3d.mp4"
-          className="hidden size-56 mix-blend-screen motion-reduce:hidden lg:block xl:size-72"
-        />
       </div>
     </section>
   );

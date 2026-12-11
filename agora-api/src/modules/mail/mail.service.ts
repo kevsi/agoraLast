@@ -108,6 +108,72 @@ export class MailService {
   }
 
   /**
+   * Confirme une inscription à la newsletter du footer.
+   * Lancé après enregistrement en base ; l'appelant gère déjà l'échec SMTP
+   * (l'abonnement ne doit pas dépendre de l'email).
+   */
+  async sendNewsletterConfirmation(email: string): Promise<void> {
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    await this.mailerService.sendMail({
+      to: email,
+      subject: `Inscription confirmée — la newsletter AGORA ⚡`,
+      html: `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin: 0; padding: 0; background-color: #111827; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
+    <tr>
+      <td align="center">
+        <h1 style="color: #facc15; margin: 0 0 30px 0; font-size: 32px; font-weight: 800;">
+          AGORA ⚡
+        </h1>
+
+        <div style="background: #1f2937; border-radius: 16px; padding: 40px; text-align: left;">
+          <h2 style="color: #ffffff; margin: 0 0 20px 0; font-size: 24px;">
+            C'est noté !
+          </h2>
+
+          <p style="color: #9ca3af; line-height: 1.6; margin: 0 0 20px 0;">
+            <strong style="color: #ffffff;">${email}</strong> recevra chaque semaine le meilleur de
+            AGORA : l'actualité (PULSE), les tutoriels (SAVOIR) et les grands débats (FORUM).
+          </p>
+
+          <p style="color: #9ca3af; line-height: 1.6; margin: 0 0 30px 0;">
+            En attendant, le site t'est ouvert.
+          </p>
+
+          <table width="100%" cellpadding="0" cellspacing="0">
+            <tr>
+              <td align="center">
+                <a href="${frontendUrl}" style="display: inline-block; background: #facc15; color: #111827; padding: 14px 32px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 16px;">
+                  Aller sur AGORA →
+                </a>
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <p style="color: #6b7280; font-size: 14px; margin: 30px 0 0 0;">
+          — L'équipe AGORA<br/>
+          <span style="font-size: 12px; color: #4b5563;">
+            Tu recevras uniquement des emails liés à la newsletter. Pas de revente d'adresse.
+          </span>
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+      `,
+    });
+    this.logger.log(`[Mail] Confirmation newsletter envoyée à ${email}`);
+  }
+
+  /**
    * Envoie un email d'invitation à un nouvel utilisateur
    */
   async sendInvite(invite: InviteUser): Promise<void> {

@@ -68,6 +68,17 @@ async function fetchAPI<T>(
   return res.json();
 }
 
+// ── Newsletter ────────────────────────────────────────
+export const newsletterAPI = {
+  /** Inscription à la newsletter du footer. L'API est idempotente :
+   * renvoie {status:'created'|'reactivated'|'already', emailSent}. */
+  subscribe: (email: string) =>
+    fetchAPI<{ status: 'created' | 'reactivated' | 'already'; emailSent: boolean }>(
+      '/newsletter',
+      { method: 'POST', body: JSON.stringify({ email }) },
+    ),
+};
+
 // ── Auth ──────────────────────────────────────────────
 export const authAPI = {
   register: (data: { username: string; email: string; password: string }) =>

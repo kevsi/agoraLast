@@ -29,6 +29,7 @@ import { CollectionsModule } from './modules/collections/collections.module';
 import { MessagesModule } from './modules/messages/messages.module';
 import { SocketGateway } from './socket/socket.gateway';
 import { GeminiModule } from './modules/gemini/gemini.module';
+import { NewsletterModule } from './modules/newsletter/newsletter.module';
 
 @Module({
   imports: [
@@ -69,6 +70,7 @@ import { GeminiModule } from './modules/gemini/gemini.module';
     CollectionsModule,
     MessagesModule,
     GeminiModule,
+    NewsletterModule,
   ],
   providers: [SocketGateway],
 })

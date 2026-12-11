@@ -3,16 +3,32 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Mail } from 'lucide-react';
 import { buttonStyles } from '@/components/ui/button-styles';
+import { newsletterAPI } from '@/lib/api';
+
+type NewsletterState = 'idle' | 'loading' | 'success' | 'already' | 'error';
 
 export const Footer: React.FC = () => {
   const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
+  const [state, setState] = useState<NewsletterState>('idle');
+  const [errorMessage, setErrorMessage] = useState('');
 
-  const handleNewsletter = (e: React.FormEvent) => {
+  const handleNewsletter = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubscribed(true);
-    setEmail('');
-    setTimeout(() => setSubscribed(false), 3000);
+    if (state === 'loading') return;
+    setState('loading');
+    setErrorMessage('');
+    try {
+      const result = await newsletterAPI.subscribe(email);
+      if (result.status === 'already') {
+        setState('already');
+      } else {
+        setState('success');
+      }
+      setEmail('');
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Inscription impossible, réessaie.');
+      setState('error');
+    }
   };
 
   return (
@@ -31,10 +47,11 @@ export const Footer: React.FC = () => {
                 boîte mail chaque semaine.
               </p>
             </div>
-            <form onSubmit={handleNewsletter} className="flex gap-2">
-              <label htmlFor="footer-newsletter-email" className="sr-only">
-                Email pour la newsletter
-              </label>
+            <form onSubmit={handleNewsletter} noValidate={false} className="flex flex-col gap-2">
+              <div className="flex gap-2">
+                <label htmlFor="footer-newsletter-email" className="sr-only">
+                  Email pour la newsletter
+                </label>
               <input
                 id="footer-newsletter-email"
                 type="email"
@@ -45,9 +62,31 @@ export const Footer: React.FC = () => {
                 autoComplete="email"
                 className="h-11 flex-1 rounded-sm border border-line bg-surface-2 px-3.5 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
               />
-              <button type="submit" className={buttonStyles('primary', 'md')}>
-                {subscribed ? 'Inscrit' : "S'inscrire"}
+              <button
+                type="submit"
+                disabled={state === 'loading'}
+                className={buttonStyles('primary', 'md')}
+              >
+                {state === 'loading'
+                  ? 'Inscription…'
+                  : state === 'success' || state === 'already'
+                    ? 'Inscrit ✓'
+                    : "S'inscrire"}
               </button>
+              </div>
+              <p aria-live="polite" className="min-h-5 text-sm">
+                {state === 'success' && (
+                  <span className="text-ink-muted">Inscription enregistrée — vérifie ta boîte mail.</span>
+                )}
+                {state === 'already' && (
+                  <span className="text-ink-muted">Cet email était déjà inscrit à la newsletter.</span>
+                )}
+                {state === 'error' && (
+                  <span role="alert" className="text-zone-pulse">
+                    {errorMessage}
+                  </span>
+                )}
+              </p>
             </form>
           </div>
         </div>

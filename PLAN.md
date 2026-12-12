@@ -744,3 +744,20 @@ leurs comptes rendus.
   10/12 tests ne tournent pas), 882 erreurs eslint API (crawler 311 en tête), index manquants
   (votes.target, debates.category), Login.tsx admin à brancher sur services/api.
   Comptes de test d'escalade supprimés (9). Scripts d'audit : \Temp\\opencode\\audit\\\.
+
+- 2026-12-12 (remontée utilisateur : « les données ne sont pas catégorisées, je ne vois presque rien
+  dans les autres routes ») : **cause double, corrigée (\86eef55\ + \e2e50f2\)** —
+  (1) les 12 sous-routes (pulse/savoir/avis ×4) filtraient \.zone === 'tech'\ etc. : la zone est un
+  enum (pulse/savoir/avis/forum/place), la comparaison ne pouvait jamais matcher ;
+  (2) la colonne \category\ des articles ne contenait que ACTUALITES/AVIS (catégories macro du
+  crawler). Corrigé : migration de données (2 758 articles classés par source + mots-clés du titre ;
+  'top' = les 20 savoir les plus consultés — mesuré : pulse monde 1419 / tech 150 / economie 80 /
+  culture 59, savoir technique 856 / top 20 / guides 8 / debutant 2, avis culture 161),
+  \ZoneMapperService.classifyFine\ pour les nouveaux crawls, sous-routes en fetch
+  \{ zone, category }\ + filtre \.category\, annonces traduites vers l'enum (vente→sale,
+  immobilier→rent, emploi→job).
+  **Bug latent révélé par les données** : ArticleCard/ArticleCardLarge utilisaient useState sans
+  'use client' — jamais crashés car les filtres cassés rendaient 0 carte ; avec 150 articles,
+  \useState is not a function\ + body vide HTTP 200. Directive ajoutée.
+  Mesure finale : **16/16 sous-routes avec données** (32/29/25/13/29/11/13/9/7/6/5/8 éléments).
+  Place/avis sous-routes : valeurs d'enum documentées dans les pages.

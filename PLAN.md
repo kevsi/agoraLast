@@ -698,3 +698,24 @@ leurs comptes rendus.
   **Reste pour la mise en ligne** (plan gratuit validé) : choix de l'hébergeur API (Oracle free /
   HF Spaces / Render free + cold starts), crawler paresseux (CRAWLER_ENABLED), rate limiting
   /auth, .env.example, dump → Postgres distant, recette Playwright re-ciblée sur la prod.
+
+- 2026-12-12 (corrections du balayage fonctionnel, mesurées au navigateur) : classification des ~45
+  routes -> 13 fonctionnelles, 7 vides-honnêtes, **5 décoratives sur une cause structurelle**.
+  1. **Taxonomie (60ee45e)** : la table debates n'avait ni category ni zone — les 4
+     sous-pages forum filtraient sur une colonne inexistante -> vides pour toujours, malgré 16
+     débats réels. Migration  005_debate_category (enum + colonne + peuplement : #1-6 -> arenes,
+     #7-16 -> chaos-board) ; indAllDebates joint désormais l'auteur réel (les pages fabriquaient
+     un pseudo \user\\). \drizzle-kit generate\ écarté (snapshots historiques désynchronisés
+     — il recréait messages/badges/tags existants) : snapshot 0005 reconstruit manuellement.
+  2. **Pages factices (\ 7d4feb\)** : \/chaos-board\ — Math.random supprimé (heatLevel dérivé des
+     votes réels : 50/50 = 100 % de chaos), 3 CTA -> liens réels, 6 filtres -> liens serveur
+     \?heat=…\ (mesuré : glacial -> 10 sujets, extrême -> 0 + état vide) ; \/forum/arenes\ —
+     pourPercent/votesCount/isActive/endTime dérivés des colonnes réelles (mesuré : 6 arènes,
+     36 votes — exact) ; ChaosCard : lien détails 404 -> /forum/[id], bouton décoratif -> lien
+     vers l'arène de vote réelle.
+  3. **Prerender statique découvert au passage** : toutes les listes (forum, avis, place) étaient
+     prerender au build — données gelées jusqu'au prochain build (l'état vide de /forum/chaos-board
+     en était un artefact). \evalidate = 0\ sur les 6 routes forum (passées en ƒ dynamique) ;
+     **même défaut latent sur avis ×5 et place ×5 — non traité, hors périmètre de ce lot**.
+  Données de test : aucune créée (vérifications en lecture). Reste : place/avis revalidate,
+  couverture des pseudo-fallbacks de la home, OG image morte de l'article #3010 (donnée).

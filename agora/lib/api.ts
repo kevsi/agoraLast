@@ -36,6 +36,10 @@ async function fetchAPI<T>(
     : null;
 
   const res = await fetch(`${API_URL}${endpoint}`, {
+    // no-store : sans ça, Next met les réponses en Data Cache et
+    // router.refresh() renvoyait des listes périmées (mesuré 2026-12-12 :
+    // une proposition créée n'apparaissait jamais après refresh).
+    cache: 'no-store',
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),

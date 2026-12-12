@@ -13,6 +13,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { ChaosCard, type ChaosCardProps } from '@/components/cards/ChaosCard';
+import { ProposeChaosForm } from '@/components/forum/ProposeChaosForm';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { cn } from '@/lib/utils';
 import { forumAPI } from '@/lib/api';
@@ -161,20 +162,24 @@ export default async function ChaosBoardPage({ searchParams }: ChaosBoardPagePro
             </span>
           </div>
 
-          {/* Actions — liens réels vers les pages existantes */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/auth/register" className={buttonStyles('primary', 'lg')}>
-              <Flame aria-hidden="true" className="size-4" />
-              Proposer un sujet chaotique
-            </Link>
-            <Link href="/charte" className={buttonStyles('outline', 'lg')}>
-              <Dices aria-hidden="true" className="size-4" />
-              Voir les règles du chaos
-            </Link>
-            <Link href="/hall-of-fame" className={buttonStyles('outline', 'lg')}>
-              <TrendingUp aria-hidden="true" className="size-4" />
-              Historique du chaos
-            </Link>
+          {/* Actions — proposition inline pour les membres connectés,
+              liens réels pour le reste */}
+          <div className="mt-8 flex flex-col items-center gap-3">
+            <ProposeChaosForm />
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link
+            prefetch={false}
+            href="/charte" className={buttonStyles('outline', 'lg')}>
+                <Dices aria-hidden="true" className="size-4" />
+                Voir les règles du chaos
+              </Link>
+              <Link
+            prefetch={false}
+            href="/hall-of-fame" className={buttonStyles('outline', 'lg')}>
+                <TrendingUp aria-hidden="true" className="size-4" />
+                Historique du chaos
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -188,7 +193,8 @@ export default async function ChaosBoardPage({ searchParams }: ChaosBoardPagePro
               key === 'extreme' ? Flame : key === 'eleve' ? FlameKindling : key === 'modere' ? Zap : key === 'calme' ? Smile : Snowflake;
             return (
               <Link
-                key={key}
+            prefetch={false}
+                            key={key}
                 href={heatFilter === key ? '/chaos-board' : `/chaos-board?heat=${key}`}
                 className={heatFilter === key ? filterChipActive : filterChip}
               >
@@ -198,7 +204,8 @@ export default async function ChaosBoardPage({ searchParams }: ChaosBoardPagePro
             );
           })}
           <Link
-            href="/chaos-board"
+            prefetch={false}
+                        href="/chaos-board"
             className={heatFilter ? filterChip : filterChipActive}
           >
             Tout afficher
@@ -213,10 +220,9 @@ export default async function ChaosBoardPage({ searchParams }: ChaosBoardPagePro
             <Tornado aria-hidden="true" className="mx-auto size-8 text-ink-subtle" />
             <h2 className="mt-4 text-h4 font-semibold text-ink">Le chaos est vide</h2>
             <p className="mt-1 text-sm text-ink-muted">Proposez le premier sujet chaotique !</p>
-            <Link href="/auth/register" className={cn(buttonStyles('primary', 'lg', 'mt-6'))}>
-              <Dices aria-hidden="true" className="size-4" />
-              Rejoindre la communauté
-            </Link>
+            <div className="mt-6 flex justify-center">
+              <ProposeChaosForm />
+            </div>
           </div>
         ) : filtered.length === 0 ? (
           <div className="rounded-md border border-dashed border-line py-20 text-center">
@@ -227,7 +233,9 @@ export default async function ChaosBoardPage({ searchParams }: ChaosBoardPagePro
             <p className="mt-1 text-sm text-ink-muted">
               Les propositions sans vote restent en dessous de 20 %.
             </p>
-            <Link href="/chaos-board" className={cn(buttonStyles('outline', 'lg', 'mt-6'))}>
+            <Link
+            prefetch={false}
+            href="/chaos-board" className={cn(buttonStyles('outline', 'lg', 'mt-6'))}>
               Tout afficher
             </Link>
           </div>

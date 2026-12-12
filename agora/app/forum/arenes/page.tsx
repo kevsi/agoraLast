@@ -116,14 +116,19 @@ export default async function ArenesPage({ searchParams }: ArenesPageProps) {
 
         {/* Filtres par état — liens serveur (?state=…) */}
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Link href="/forum/arenes" className={chip('all', 'Tout afficher')}>
+          <Link
+            prefetch={false}
+            href="/forum/arenes" className={chip('all', 'Tout afficher')}>
             Tout afficher
           </Link>
-          <Link href="/forum/arenes?state=actifs" className={chip('actifs', 'Actifs uniquement')}>
+          <Link
+            prefetch={false}
+            href="/forum/arenes?state=actifs" className={chip('actifs', 'Actifs uniquement')}>
             Actifs uniquement
           </Link>
           <Link
-            href="/forum/arenes?state=terminees"
+            prefetch={false}
+                        href="/forum/arenes?state=terminees"
             className={chip('terminees', 'Terminés')}
           >
             Terminés
@@ -142,7 +147,9 @@ export default async function ArenesPage({ searchParams }: ArenesPageProps) {
               ? 'Les sujets sélectionnés depuis le Chaos Board arrivent ici.'
               : 'Change de filtre pour voir les autres arènes.'}
           </p>
-          <Link href="/auth/register" className={buttonStyles('primary', 'md', 'mt-6')}>
+          <Link
+            prefetch={false}
+            href="/auth/register" className={buttonStyles('primary', 'md', 'mt-6')}>
             Rejoindre la communauté
           </Link>
         </div>

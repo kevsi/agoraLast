@@ -98,6 +98,7 @@ export class ForumService {
       .values({
         title: createDebatDto.title,
         description: cleanDescription,
+        category: createDebatDto.category ?? 'discussions',
         authorId,
       })
       .returning();

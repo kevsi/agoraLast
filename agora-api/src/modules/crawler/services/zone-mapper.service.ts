@@ -612,4 +612,44 @@ export class ZoneMapperService {
   isValidCategory(category: string): boolean {
     return Object.values(CATEGORIES).includes(category as Category);
   }
+
+  /**
+   * Catégorie fine attendue par les sous-routes du front
+   * (/pulse/tech|monde|economie|culture, /savoir/technique|guides|debutant,
+   * /avis/produits|services|culture|confrontations). Les catégories macro
+   * (ACTUALITES…) ne correspondent à aucune sous-route : avant ce fix,
+   * ces pages étaient vides pour toujours (audit du 2026-12-12).
+   * Mots-clés du titre d'abord, source par défaut ensuite. `top` est
+   * attribué à part (les plus consultés), d'où son absence des règles.
+   */
+  classifyFine(zone: string, title: string): string | null {
+    const rules: Record<string, Array<[string, RegExp]>> = {
+      pulse: [
+        ['tech', /tech|ia\b|intelligence artificielle|smartphone|logiciel|application|informatique|cyber|robot|gadget|start-?up|numérique|apple|google|samsung|openai|chatgpt|jeu vidéo|console|pirat|données personnelles/i],
+        ['economie', /économ|bourse|marché|inflation|chômage|croissance|pétrole|investissement|banque|euro\b|dollar|salaire|pouvoir d'achat|prix de/i],
+        ['culture', /cinéma|film|série\b|musique|festival|livre|exposition|concert|oscars|césar|netflix|celebrit/i],
+      ],
+      savoir: [
+        ['debutant', /débutant|apprendre|initiation|premiers pas|pour les grands débutants|bases de/i],
+        ['guides', /guide|tutoriel|tuto\b|comment (faire|créer|installer|configurer|choisir)|étape par étape|astuces/i],
+      ],
+      avis: [
+        ['confrontations', /\bvs\b|versus|face à|confrontation|comparatif|comparaison/i],
+        ['produits', /\btest\b|revue|évaluation de|prise en main|unboxing/i],
+        ['services', /application|service|abonnement|plateforme|forfait/i],
+      ],
+    };
+    const defaults: Record<string, string> = {
+      pulse: 'monde',
+      savoir: 'technique',
+      avis: 'culture',
+    };
+    const zoneRules = rules[zone];
+    if (zoneRules) {
+      for (const [cat, re] of zoneRules) {
+        if (re.test(title)) return cat;
+      }
+    }
+    return defaults[zone] ?? null;
+  }
 }

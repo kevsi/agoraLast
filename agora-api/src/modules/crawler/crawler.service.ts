@@ -1621,8 +1621,12 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
         return null;
       }
 
-      // Use the classified category from ZoneMapperService (uppercase: ACTUALITES, TUTORIELS, ANNONCES, AVIS)
-      const category = mappedCategory;
+      // Catégorie fine attendue par les sous-routes du front (tech, monde,
+      // technique, produits…) — les catégories macro (ACTUALITES…) ne
+      // correspondaient à aucune sous-route (audit du 2026-12-12).
+      const category =
+        this.zoneMapperService.classifyFine(zone, data.title) ??
+        mappedCategory.toLowerCase();
 
       if (zone === 'forum') {
         handleCrawlerError(

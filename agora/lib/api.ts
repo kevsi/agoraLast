@@ -235,7 +235,7 @@ export const annoncesAPI = {
 
 // ── Forum ─────────────────────────────────────────────
 export const forumAPI = {
-  getDebates: (params?: { page?: number; authorId?: number }) => {
+  getDebates: (params?: { page?: number; limit?: number; authorId?: number }) => {
     const query = new URLSearchParams(params as Record<string, string>).toString();
     return fetchAPI<PaginatedResponse<Debat>>(`/forum/debates${query ? `?${query}` : ''}`);
   },

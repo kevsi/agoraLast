@@ -17,6 +17,8 @@ const SECTIONS = [
 const chip =
   'inline-flex items-center gap-2 rounded-full border border-line bg-surface-2 px-3 py-1.5 text-sm text-ink-muted transition-colors duration-150 hover:border-line-strong hover:text-ink';
 
+export const revalidate = 0; // listes de donnees : jamais prerender au build (gel constate 2026-12-12)
+
 export default async function ForumPage() {
   let debats: Debat[] = [];
 

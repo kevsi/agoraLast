@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import {
   Dices,
   Flame,
@@ -15,47 +16,113 @@ import { ChaosCard, type ChaosCardProps } from '@/components/cards/ChaosCard';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { cn } from '@/lib/utils';
 import { forumAPI } from '@/lib/api';
+import type { Debat } from '@/types/debat';
 
 /** Pastille de filtre : même forme que les puces de `/recherche`. */
 const filterChip =
   'inline-flex items-center gap-2 rounded-full border border-line bg-surface-2 px-3.5 py-1.5 text-xs font-medium text-ink-muted transition-colors duration-150 hover:border-line-strong hover:text-ink';
 
+/** Pastille de filtre active. */
+const filterChipActive =
+  'inline-flex items-center gap-2 rounded-full border border-accent bg-accent/10 px-3.5 py-1.5 text-xs font-semibold text-ink';
+
 /** Pastille de comptage d'une section. */
 const countBadge =
   'rounded-full border px-2 py-0.5 text-xs font-semibold tabular-nums';
 
-export default async function ChaosBoardPage() {
+/** Plages de chaos proposées dans le filtre, et leur borne. */
+const HEAT_RANGES: Array<{ key: string; label: string; min: number; max: number }> = [
+  { key: 'extreme', label: 'Extrême (80-100%)', min: 80, max: 100 },
+  { key: 'eleve', label: 'Élevé (60-80%)', min: 60, max: 80 },
+  { key: 'modere', label: 'Modéré (40-60%)', min: 40, max: 60 },
+  { key: 'calme', label: 'Calme (20-40%)', min: 20, max: 40 },
+  { key: 'glacial', label: 'Glacial (0-20%)', min: 0, max: 20 },
+];
+
+/**
+ * Chaleur du chaos, dérivée des votes RÉELS du débat : un scrutin divisé
+ * (50/50) est maximal, un consensus (100/0) est nul. Sans vote, aucune
+ * mesure -> 0. Remplace le Math.random() de l'ancienne version (audit
+ * du 2026-12-11 : données simulées, pseudos `user${index}`).
+ */
+const realHeatLevel = (debat: Debat): number => {
+  const votes = (debat.pourCount ?? 0) + (debat.contreCount ?? 0);
+  if (votes === 0) return 0;
+  const pourPercent = ((debat.pourCount ?? 0) / votes) * 100;
+  return Math.round(100 - Math.abs(pourPercent - 50) * 2);
+};
+
+const realStatus = (
+  status: Debat['status'],
+): ChaosCardProps['status'] => {
+  if (status === 'open') return 'voting';
+  if (status === 'closed') return 'selected';
+  return 'rejected';
+};
+
+interface ChaosBoardPageProps {
+  searchParams: Promise<{ heat?: string }>;
+}
+
+export default async function ChaosBoardPage({ searchParams }: ChaosBoardPageProps) {
+  const { heat: heatFilter } = await searchParams;
+  const range = HEAT_RANGES.find((r) => r.key === heatFilter);
+
   let chaosTopics: ChaosCardProps[] = [];
-  
+
   try {
-    const res = await forumAPI.getDebates();
-    // Filtrer les débats de catégorie "chaos-board" et ajouter des données simulées
-    chaosTopics = res.data?.filter(d => d.category === 'chaos-board').map((topic, index): ChaosCardProps => ({
-      ...topic,
-      author: {
-        username: `user${index + 1}`,
-      },
-      heatLevel: Math.floor(Math.random() * 100), // Niveau de chaos aléatoire
-      status: index === 0 ? 'voting' : index === 1 ? 'selected' : index < 4 ? 'proposed' : 'rejected',
-      isVoted: Math.random() > 0.7, // 30% de chance d'avoir voté
-      votesCount: Math.floor(Math.random() * 200) + 10,
-      category: ['Technologie', 'Société', 'Politique', 'Culture', 'Science'][Math.floor(Math.random() * 5)],
-      createdAt: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
-    })) || [];
+    // limit 50 : getDebates() page 1 ne renvoie que 10 débats triés par date,
+    // les plus anciens (déjà en arène) en seraient exclus (mesuré 2026-12-12).
+    const res = (await forumAPI.getDebates({ page: 1, limit: 50 })) as {
+      data: Debat[];
+      meta: unknown;
+    };
+    chaosTopics = (res.data ?? [])
+      .filter((d) => d.category === 'chaos-board')
+      .map((debat): ChaosCardProps => ({
+        id: String(debat.id),
+        title: debat.title,
+        description: debat.description ?? undefined,
+        author: {
+          username: debat.author?.username ?? `auteur-${debat.authorId ?? '?'}`,
+        },
+        votesCount: (debat.pourCount ?? 0) + (debat.contreCount ?? 0),
+        category: debat.category,
+        status: realStatus(debat.status),
+        createdAt: debat.createdAt,
+        sharesCount: debat.sharesCount,
+        heatLevel: realHeatLevel(debat),
+      }));
   } catch (error) {
     console.error('Error fetching chaos-board topics:', error);
   }
+
+  const filtered = range
+    ? chaosTopics.filter(
+        (t) => (t.heatLevel ?? 0) >= range.min && (t.heatLevel ?? 0) <= range.max,
+      )
+    : chaosTopics;
 
   // Trier par niveau de chaos (plus chaud en premier)
   chaosTopics.sort((a, b) => (b.heatLevel ?? 0) - (a.heatLevel ?? 0));
 
   const stats = {
     total: chaosTopics.length,
-    voting: chaosTopics.filter(t => t.status === 'voting').length,
-    selected: chaosTopics.filter(t => t.status === 'selected').length,
-    avgHeat: chaosTopics.length > 0 ? Math.round(chaosTopics.reduce((sum, t) => sum + (t.heatLevel ?? 0), 0) / chaosTopics.length) : 0,
+    voting: chaosTopics.filter((t) => t.status === 'voting').length,
+    selected: chaosTopics.filter((t) => t.status === 'selected').length,
+    avgHeat:
+      chaosTopics.length > 0
+        ? Math.round(
+            chaosTopics.reduce((sum, t) => sum + (t.heatLevel ?? 0), 0) /
+              chaosTopics.length,
+          )
+        : 0,
     totalVotes: chaosTopics.reduce((sum, t) => sum + t.votesCount, 0),
   };
+
+  const sectionTitle = range
+    ? `${range.label} — ${filtered.length} sujet(s)`
+    : null;
 
   return (
     <div className="min-h-screen bg-bg">
@@ -70,7 +137,7 @@ export default async function ChaosBoardPage() {
             Votez pour les sujets les plus chaotiques • Le chaos décide du prochain débat
           </p>
 
-          {/* Statistiques */}
+          {/* Statistiques — calculées sur les votes réels de la base */}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm">
             <span className="flex items-center gap-2 text-ink-muted">
               <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent" />
@@ -94,49 +161,48 @@ export default async function ChaosBoardPage() {
             </span>
           </div>
 
-          {/* Actions */}
+          {/* Actions — liens réels vers les pages existantes */}
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <button className={buttonStyles('primary', 'lg')}>
+            <Link href="/auth/register" className={buttonStyles('primary', 'lg')}>
               <Flame aria-hidden="true" className="size-4" />
               Proposer un sujet chaotique
-            </button>
-            <button className={buttonStyles('outline', 'lg')}>
+            </Link>
+            <Link href="/charte" className={buttonStyles('outline', 'lg')}>
               <Dices aria-hidden="true" className="size-4" />
               Voir les règles du chaos
-            </button>
-            <button className={buttonStyles('outline', 'lg')}>
+            </Link>
+            <Link href="/hall-of-fame" className={buttonStyles('outline', 'lg')}>
               <TrendingUp aria-hidden="true" className="size-4" />
               Historique du chaos
-            </button>
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Filtres par niveau de chaos */}
+      {/* Filtres par niveau de chaos — liens serveur (?heat=…) */}
       <section className="border-b border-line bg-bg py-4">
         <div className="flex flex-wrap items-center justify-center gap-3">
           <span className="text-xs font-medium text-ink-subtle">Filtrer par chaos:</span>
-          <button className={filterChip}>
-            <Flame aria-hidden="true" className="size-3.5 text-zone-pulse" />
-            Extrême (80-100%)
-          </button>
-          <button className={filterChip}>
-            <FlameKindling aria-hidden="true" className="size-3.5 text-zone-forum" />
-            Élevé (60-80%)
-          </button>
-          <button className={filterChip}>
-            <Zap aria-hidden="true" className="size-3.5 text-accent" />
-            Modéré (40-60%)
-          </button>
-          <button className={filterChip}>
-            <Smile aria-hidden="true" className="size-3.5 text-zone-place" />
-            Calme (20-40%)
-          </button>
-          <button className={filterChip}>
-            <Snowflake aria-hidden="true" className="size-3.5 text-zone-savoir" />
-            Glacial (0-20%)
-          </button>
-          <button className={filterChip}>Tout afficher</button>
+          {HEAT_RANGES.map(({ key, label, min, max }) => {
+            const Icon =
+              key === 'extreme' ? Flame : key === 'eleve' ? FlameKindling : key === 'modere' ? Zap : key === 'calme' ? Smile : Snowflake;
+            return (
+              <Link
+                key={key}
+                href={heatFilter === key ? '/chaos-board' : `/chaos-board?heat=${key}`}
+                className={heatFilter === key ? filterChipActive : filterChip}
+              >
+                <Icon aria-hidden="true" className="size-3.5" />
+                {label}
+              </Link>
+            );
+          })}
+          <Link
+            href="/chaos-board"
+            className={heatFilter ? filterChip : filterChipActive}
+          >
+            Tout afficher
+          </Link>
         </div>
       </section>
 
@@ -147,15 +213,34 @@ export default async function ChaosBoardPage() {
             <Tornado aria-hidden="true" className="mx-auto size-8 text-ink-subtle" />
             <h2 className="mt-4 text-h4 font-semibold text-ink">Le chaos est vide</h2>
             <p className="mt-1 text-sm text-ink-muted">Proposez le premier sujet chaotique !</p>
-            <button className={buttonStyles('primary', 'lg', 'mt-6')}>
+            <Link href="/auth/register" className={cn(buttonStyles('primary', 'lg', 'mt-6'))}>
               <Dices aria-hidden="true" className="size-4" />
-              Lancer le chaos
-            </button>
+              Rejoindre la communauté
+            </Link>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="rounded-md border border-dashed border-line py-20 text-center">
+            <Snowflake aria-hidden="true" className="mx-auto size-8 text-ink-subtle" />
+            <h2 className="mt-4 text-h4 font-semibold text-ink">
+              Aucun sujet dans cette plage de chaos
+            </h2>
+            <p className="mt-1 text-sm text-ink-muted">
+              Les propositions sans vote restent en dessous de 20 %.
+            </p>
+            <Link href="/chaos-board" className={cn(buttonStyles('outline', 'lg', 'mt-6'))}>
+              Tout afficher
+            </Link>
           </div>
         ) : (
           <div className="space-y-10">
+            {sectionTitle && (
+              <p className="text-center text-sm text-ink-muted" aria-live="polite">
+                {sectionTitle}
+              </p>
+            )}
+
             {/* Sujets en vote */}
-            {chaosTopics.filter(t => t.status === 'voting').length > 0 && (
+            {filtered.filter((t) => t.status === 'voting').length > 0 && (
               <section>
                 <div className="mb-5 flex items-center gap-2.5">
                   <h2 className="flex items-center gap-2 text-h3 font-semibold text-ink">
@@ -163,39 +248,21 @@ export default async function ChaosBoardPage() {
                     Sujets en vote
                   </h2>
                   <span className={cn(countBadge, 'border-zone-avis/30 bg-zone-avis/10 text-zone-avis')}>
-                    {chaosTopics.filter(t => t.status === 'voting').length}
+                    {filtered.filter((t) => t.status === 'voting').length}
                   </span>
                 </div>
                 <div className="grid gap-6 lg:grid-cols-2">
-                  {chaosTopics.filter(t => t.status === 'voting').map((topic) => (
-                    <ChaosCard key={topic.id} {...topic} />
-                  ))}
+                  {filtered
+                    .filter((t) => t.status === 'voting')
+                    .map((topic) => (
+                      <ChaosCard key={topic.id} {...topic} />
+                    ))}
                 </div>
               </section>
             )}
 
-            {/* Sujets les plus chauds */}
-            {chaosTopics.filter(t => (t.heatLevel ?? 0) >= 60).length > 0 && (
-              <section>
-                <div className="mb-5 flex items-center gap-2.5">
-                  <h2 className="flex items-center gap-2 text-h3 font-semibold text-ink">
-                    <Flame aria-hidden="true" className="size-4 text-zone-pulse" />
-                    Sujets les plus chauds
-                  </h2>
-                  <span className={cn(countBadge, 'border-zone-pulse/30 bg-zone-pulse/10 text-zone-pulse')}>
-                    {chaosTopics.filter(t => (t.heatLevel ?? 0) >= 60).length}
-                  </span>
-                </div>
-                <div className="grid gap-6 lg:grid-cols-2">
-                  {chaosTopics.filter(t => (t.heatLevel ?? 0) >= 60 && t.status !== 'voting').map((topic) => (
-                    <ChaosCard key={topic.id} {...topic} />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Autres propositions */}
-            {chaosTopics.filter(t => (t.heatLevel ?? 0) < 60 && t.status !== 'voting').length > 0 && (
+            {/* Autres propositions (la répartition voting/sélectionné vient du statut réel) */}
+            {filtered.filter((t) => t.status !== 'voting').length > 0 && (
               <section>
                 <div className="mb-5 flex items-center gap-2.5">
                   <h2 className="flex items-center gap-2 text-h3 font-semibold text-ink">
@@ -203,13 +270,15 @@ export default async function ChaosBoardPage() {
                     Autres propositions
                   </h2>
                   <span className={cn(countBadge, 'border-line bg-surface-2 text-ink-muted')}>
-                    {chaosTopics.filter(t => (t.heatLevel ?? 0) < 60 && t.status !== 'voting').length}
+                    {filtered.filter((t) => t.status !== 'voting').length}
                   </span>
                 </div>
                 <div className="grid gap-6 lg:grid-cols-2">
-                  {chaosTopics.filter(t => (t.heatLevel ?? 0) < 60 && t.status !== 'voting').map((topic) => (
-                    <ChaosCard key={topic.id} {...topic} />
-                  ))}
+                  {filtered
+                    .filter((t) => t.status !== 'voting')
+                    .map((topic) => (
+                      <ChaosCard key={topic.id} {...topic} />
+                    ))}
                 </div>
               </section>
             )}

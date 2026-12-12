@@ -141,8 +141,11 @@ export const ChaosCard: React.FC<ChaosCardProps> = ({
             </div>
           ) : null}
 
-          <button
-            type="button"
+          {/* Le vote réel vit sur la page du débat (arène Pour/Contre) :
+              le bouton d'origine était décoratif — aucun onClick (audit
+              du 2026-12-11). Lien vers l'arène, style inchangé. */}
+          <Link
+            href={`/forum/${id}`}
             className={cn(
               buttonStyles(isVoted ? 'secondary' : 'primary', 'md'),
               'mt-4 w-full',
@@ -159,14 +162,14 @@ export const ChaosCard: React.FC<ChaosCardProps> = ({
                 Voter pour le chaos
               </>
             )}
-          </button>
+          </Link>
         </div>
       </div>
 
       {/* Actions */}
       <div className="flex items-center justify-between gap-4 px-6 pb-6">
         <Link
-          href={`/chaos-board/${id}`}
+          href={`/forum/${id}`}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-accent transition-colors duration-150 hover:underline"
         >
           Voir les détails

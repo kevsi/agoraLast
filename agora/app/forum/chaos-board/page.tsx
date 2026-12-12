@@ -4,6 +4,8 @@ import { DebatCard } from '@/components/cards/DebatCard';
 import { forumAPI } from '@/lib/api';
 import { Debat } from '@/types/debat';
 
+export const revalidate = 0; // listes de donnees : jamais prerender au build (gel constate 2026-12-12)
+
 export default async function ChaosBoard() {
   let debats: Debat[] = [];
 

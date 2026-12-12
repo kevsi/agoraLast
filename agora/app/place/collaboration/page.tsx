@@ -4,6 +4,8 @@ import { AnnonceCard } from '@/components/cards/AnnonceCard';
 import { annoncesAPI } from '@/lib/api';
 import { Annonce } from '@/types/annonce';
 
+export const revalidate = 0; // donnees vivantes : pas de prerender gelee (audit 2026-12-12)
+
 export default async function CollaborationPage() {
   let annonces: Annonce[] = [];
   

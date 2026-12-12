@@ -16,6 +16,8 @@ const SECTIONS = [
 const chip =
   'rounded-full border border-line bg-surface-2 px-4 py-1.5 text-sm text-ink-muted transition-colors duration-150 hover:border-line-strong hover:text-ink';
 
+export const revalidate = 0; // donnees vivantes : pas de prerender gelee (audit 2026-12-12)
+
 export default async function PlacePage() {
   let annonces: Annonce[] = [];
   

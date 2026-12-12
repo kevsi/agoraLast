@@ -111,7 +111,7 @@ export const usersAPI = {
 
 // ── Articles ──────────────────────────────────────────
 export const articlesAPI = {
-  getAll: (params?: { zone?: string; category?: string; sourceName?: string; page?: number; authorId?: number }) => {
+  getAll: (params?: { zone?: string; category?: string; sourceName?: string; page?: number; limit?: number; authorId?: number }) => {
     const query = new URLSearchParams(params as Record<string, string>).toString();
     return fetchAPI<PaginatedResponse<Article>>(`/articles${query ? `?${query}` : ''}`);
   },

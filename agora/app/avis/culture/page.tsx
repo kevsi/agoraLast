@@ -4,6 +4,8 @@ import { AvisCard } from '@/components/cards/AvisCard';
 import { articlesAPI } from '@/lib/api';
 import { Article } from '@/types/article';
 
+export const revalidate = 0; // donnees vivantes : pas de prerender gelee (audit 2026-12-12)
+
 export default async function CultureAvisPage() {
   let avis: Article[] = [];
   

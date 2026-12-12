@@ -761,3 +761,26 @@ leurs comptes rendus.
   \useState is not a function\ + body vide HTTP 200. Directive ajoutée.
   Mesure finale : **16/16 sous-routes avec données** (32/29/25/13/29/11/13/9/7/6/5/8 éléments).
   Place/avis sous-routes : valeurs d'enum documentées dans les pages.
+
+- 2026-12-12 (restes d'audit traités) : **tests, sécurité deps, base assainie** —
+  - **Jest** `485a4ec` : 4/4 suites, 21 tests verts (avant : 1/4, 10 échecs). Causes
+    réelles : `uuid@13` ESM-only (Jest ne `require()` pas l'ESM) → remplacé par
+    `crypto.randomUUID()` (2 jetons) ; `await import('bcryptjs').hashSync` (sous
+    `.default` dans un namespace) ; les 2 mocks de `db` ne prenaient pas effet
+    (`Object.assign` + réaffectation d'un littéral jamais lu ; `jest.doMock` placé
+    après l'import statique → vrai Postgres interrogé).
+  - **npm audit** `89e5754` : api 125→78 (critiques 4→0), front 34→0 (dont **next
+    16.1.6→16.5.1**, même majeure), admin 27→0. `sanitize-html` repinné 2.17.1
+    (le bump auto tirait htmlparser2@12 ESM et cassait le chargement des tests).
+    Après upgrade Next : rebuild, 16/16 sous-routes catégorisées toujours servies,
+    pilotage Playwright 0 erreur console.
+  - **Base** : index ajoutés `votes(target_type,target_id)`,
+    `votes(user_id,target_type,target_id)`, `debates(category)`,
+    `debates(status,category)` ; table `articles_content_backup_20261211`
+    supprimée après vérification (54/54 ids existants, 0 contenu vide) et dump SQL
+    conservé dans `%TEMP%/opencode`.
+  - **ESLint api** `d273564` : 132 erreurs prettier purgées (13 fichiers, reflow
+    seul). Restent **770 erreurs** dominées par `no-unsafe-*` (785 occurrences)
+    sur le JSON scrapé non typé — chantier de typage à planifier, **non masqué**
+    (pas de passage en warn, pas de `any` ajouté) : `crawler.service` 270,
+    `articles.service` 50, `upload.service` 40, `ytdlp.service` 31.

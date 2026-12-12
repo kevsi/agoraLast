@@ -53,7 +53,9 @@ export class NewsletterService {
     }
 
     const emailSent = await this.sendConfirmation(normalized);
-    this.logger.log(`[Newsletter] ${status} : ${normalized} (email envoyé : ${emailSent})`);
+    this.logger.log(
+      `[Newsletter] ${status} : ${normalized} (email envoyé : ${emailSent})`,
+    );
     return { status, emailSent };
   }
 
@@ -66,7 +68,9 @@ export class NewsletterService {
       await this.mailService.sendNewsletterConfirmation(email);
       return true;
     } catch {
-      this.logger.warn(`[Newsletter] email de confirmation non envoyé à ${email}`);
+      this.logger.warn(
+        `[Newsletter] email de confirmation non envoyé à ${email}`,
+      );
       return false;
     }
   }

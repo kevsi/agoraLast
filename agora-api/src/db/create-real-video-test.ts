@@ -3,7 +3,7 @@ import { articles } from './schema';
 
 async function createRealVideoTest() {
   try {
-    console.log('🧪 Création d\'article test avec vraie vidéo YouTube...\n');
+    console.log("🧪 Création d'article test avec vraie vidéo YouTube...\n");
 
     // Contenu avec une vraie iframe YouTube
     const testContent = `
@@ -25,7 +25,7 @@ async function createRealVideoTest() {
       title: 'Test Vidéo YouTube Réelle',
       slug: `test-real-video-${Date.now()}`,
       content: testContent,
-      excerpt: 'Test avec une vraie vidéo YouTube pour vérifier l\'affichage',
+      excerpt: "Test avec une vraie vidéo YouTube pour vérifier l'affichage",
       zone: 'pulse' as const,
       category: 'ACTUALITES',
       status: 'published' as const,
@@ -61,20 +61,21 @@ async function createRealVideoTest() {
     };
 
     const [article] = await db.insert(articles).values(testArticle).returning();
-    
+
     console.log('✅ Article test créé avec succès !');
     console.log(`📝 ID: ${article.id}`);
     console.log(`🔗 Slug: ${article.slug}`);
     console.log(`🎬 Has Video: ${article.hasVideo}`);
-    console.log(`📊 Contenu iframe: ${article.content.includes('iframe') ? 'Oui' : 'Non'}`);
+    console.log(
+      `📊 Contenu iframe: ${article.content.includes('iframe') ? 'Oui' : 'Non'}`,
+    );
     console.log(`🖼️ Cover Image: ${article.coverImage || 'Null'}`);
-    
+
     console.log('\n🌐 URL de test:');
     console.log(`http://localhost:3000/pulse/${article.slug}`);
-    
+
     console.log('\n📋 Contenu HTML:');
     console.log(article.content);
-    
   } catch (error) {
     console.error('❌ Erreur:', error);
   } finally {

@@ -1739,7 +1739,7 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
       // Enrichir le contenu avec yt-dlp si des vidéos sont détectées
       let enrichedContent = content;
       let enrichedCoverImage = data.coverImage;
-      
+
       if (hasVideo) {
         try {
           enrichedContent = await this.enrichVideoContent(content);
@@ -1748,7 +1748,9 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
             enrichedCoverImage = await this.extractVideoThumbnail(content);
           }
         } catch (error) {
-          this.logger.warn(`Erreur lors de l'enrichissement vidéo: ${error.message}`);
+          this.logger.warn(
+            `Erreur lors de l'enrichissement vidéo: ${error.message}`,
+          );
         }
       }
 
@@ -2041,7 +2043,10 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
     return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
   }
 
-  private async detectVideos(html: string, pageUrl: string): Promise<VideoData[]> {
+  private async detectVideos(
+    html: string,
+    pageUrl: string,
+  ): Promise<VideoData[]> {
     const videos: VideoData[] = [];
     let position = 0;
     let match: RegExpExecArray | null;
@@ -2060,7 +2065,7 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
         duration: null,
         position: position,
       });
-      
+
       videos.push(enhancedData);
       position++;
     }
@@ -2071,16 +2076,19 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
     while ((match = ytLink.exec(html)) !== null) {
       if (!videos.some((v) => v.originalUrl.includes(match![1]))) {
         const videoUrl = match[0];
-        const enhancedData = await this.ytdlpService.enhanceVideoData(videoUrl, {
-          type: 'youtube',
-          embedUrl: `https://www.youtube.com/embed/${match[1]}?rel=0&modestbranding=1`,
-          originalUrl: videoUrl,
-          thumbnail: this.getYoutubeThumbnail(match[1]),
-          title: null,
-          duration: null,
-          position: position,
-        });
-        
+        const enhancedData = await this.ytdlpService.enhanceVideoData(
+          videoUrl,
+          {
+            type: 'youtube',
+            embedUrl: `https://www.youtube.com/embed/${match[1]}?rel=0&modestbranding=1`,
+            originalUrl: videoUrl,
+            thumbnail: this.getYoutubeThumbnail(match[1]),
+            title: null,
+            duration: null,
+            position: position,
+          },
+        );
+
         videos.push(enhancedData);
         position++;
       }
@@ -2100,7 +2108,7 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
         duration: null,
         position: position,
       });
-      
+
       videos.push(enhancedData);
       position++;
     }
@@ -2111,16 +2119,19 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
     while ((match = dmLink.exec(html)) !== null) {
       if (!videos.some((v) => v.originalUrl.includes(match![1]))) {
         const videoUrl = match[0];
-        const enhancedData = await this.ytdlpService.enhanceVideoData(videoUrl, {
-          type: 'dailymotion',
-          embedUrl: `https://www.dailymotion.com/embed/video/${match[1]}?autoplay=0`,
-          originalUrl: videoUrl,
-          thumbnail: `https://www.dailymotion.com/thumbnail/video/${match[1]}`,
-          title: null,
-          duration: null,
-          position: position,
-        });
-        
+        const enhancedData = await this.ytdlpService.enhanceVideoData(
+          videoUrl,
+          {
+            type: 'dailymotion',
+            embedUrl: `https://www.dailymotion.com/embed/video/${match[1]}?autoplay=0`,
+            originalUrl: videoUrl,
+            thumbnail: `https://www.dailymotion.com/thumbnail/video/${match[1]}`,
+            title: null,
+            duration: null,
+            position: position,
+          },
+        );
+
         videos.push(enhancedData);
         position++;
       }
@@ -2324,10 +2335,10 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
   // ═══════════════════════════════════════════════════════════════════════════
   private async enrichVideoContent(content: string): Promise<string> {
     let enrichedContent = content;
-    
+
     // Extraire toutes les URLs vidéo du contenu
     const videoUrls = this.extractVideoUrls(content);
-    
+
     // Enrichir chaque vidéo avec yt-dlp
     for (const videoUrl of videoUrls) {
       try {
@@ -2336,34 +2347,50 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
           const metadata = await this.ytdlpService.getVideoMetadata(videoUrl);
           if (metadata) {
             // Remplacer l'iframe par une version enrichie
-            enrichedContent = this.enhanceVideoIframe(enrichedContent, videoUrl, metadata);
+            enrichedContent = this.enhanceVideoIframe(
+              enrichedContent,
+              videoUrl,
+              metadata,
+            );
           }
         }
       } catch (error) {
-        this.logger.warn(`Erreur lors de l'enrichissement de ${videoUrl}: ${error.message}`);
+        this.logger.warn(
+          `Erreur lors de l'enrichissement de ${videoUrl}: ${error.message}`,
+        );
       }
     }
-    
+
     return enrichedContent;
   }
 
   private extractVideoUrls(content: string): string[] {
     const urls: string[] = [];
-    
+
     // YouTube iframes et liens
-    const ytMatches = content.match(/https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/g) || [];
+    const ytMatches =
+      content.match(
+        /https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/g,
+      ) || [];
     urls.push(...ytMatches);
-    
+
     // Dailymotion iframes et liens
-    const dmMatches = content.match(/https?:\/\/(?:www\.)?dailymotion\.com\/(?:video\/|embed\/video\/)([a-zA-Z0-9]+)/g) || [];
+    const dmMatches =
+      content.match(
+        /https?:\/\/(?:www\.)?dailymotion\.com\/(?:video\/|embed\/video\/)([a-zA-Z0-9]+)/g,
+      ) || [];
     urls.push(...dmMatches);
-    
+
     return [...new Set(urls)]; // Dédupliquer
   }
 
-  private enhanceVideoIframe(content: string, videoUrl: string, metadata: any): string {
+  private enhanceVideoIframe(
+    content: string,
+    videoUrl: string,
+    metadata: any,
+  ): string {
     const { platform, id } = this.ytdlpService.parseVideoUrl(videoUrl);
-    
+
     if (platform === 'youtube') {
       // Remplacer l'iframe YouTube par une version enrichie avec metadata
       const enhancedIframe = `<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;margin:1.5em 0;border-radius:8px;background:#000;">
@@ -2381,13 +2408,16 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
           </div>
         </div>
       </div>`;
-      
+
       return content.replace(
-        new RegExp(`<iframe[^>]*src=["'][^"']*youtube[^"']*["'][^>]*>.*?</iframe>`, 'gs'),
-        enhancedIframe
+        new RegExp(
+          `<iframe[^>]*src=["'][^"']*youtube[^"']*["'][^>]*>.*?</iframe>`,
+          'gs',
+        ),
+        enhancedIframe,
       );
     }
-    
+
     if (platform === 'dailymotion') {
       // Similar pour Dailymotion
       const enhancedIframe = `<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;margin:1.5em 0;border-radius:8px;background:#000;">
@@ -2404,19 +2434,22 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
           </div>
         </div>
       </div>`;
-      
+
       return content.replace(
-        new RegExp(`<iframe[^>]*src=["'][^"']*dailymotion[^"']*["'][^>]*>.*?</iframe>`, 'gs'),
-        enhancedIframe
+        new RegExp(
+          `<iframe[^>]*src=["'][^"']*dailymotion[^"']*["'][^>]*>.*?</iframe>`,
+          'gs',
+        ),
+        enhancedIframe,
       );
     }
-    
+
     return content;
   }
 
   private async extractVideoThumbnail(content: string): Promise<string | null> {
     const videoUrls = this.extractVideoUrls(content);
-    
+
     for (const videoUrl of videoUrls) {
       try {
         const { platform, id } = this.ytdlpService.parseVideoUrl(videoUrl);
@@ -2430,7 +2463,7 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
         // Continuer avec la vidéo suivante si erreur
       }
     }
-    
+
     return null;
   }
 

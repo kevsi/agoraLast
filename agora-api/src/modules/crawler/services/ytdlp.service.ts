@@ -54,7 +54,9 @@ export class YtdlpService {
         thumbnailUrl: data.thumbnail,
       };
     } catch (error) {
-      this.logger.warn(`Impossible d'extraire les métadonnées de ${url}: ${error.message}`);
+      this.logger.warn(
+        `Impossible d'extraire les métadonnées de ${url}: ${error.message}`,
+      );
       return null;
     }
   }
@@ -94,7 +96,10 @@ export class YtdlpService {
   /**
    * Génère un thumbnail YouTube de haute qualité
    */
-  getHighQualityThumbnail(videoId: string, platform: 'youtube' | 'dailymotion'): string {
+  getHighQualityThumbnail(
+    videoId: string,
+    platform: 'youtube' | 'dailymotion',
+  ): string {
     if (platform === 'youtube') {
       // Essayer maxresdefault, puis hqdefault, puis mqdefault
       return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
@@ -107,7 +112,10 @@ export class YtdlpService {
   /**
    * Détermine la plateforme et extrait l'ID
    */
-  parseVideoUrl(url: string): { platform: 'youtube' | 'dailymotion' | 'unknown'; id: string | null } {
+  parseVideoUrl(url: string): {
+    platform: 'youtube' | 'dailymotion' | 'unknown';
+    id: string | null;
+  } {
     if (url.includes('youtube.com') || url.includes('youtu.be')) {
       return { platform: 'youtube', id: this.extractYoutubeId(url) };
     } else if (url.includes('dailymotion.com') || url.includes('dai.ly')) {
@@ -121,14 +129,14 @@ export class YtdlpService {
    */
   async enhanceVideoData(videoUrl: string, currentData: any) {
     const { platform, id } = this.parseVideoUrl(videoUrl);
-    
+
     if (!id || platform === 'unknown') {
       return currentData;
     }
 
     try {
       const metadata = await this.getVideoMetadata(videoUrl);
-      
+
       if (!metadata) {
         return currentData;
       }
@@ -136,7 +144,8 @@ export class YtdlpService {
       return {
         ...currentData,
         title: metadata.title || currentData.title,
-        thumbnail: metadata.thumbnailUrl || this.getHighQualityThumbnail(id, platform),
+        thumbnail:
+          metadata.thumbnailUrl || this.getHighQualityThumbnail(id, platform),
         duration: metadata.duration,
         uploader: metadata.uploader,
         viewCount: metadata.viewCount,
@@ -146,10 +155,12 @@ export class YtdlpService {
           description: metadata.description,
           likeCount: metadata.likeCount,
           webpageUrl: metadata.webpageUrl,
-        }
+        },
       };
     } catch (error) {
-      this.logger.warn(`Erreur lors de l'enrichissement vidéo: ${error.message}`);
+      this.logger.warn(
+        `Erreur lors de l'enrichissement vidéo: ${error.message}`,
+      );
       return currentData;
     }
   }

@@ -13,8 +13,10 @@ async function runMigration() {
   const client = await pool.connect();
   try {
     console.log('[Migration] Reading 0003_pale_dakota_north.sql...');
-    const sql = fs.readFileSync('c:\\Users\\alexanders\\Documents\\Workspace\\Agora\\agora-api\\drizzle\\0003_pale_dakota_north.sql', 'utf-8');
-    
+    const sql = fs.readFileSync(
+      'c:\\Users\\alexanders\\Documents\\Workspace\\Agora\\agora-api\\drizzle\\0003_pale_dakota_north.sql',
+      'utf-8',
+    );
 
     // Split by statement breakpoint and execute individually with error handling
     const statements = sql

@@ -15,7 +15,7 @@
 // async function deleteArticlesByZone(zone: string) {
 //   try {
 //     const validZones = ['pulse', 'savoir', 'avis', 'forum', 'place'];
-    
+
 //     if (!validZones.includes(zone)) {
 //       console.error(`❌ Zone invalide: ${zone}`);
 //       console.log(`📝 Zones valides: ${validZones.join(', ')}`);
@@ -30,7 +30,7 @@
 //       .select({ count: sql<number>`count(*)::int` })
 //       .from(articles)
 //       .where(eq(articles.zone, zone as any));
-    
+
 //     const totalArticles = countResult[0].count;
 //     console.log(`📈 Articles dans la zone ${zone.toUpperCase()}: ${totalArticles}`);
 
@@ -49,7 +49,7 @@
 //       .from(articles)
 //       .where(eq(articles.zone, zone as any))
 //       .limit(3);
-    
+
 //     console.log('\n📋 Exemples d\'articles à supprimer:');
 //     examples.forEach(article => {
 //       console.log(`  - ${article.title} (ID: ${article.id})`);
@@ -63,7 +63,7 @@
 //     // Attendre 10 secondes
 //     console.log('⏳ Annulation automatique dans 10 secondes...');
 //     await new Promise(resolve => setTimeout(resolve, 10000));
-    
+
 //     console.log('❌ Opération annulée (timeout).');
 //     process.exit(0);
 
@@ -83,7 +83,7 @@
 //       .select({ count: sql<number>`count(*)::int` })
 //       .from(articles)
 //       .where(eq(articles.zone, zone as any));
-    
+
 //     const totalArticles = countResult[0].count;
 //     console.log(`📊 Articles à supprimer: ${totalArticles}`);
 
@@ -94,7 +94,7 @@
 
 //     // Étape 1: Supprimer les données dépendantes pour cette zone
 //     console.log('🔗 Suppression des données dépendantes...');
-    
+
 //     const dependentTables = [
 //       { name: 'reliability_votes', table: reliabilityVotes },
 //       { name: 'verdict_votes', table: verdictVotes },
@@ -113,7 +113,7 @@
 //       .select({ id: articles.id })
 //       .from(articles)
 //       .where(eq(articles.zone, zone as any));
-    
+
 //     const articleIds = articlesToDelete.map(a => a.id);
 //     console.log(`   📋 ${articleIds.length} articles identifiés pour suppression`);
 
@@ -122,13 +122,13 @@
 //       try {
 //         // Vérifier si la table a une colonne articleId
 //         const hasArticleId = ['reliability_votes', 'verdict_votes', 'difficulty_votes', 'avis_votes', 'votes'].includes(name);
-        
+
 //         if (hasArticleId) {
 //           const countResult = await db
 //             .select({ count: sql<number>`count(*)::int` })
 //             .from(table)
 //             .where(sql`${(table as any).articleId} IN ${sql.array(articleIds)}`);
-          
+
 //           const count = countResult[0].count;
 //           if (count > 0) {
 //             console.log(`   🗑️  Suppression de ${count} entrées dans ${name}...`);
@@ -146,15 +146,15 @@
 //     // Étape 2: Supprimer les articles de cette zone
 //     console.log(`\n🗑️  Suppression des articles de la zone ${zone.toUpperCase()}...`);
 //     const deleteResult = await db.delete(articles).where(eq(articles.zone, zone as any));
-    
+
 //     console.log(`✅ ${totalArticles} articles de la zone ${zone.toUpperCase()} supprimés avec succès!`);
-    
+
 //     // Vérification
 //     const verifyResult = await db
 //       .select({ count: sql<number>`count(*)::int` })
 //       .from(articles)
 //       .where(eq(articles.zone, zone as any));
-    
+
 //     const remainingCount = verifyResult[0].count;
 //     if (remainingCount === 0) {
 //       console.log(`✅ Vérification réussie: 0 articles restants dans la zone ${zone.toUpperCase()}.`);

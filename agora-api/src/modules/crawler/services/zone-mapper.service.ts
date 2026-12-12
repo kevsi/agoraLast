@@ -625,16 +625,34 @@ export class ZoneMapperService {
   classifyFine(zone: string, title: string): string | null {
     const rules: Record<string, Array<[string, RegExp]>> = {
       pulse: [
-        ['tech', /tech|ia\b|intelligence artificielle|smartphone|logiciel|application|informatique|cyber|robot|gadget|start-?up|numérique|apple|google|samsung|openai|chatgpt|jeu vidéo|console|pirat|données personnelles/i],
-        ['economie', /économ|bourse|marché|inflation|chômage|croissance|pétrole|investissement|banque|euro\b|dollar|salaire|pouvoir d'achat|prix de/i],
-        ['culture', /cinéma|film|série\b|musique|festival|livre|exposition|concert|oscars|césar|netflix|celebrit/i],
+        [
+          'tech',
+          /tech|ia\b|intelligence artificielle|smartphone|logiciel|application|informatique|cyber|robot|gadget|start-?up|numérique|apple|google|samsung|openai|chatgpt|jeu vidéo|console|pirat|données personnelles/i,
+        ],
+        [
+          'economie',
+          /économ|bourse|marché|inflation|chômage|croissance|pétrole|investissement|banque|euro\b|dollar|salaire|pouvoir d'achat|prix de/i,
+        ],
+        [
+          'culture',
+          /cinéma|film|série\b|musique|festival|livre|exposition|concert|oscars|césar|netflix|celebrit/i,
+        ],
       ],
       savoir: [
-        ['debutant', /débutant|apprendre|initiation|premiers pas|pour les grands débutants|bases de/i],
-        ['guides', /guide|tutoriel|tuto\b|comment (faire|créer|installer|configurer|choisir)|étape par étape|astuces/i],
+        [
+          'debutant',
+          /débutant|apprendre|initiation|premiers pas|pour les grands débutants|bases de/i,
+        ],
+        [
+          'guides',
+          /guide|tutoriel|tuto\b|comment (faire|créer|installer|configurer|choisir)|étape par étape|astuces/i,
+        ],
       ],
       avis: [
-        ['confrontations', /\bvs\b|versus|face à|confrontation|comparatif|comparaison/i],
+        [
+          'confrontations',
+          /\bvs\b|versus|face à|confrontation|comparatif|comparaison/i,
+        ],
         ['produits', /\btest\b|revue|évaluation de|prise en main|unboxing/i],
         ['services', /application|service|abonnement|plateforme|forfait/i],
       ],

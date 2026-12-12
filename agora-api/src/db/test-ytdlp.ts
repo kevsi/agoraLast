@@ -8,7 +8,7 @@ async function testYtdlp() {
   // Test 1: YouTube
   console.log('📺 Test YouTube:');
   const youtubeUrl = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
-  
+
   try {
     const metadata = await ytdlpService.getVideoMetadata(youtubeUrl);
     console.log('✅ Métadonnées YouTube récupérées:');
@@ -23,7 +23,7 @@ async function testYtdlp() {
   // Test 2: Dailymotion
   console.log('\n🎬 Test Dailymotion:');
   const dailymotionUrl = 'https://www.dailymotion.com/video/x2jvve';
-  
+
   try {
     const metadata = await ytdlpService.getVideoMetadata(dailymotionUrl);
     console.log('✅ Métadonnées Dailymotion récupérées:');
@@ -45,7 +45,7 @@ async function testYtdlp() {
     'https://www.dailymotion.com/embed/video/x2jvve',
   ];
 
-  testUrls.forEach(url => {
+  testUrls.forEach((url) => {
     const parsed = ytdlpService.parseVideoUrl(url);
     console.log(`   ${url}`);
     console.log(`     Platform: ${parsed.platform}, ID: ${parsed.id}`);

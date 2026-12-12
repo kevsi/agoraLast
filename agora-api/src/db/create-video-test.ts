@@ -3,7 +3,7 @@ import { articles } from './schema';
 
 async function createTestArticleWithVideo() {
   try {
-    console.log('🧪 Création d\'article test avec vidéo...\n');
+    console.log("🧪 Création d'article test avec vidéo...\n");
 
     const testArticle = {
       title: 'Article Test avec Vidéo YouTube',
@@ -37,11 +37,13 @@ async function createTestArticleWithVideo() {
           Votre navigateur ne supporte pas la lecture vidéo.
         </video>
       `,
-      excerpt: 'Article de test pour vérifier le traitement des vidéos YouTube, Dailymotion et natives',
+      excerpt:
+        'Article de test pour vérifier le traitement des vidéos YouTube, Dailymotion et natives',
       zone: 'pulse' as const,
       category: 'ACTUALITES',
       status: 'published' as const,
-      coverImage: 'https://via.placeholder.com/600x400/030305/ffffff?text=Test+Video',
+      coverImage:
+        'https://via.placeholder.com/600x400/030305/ffffff?text=Test+Video',
       hasVideo: true,
       readTime: '3 min',
       authorId: null,
@@ -73,16 +75,17 @@ async function createTestArticleWithVideo() {
     };
 
     const [article] = await db.insert(articles).values(testArticle).returning();
-    
+
     console.log('✅ Article test créé avec succès !');
     console.log(`📝 ID: ${article.id}`);
     console.log(`🔗 Slug: ${article.slug}`);
     console.log(`🎬 Has Video: ${article.hasVideo}`);
-    console.log(`📊 Contenu vidéo: ${article.content.includes('iframe') ? 'Oui' : 'Non'}`);
-    
+    console.log(
+      `📊 Contenu vidéo: ${article.content.includes('iframe') ? 'Oui' : 'Non'}`,
+    );
+
     console.log('\n🌐 URL de test:');
     console.log(`http://localhost:3000/pulse/${article.slug}`);
-    
   } catch (error) {
     console.error('❌ Erreur:', error);
   } finally {

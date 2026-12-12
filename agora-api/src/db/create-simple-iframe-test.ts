@@ -3,7 +3,7 @@ import { articles } from './schema';
 
 async function createSimpleVideoTest() {
   try {
-    console.log('🧪 Création d\'article test avec iframe simple...\n');
+    console.log("🧪 Création d'article test avec iframe simple...\n");
 
     // Iframe YouTube le plus simple possible
     const simpleContent = `
@@ -59,15 +59,14 @@ async function createSimpleVideoTest() {
     };
 
     const [article] = await db.insert(articles).values(testArticle).returning();
-    
+
     console.log('✅ Article test créé !');
     console.log(`📝 ID: ${article.id}`);
     console.log(`🔗 Slug: ${article.slug}`);
     console.log(`🌐 URL: http://localhost:3000/pulse/${article.slug}`);
-    
+
     console.log('\n📋 Contenu HTML brut:');
     console.log(article.content);
-    
   } catch (error) {
     console.error('❌ Erreur:', error);
   } finally {

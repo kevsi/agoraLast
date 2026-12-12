@@ -13,7 +13,6 @@ import {
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
 import { AdminGuard } from '../../shared/guards/admin.guard';
-import { Public } from '../../shared/decorators/public.decorator';
 import { AdminService } from './admin.service';
 import { Role } from '../../shared/decorators/roles.decorator';
 import { Roles } from '../../shared/decorators/roles.decorator';
@@ -24,7 +23,7 @@ export class AdminController {
 
   // ============ DASHBOARD ============
   @Get('stats')
-  @Public()
+  @UseGuards(JwtAuthGuard, AdminGuard)
   async getStats() {
     return this.adminService.getStats();
   }
@@ -166,17 +165,20 @@ export class AdminController {
 
   // ============ DEBATES ============
   @Get('debates')
+  @UseGuards(JwtAuthGuard, AdminGuard)
   async getDebates(@Query('page') page?: string) {
     return this.adminService.getDebates(page ? parseInt(page) : 1);
   }
 
   @Delete('debates/:id')
+  @UseGuards(JwtAuthGuard, AdminGuard)
   async deleteDebate(@Param('id') id: string, @Req() req: any) {
     return this.adminService.deleteDebate(parseInt(id), req.user.id);
   }
 
   // ============ SIGNALEMENTS ============
   @Get('signalements')
+  @UseGuards(JwtAuthGuard, AdminGuard)
   async getSignalements(
     @Query('page') page?: string,
     @Query('status') status?: string,
@@ -190,6 +192,7 @@ export class AdminController {
   }
 
   @Patch('signalements/:id/resolve')
+  @UseGuards(JwtAuthGuard, AdminGuard)
   async resolveSignalement(
     @Param('id') id: string,
     @Body() body: { action: 'ignore' | 'warn' | 'remove' },

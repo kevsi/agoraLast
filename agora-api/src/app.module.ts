@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
@@ -72,6 +73,11 @@ import { NewsletterModule } from './modules/newsletter/newsletter.module';
     GeminiModule,
     NewsletterModule,
   ],
-  providers: [SocketGateway],
+  providers: [
+    SocketGateway,
+    // Limite réelle : le ThrottlerModule était configuré mais jamais appliqué
+    // (audit du 2026-12-12) — /auth/login était brute-forceable.
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+  ],
 })
 export class AppModule {}

@@ -1,12 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 import { promisify } from 'util';
 
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 
 // Chemin vers yt-dlp (utilise Python module)
-const YT_DLP_PATH = 'python -m yt_dlp';
-
 export interface VideoMetadata {
   id: string;
   title: string;
@@ -30,8 +28,16 @@ export class YtdlpService {
    */
   async getVideoMetadata(url: string): Promise<VideoMetadata | null> {
     try {
-      const command = `${YT_DLP_PATH} --dump-json --no-download "${url}"`;
-      const { stdout } = await execAsync(command);
+      // execFile sans shell : l'url vient du contenu crawlé (données non
+      // fiables) — l'interpolation dans une commande shell permettait une
+      // injection (audit du 2026-12-12).
+      const { stdout } = await execFileAsync('python', [
+        '-m',
+        'yt_dlp',
+        '--dump-json',
+        '--no-download',
+        url,
+      ]);
       const data = JSON.parse(stdout);
 
       return {

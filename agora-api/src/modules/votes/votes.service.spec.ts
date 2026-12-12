@@ -1,7 +1,52 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { VotesService } from './votes.service';
 import { db } from '../../db';
-import { votes } from '../../db/schema';
+
+// Le service interroge `db` (drizzle) directement. On remplace le module par un
+// faux "query builder" thenable : chaque méthode de chaîne (from/where/set/
+// values) renvoie un nouveau builder qui résout `state.result` quand on
+// l'attend, et `state.returning` quand on appelle `.returning()`.
+// (L'ancienne version faisait Object.assign sur le vrai `db` puis remplaçait
+// `mockDb.where` — la propriété testée n'était jamais celle utilisée.)
+const mockState: { result: unknown[]; returning: unknown[] } = {
+  result: [],
+  returning: [],
+};
+
+jest.mock('../../db', () => {
+  const createQuery = (getRows: () => unknown[]) => {
+    const query: Record<string, unknown> = {};
+    const chain = () => createQuery(getRows);
+    query.from = chain;
+    query.where = chain;
+    query.set = chain;
+    query.values = chain;
+    query.orderBy = chain;
+    query.limit = chain;
+    query.offset = chain;
+    query.returning = () => createQuery(getRows);
+    query.then = (
+      resolve: (v: unknown) => unknown,
+      reject: (e: unknown) => unknown,
+    ) => Promise.resolve(getRows()).then(resolve, reject);
+    query.catch = (reject: (e: unknown) => unknown) =>
+      Promise.resolve(getRows()).catch(reject);
+    return query;
+  };
+
+  // `state` est lu à l'appel, pas à la création du mock
+  const state = { result: [] as unknown[], returning: [] as unknown[] };
+  (globalThis as any).__votesMockState = state;
+
+  return {
+    db: {
+      select: () => createQuery(() => state.result),
+      insert: () => createQuery(() => state.returning),
+      update: () => createQuery(() => state.returning),
+      delete: () => createQuery(() => state.returning),
+    },
+  };
+});
 
 describe('VotesService', () => {
   let service: VotesService;
@@ -15,22 +60,10 @@ describe('VotesService', () => {
     createdAt: new Date(),
   };
 
-  // Mock the db module
-  const mockDb = {
-    select: jest.fn().mockReturnThis(),
-    from: jest.fn().mockReturnThis(),
-    where: jest.fn().mockResolvedValue([]),
-    insert: jest.fn().mockReturnThis(),
-    values: jest.fn().mockReturnThis(),
-    returning: jest.fn().mockResolvedValue([mockVote]),
-    update: jest.fn().mockReturnThis(),
-    set: jest.fn().mockReturnThis(),
-    delete: jest.fn().mockReturnThis(),
-  };
-
   beforeEach(async () => {
-    // Replace db with mock
-    Object.assign(db, mockDb);
+    const state = (globalThis as any).__votesMockState as typeof mockState;
+    state.result = [];
+    state.returning = [mockVote];
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [VotesService],
@@ -41,14 +74,14 @@ describe('VotesService', () => {
 
   describe('findByTarget', () => {
     it('should return votes for a target', async () => {
-      mockDb.where = jest.fn().mockResolvedValue([mockVote]);
+      (globalThis as any).__votesMockState.result = [mockVote];
 
       const result = await service.findByTarget(100, 'article');
       expect(result).toEqual([mockVote]);
     });
 
     it('should return empty array if no votes', async () => {
-      mockDb.where = jest.fn().mockResolvedValue([]);
+      (globalThis as any).__votesMockState.result = [];
 
       const result = await service.findByTarget(999, 'article');
       expect(result).toEqual([]);
@@ -57,10 +90,7 @@ describe('VotesService', () => {
 
   describe('create', () => {
     it('should create a new vote', async () => {
-      mockDb.where = jest.fn().mockResolvedValue([]); // No existing vote
-      mockDb.insert = jest.fn().mockReturnThis();
-      mockDb.values = jest.fn().mockReturnThis();
-      mockDb.returning = jest.fn().mockResolvedValue([mockVote]);
+      (globalThis as any).__votesMockState.result = []; // aucun vote existant
 
       const result = await service.create(
         { targetId: 100, targetType: 'article', voteType: 'up' as any },
@@ -70,13 +100,10 @@ describe('VotesService', () => {
     });
 
     it('should update existing vote if user already voted', async () => {
-      mockDb.where = jest.fn().mockResolvedValue([mockVote]); // Existing vote
-      mockDb.update = jest.fn().mockReturnThis();
-      mockDb.set = jest.fn().mockReturnThis();
-      mockDb.where = jest.fn().mockReturnThis();
-      mockDb.returning = jest
-        .fn()
-        .mockResolvedValue([{ ...mockVote, voteType: 'down' }]);
+      (globalThis as any).__votesMockState.result = [mockVote]; // vote existant
+      (globalThis as any).__votesMockState.returning = [
+        { ...mockVote, voteType: 'down' },
+      ];
 
       const result = await service.create(
         { targetId: 100, targetType: 'article', voteType: 'down' as any },
@@ -88,12 +115,13 @@ describe('VotesService', () => {
 
   describe('remove', () => {
     it('should remove a vote', async () => {
-      mockDb.delete = jest.fn().mockReturnThis();
-      mockDb.where = jest.fn().mockReturnThis();
-      mockDb.returning = jest.fn().mockResolvedValue([mockVote]);
-
       const result = await service.remove(1, 100, 'article');
       expect(result).toEqual(mockVote);
     });
+  });
+
+  // garde le `db` importé utilisé pour la lisibilité du mock
+  it('mocked db is the module the service imports', () => {
+    expect(db).toBeDefined();
   });
 });

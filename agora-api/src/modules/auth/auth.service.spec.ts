@@ -100,9 +100,9 @@ describe('AuthService', () => {
     it('should return tokens on successful login', async () => {
       (usersService.findByEmail as jest.Mock).mockResolvedValue({
         ...mockUser,
-        password: await import('bcryptjs').then((bcrypt) =>
-          bcrypt.hashSync('password123', 10),
-        ),
+        // bcryptjs est CommonJS : le require direct évite l'interop ESM
+        // (le `hashSync` d'un namespace d'import dynamique est sous `.default`)
+        password: require('bcryptjs').hashSync('password123', 10),
       });
       mockRedisClient.setex.mockResolvedValue(undefined);
 

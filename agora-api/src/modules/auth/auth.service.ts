@@ -6,7 +6,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 import { UsersService } from '../users/users.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -135,7 +135,7 @@ export class AuthService {
   private generateTokens(user: any) {
     const payload = { sub: user.id, username: user.username, role: user.role };
     const accessToken = this.jwtService.sign(payload);
-    const refreshToken = uuidv4();
+    const refreshToken = randomUUID();
     return { accessToken, refreshToken };
   }
 
@@ -216,7 +216,7 @@ export class AuthService {
     }
 
     // Génère un token unique
-    const token = uuidv4();
+    const token = randomUUID();
 
     // Expiration dans 7 jours
     const expiresAt = new Date();

@@ -1,10 +1,59 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { NotFoundException, BadRequestException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import { ArticlesService } from './articles.service';
 import { UploadService } from '../upload/upload.service';
 import { AvisService } from '../avis/avis.service';
 import { SummaryService } from '../gemini/summary.service';
 import { FactCheckService } from '../gemini/factcheck.service';
+
+// `db` est un module statique importé par le service : un jest.doMock placé
+// dans beforeEach arrivait trop tard (le service était déjà chargé et parlait
+// au vrai Postgres). On le remplace au chargement du module, en gardant le
+// `schema` réel (drizzle a besoin des vraies colonnes pour `eq()`).
+jest.mock('../../db', () => {
+  const actual = jest.requireActual('../../db');
+  const createQuery = (getRows: () => unknown[]) => {
+    const query: Record<string, unknown> = {};
+    const chain = () => createQuery(getRows);
+    query.from = chain;
+    query.where = chain;
+    query.set = chain;
+    query.values = chain;
+    query.orderBy = chain;
+    query.limit = chain;
+    query.offset = chain;
+    query.returning = () => createQuery(getRows);
+    query.then = (
+      resolve: (v: unknown) => unknown,
+      reject: (e: unknown) => unknown,
+    ) => Promise.resolve(getRows()).then(resolve, reject);
+    query.catch = (reject: (e: unknown) => unknown) =>
+      Promise.resolve(getRows()).catch(reject);
+    return query;
+  };
+
+  const state = { result: [] as unknown[], returning: [] as unknown[] };
+  (globalThis as any).__articlesMockState = state;
+
+  return {
+    ...actual,
+    db: {
+      select: () => createQuery(() => state.result),
+      insert: () => createQuery(() => state.returning),
+      update: () => createQuery(() => state.returning),
+      delete: () => createQuery(() => state.returning),
+    },
+  };
+});
+
+// Le service crée un client Redis pour invalider le cache « trending ».
+jest.mock('../../config/redis.config', () => ({
+  createRedisClient: () => ({
+    del: jest.fn().mockResolvedValue(1),
+    get: jest.fn().mockResolvedValue(null),
+    setex: jest.fn().mockResolvedValue(undefined),
+  }),
+}));
 
 describe('ArticlesService', () => {
   let service: ArticlesService;
@@ -26,46 +75,15 @@ describe('ArticlesService', () => {
     updatedAt: new Date(),
   };
 
-  const mockDb = {
-    select: jest.fn().mockReturnThis(),
-    from: jest.fn().mockReturnThis(),
-    where: jest.fn().mockReturnThis(),
-    orderBy: jest.fn().mockReturnThis(),
-    limit: jest.fn().mockReturnThis(),
-    offset: jest.fn().mockReturnThis(),
-    insert: jest.fn().mockReturnThis(),
-    values: jest.fn().mockReturnThis(),
-    returning: jest.fn().mockResolvedValue([mockArticle]),
-    update: jest.fn().mockReturnThis(),
-    set: jest.fn().mockReturnThis(),
-    delete: jest.fn().mockReturnThis(),
-  };
-
-  const mockRedis = {
-    get: jest.fn(),
-    setex: jest.fn(),
-    del: jest.fn(),
-  };
+  const state = () =>
+    (globalThis as any).__articlesMockState as {
+      result: unknown[];
+      returning: unknown[];
+    };
 
   beforeEach(async () => {
-    // Mock db module
-    jest.doMock('../../db', () => ({
-      db: mockDb,
-      schema: {
-        articles: {
-          id: {},
-          title: {},
-          slug: {},
-          content: {},
-          excerpt: {},
-          zone: {},
-          authorId: {},
-          status: {},
-          createdAt: {},
-          updatedAt: {},
-        },
-      },
-    }));
+    state().result = [mockArticle];
+    state().returning = [mockArticle];
 
     uploadService = {
       uploadImage: jest.fn().mockResolvedValue({
@@ -77,16 +95,15 @@ describe('ArticlesService', () => {
 
     avisService = {
       getResults: jest.fn().mockResolvedValue({ yes: 10, no: 5 }),
+      createDefaultChoices: jest.fn().mockResolvedValue(undefined),
     };
 
     summaryService = {
-      generateSummary: jest.fn().mockResolvedValue('This is a summary'),
+      generateSummary: jest.fn().mockResolvedValue(null),
     };
 
     factCheckService = {
-      analyzeReliability: jest
-        .fn()
-        .mockResolvedValue({ isFact: true, confidence: 0.9 }),
+      analyzeReliability: jest.fn().mockResolvedValue(null),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -104,17 +121,13 @@ describe('ArticlesService', () => {
 
   describe('findOne', () => {
     it('should throw NotFoundException if article not found', async () => {
-      mockDb.where = jest.fn().mockReturnValue({
-        limit: jest.fn().mockResolvedValue([]),
-      });
+      state().result = [];
 
       await expect(service.findOne(999)).rejects.toThrow(NotFoundException);
     });
 
     it('should return article if found', async () => {
-      mockDb.where = jest.fn().mockReturnValue({
-        limit: jest.fn().mockResolvedValue([mockArticle]),
-      });
+      state().result = [mockArticle];
 
       const result = await service.findOne(1);
       expect(result).toEqual(mockArticle);
@@ -123,12 +136,18 @@ describe('ArticlesService', () => {
 
   describe('findBySlug', () => {
     it('should return article by slug', async () => {
-      mockDb.where = jest.fn().mockReturnValue({
-        limit: jest.fn().mockResolvedValue([mockArticle]),
-      });
+      state().result = [mockArticle];
 
       const result = await service.findBySlug('test-article');
       expect(result).toEqual(mockArticle);
+    });
+
+    it('should throw NotFoundException when the slug is unknown', async () => {
+      state().result = [];
+
+      await expect(service.findBySlug('inconnu')).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
@@ -147,30 +166,18 @@ describe('ArticlesService', () => {
 
   describe('update', () => {
     it('should update an article', async () => {
-      mockDb.where = jest.fn().mockReturnValue({
-        limit: jest.fn().mockResolvedValue([mockArticle]),
-      });
+      state().result = [mockArticle];
+      state().returning = [{ ...mockArticle, title: 'Updated Title' }];
 
-      const updateDto = {
-        title: 'Updated Title',
-      };
+      const result = await service.update(1, { title: 'Updated Title' });
 
-      const result = await service.update(1, updateDto);
-      expect(result).toEqual(mockArticle);
+      expect(result.title).toBe('Updated Title');
     });
   });
 
   describe('remove', () => {
     it('should delete an article', async () => {
-      mockDb.where = jest.fn().mockReturnValue({
-        limit: jest.fn().mockResolvedValue([mockArticle]),
-      });
-
-      mockDb.delete = jest.fn().mockReturnValue({
-        where: jest.fn().mockReturnValue({
-          returning: jest.fn().mockResolvedValue([mockArticle]),
-        }),
-      });
+      state().result = [mockArticle];
 
       const result = await service.remove(1);
       expect(result).toHaveProperty('message');

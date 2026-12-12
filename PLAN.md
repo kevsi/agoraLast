@@ -730,3 +730,17 @@ leurs comptes rendus.
   visible en 12 s) et **tempête de prefetch RSC** (6 chips = 6 variantes de la même page :
   \prefetch={false}\ sur les chips ; refresh visible en 0,5 s, reproductible ×2). Données de test
   supprimées (9 comptes, 9 débats) — restent arenes=6, chaos-board=10.
+
+- 2026-12-12 (audit complet du projet — lot sécurité + SEO appliqué, \d138382\ + \a0dd50\) :
+  **Sécurité** : 4 routes admin **ouvertes** fermées (preuves curl sans token : stats/signalements 200
+  publics, DELETE debates exécuté sans auth -> 401 après) ; ThrottlerGuard enfin appliqué en
+  APP_GUARD (mesuré : 99×200 puis 21×429 sur une rafale de 120 — avant : aucune limite) ;
+  ytdlp passe d'exec interpolé (injection possible depuis une URL crawlée) à execFile.
+  **SEO** : robots.txt + sitemap.xml créés (514 URLs mesurées : 14 statiques + 500 articles) ;
+  les 10 listes avis/place sortent du prerender gelé (revalidate=0, manifest vérifié — plus aucune
+  route statique). **Purge** : lib/auth.ts (login cassélatent) + 3 hooks sans import.
+  **Restes de l'audit, non traités** : 181 vulnérabilités npm (7 critiques — npm audit fix à jouer
+  avec tests, mjml/mailer/puppeteer majoritaires), 3 suites Jest rouges (pg ESM sans transform :
+  10/12 tests ne tournent pas), 882 erreurs eslint API (crawler 311 en tête), index manquants
+  (votes.target, debates.category), Login.tsx admin à brancher sur services/api.
+  Comptes de test d'escalade supprimés (9). Scripts d'audit : \Temp\\opencode\\audit\\\.

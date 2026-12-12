@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { db } from '../../db';
-import { debates, debateArguments } from '../../db/schema';
+import { debates, debateArguments, users } from '../../db/schema';
 import { eq, desc, sql } from 'drizzle-orm';
 import { CreateDebatDto } from './dto/create-debat.dto';
 import { CreateArgumentDto } from './dto/create-argument.dto';
@@ -40,12 +40,30 @@ const sanitizeOptions = {
 export class ForumService {
   async findAllDebates(page = 1, limit = 10) {
     const offset = (page - 1) * limit;
-    const allDebates = await db
-      .select()
+    // Jointure auteur : le front affiche @username (ChaosCard, /forum) —
+    // l'absence d'auteur avait poussé les pages à en fabriquer un
+    // (`user${index + 1}`, constat d'audit du 2026-12-11).
+    const rows = await db
+      .select({
+        debate: debates,
+        author: {
+          id: users.id,
+          username: users.username,
+          avatar: users.avatar,
+        },
+      })
       .from(debates)
+      .leftJoin(users, eq(debates.authorId, users.id))
       .orderBy(desc(debates.createdAt))
       .limit(limit)
       .offset(offset);
+    const allDebates = rows.map((row) => ({
+      ...row.debate,
+      author: row.author ?? {
+        id: row.debate.authorId,
+        username: `auteur-${row.debate.authorId}`,
+      },
+    }));
     return {
       data: allDebates,
       meta: {

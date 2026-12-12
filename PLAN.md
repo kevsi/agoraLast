@@ -719,3 +719,14 @@ leurs comptes rendus.
      **même défaut latent sur avis ×5 et place ×5 — non traité, hors périmètre de ce lot**.
   Données de test : aucune créée (vérifications en lecture). Reste : place/avis revalidate,
   couverture des pseudo-fallbacks de la home, OG image morte de l'article #3010 (donnée).
+
+- 2026-12-12 (remontée utilisateur : « je suis connecté, on me dit d'aller me connecter ») : le CTA
+  « Proposer un sujet chaotique » renvoyait tout le monde vers /auth/register — la création de
+  proposition n'existait nulle part. Corrigé (\23cdfdc\) : POST /forum/debates accepte \category\
+  (IsIn sur l'enum) ; nouveau composant client \ProposeChaosForm\ — invité -> /auth/login,
+  connecté -> formulaire inline (titre + description), POST, message de succès, \outer.refresh()\.
+  Deux pièges Next mis au jour à cette occasion, tous deux mesurés : **Data Cache** (sans
+  \cache: 'no-store'\ dans fetchAPI, router.refresh() renvoyait des listes périmées — jamais
+  visible en 12 s) et **tempête de prefetch RSC** (6 chips = 6 variantes de la même page :
+  \prefetch={false}\ sur les chips ; refresh visible en 0,5 s, reproductible ×2). Données de test
+  supprimées (9 comptes, 9 débats) — restent arenes=6, chaos-board=10.

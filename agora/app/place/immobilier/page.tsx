@@ -11,7 +11,7 @@ export default async function ImmobilierPage() {
   
   try {
     const res = await annoncesAPI.getAll() as { data: Annonce[]; meta: unknown };
-    annonces = res.data?.filter(a => a.category === 'immobilier') || [];
+    annonces = res.data?.filter(a => a.category === 'rent') || [];
   } catch (error) {
     console.error('Error fetching immobilier annonces:', error);
   }

@@ -11,7 +11,7 @@ export default async function EmploiPage() {
   
   try {
     const res = await annoncesAPI.getAll() as { data: Annonce[]; meta: unknown };
-    annonces = res.data?.filter(a => a.category === 'emploi') || [];
+    annonces = res.data?.filter(a => a.category === 'job') || [];
   } catch (error) {
     console.error('Error fetching emploi annonces:', error);
   }

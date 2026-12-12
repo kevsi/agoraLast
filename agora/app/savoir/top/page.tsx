@@ -8,8 +8,8 @@ export default async function TopPage() {
   let tutorials: Article[] = [];
   
   try {
-    const res = await articlesAPI.getAll({ zone: 'savoir' }) as { data: Article[]; meta: unknown };
-    tutorials = res.data?.filter(a => a.zone === 'top') || [];
+    const res = await articlesAPI.getAll({ zone: 'savoir', category: 'top' }) as { data: Article[]; meta: unknown };
+    tutorials = res.data?.filter(a => a.category === 'top') || [];
   } catch (error) {
     console.error('Error fetching top tutorials:', error);
   }

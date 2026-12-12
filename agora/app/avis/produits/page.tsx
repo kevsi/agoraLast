@@ -10,8 +10,8 @@ export default async function ProduitsPage() {
   let avis: Article[] = [];
   
   try {
-    const res = await articlesAPI.getAll({ zone: 'avis' }) as { data: Article[]; meta: unknown };
-    avis = res.data?.filter(a => a.zone === 'produits') || [];
+    const res = await articlesAPI.getAll({ zone: 'avis', category: 'produits' }) as { data: Article[]; meta: unknown };
+    avis = res.data?.filter(a => a.category === 'produits') || [];
   } catch (error) {
     console.error('Error fetching produits avis:', error);
   }

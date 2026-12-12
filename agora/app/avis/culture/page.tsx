@@ -10,8 +10,8 @@ export default async function CultureAvisPage() {
   let avis: Article[] = [];
   
   try {
-    const res = await articlesAPI.getAll({ zone: 'avis' }) as { data: Article[]; meta: unknown };
-    avis = res.data?.filter(a => a.zone === 'culture') || [];
+    const res = await articlesAPI.getAll({ zone: 'avis', category: 'culture' }) as { data: Article[]; meta: unknown };
+    avis = res.data?.filter(a => a.category === 'culture') || [];
   } catch (error) {
     console.error('Error fetching culture avis:', error);
   }

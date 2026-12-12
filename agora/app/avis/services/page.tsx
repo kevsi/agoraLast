@@ -10,8 +10,8 @@ export default async function ServicesPage() {
   let avis: Article[] = [];
   
   try {
-    const res = await articlesAPI.getAll({ zone: 'avis' }) as { data: Article[]; meta: unknown };
-    avis = res.data?.filter(a => a.zone === 'services') || [];
+    const res = await articlesAPI.getAll({ zone: 'avis', category: 'services' }) as { data: Article[]; meta: unknown };
+    avis = res.data?.filter(a => a.category === 'services') || [];
   } catch (error) {
     console.error('Error fetching services avis:', error);
   }

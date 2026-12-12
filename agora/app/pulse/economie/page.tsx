@@ -8,8 +8,8 @@ export default async function EconomePage() {
   let articles: Article[] = [];
   
   try {
-    const res = await articlesAPI.getAll({ zone: 'pulse' }) as { data: Article[]; meta: unknown };
-    articles = res.data?.filter(a => a.zone === 'economie') || [];
+    const res = await articlesAPI.getAll({ zone: 'pulse', category: 'economie' }) as { data: Article[]; meta: unknown };
+    articles = res.data?.filter(a => a.category === 'economie') || [];
   } catch (error) {
     console.error('Error fetching economie articles:', error);
   }

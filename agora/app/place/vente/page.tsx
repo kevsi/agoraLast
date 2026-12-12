@@ -11,7 +11,7 @@ export default async function VentePage() {
   
   try {
     const res = await annoncesAPI.getAll() as { data: Annonce[]; meta: unknown };
-    annonces = res.data?.filter(a => a.category === 'vente') || [];
+    annonces = res.data?.filter(a => a.category === 'sale') || [];
   } catch (error) {
     console.error('Error fetching vente annonces:', error);
   }

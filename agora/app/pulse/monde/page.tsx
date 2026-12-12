@@ -8,8 +8,8 @@ export default async function MondePage() {
   let articles: Article[] = [];
   
   try {
-    const res = await articlesAPI.getAll({ zone: 'pulse' }) as { data: Article[]; meta: unknown };
-    articles = res.data?.filter(a => a.zone === 'monde') || [];
+    const res = await articlesAPI.getAll({ zone: 'pulse', category: 'monde' }) as { data: Article[]; meta: unknown };
+    articles = res.data?.filter(a => a.category === 'monde') || [];
   } catch (error) {
     console.error('Error fetching monde articles:', error);
   }

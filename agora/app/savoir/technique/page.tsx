@@ -8,8 +8,8 @@ export default async function TechniquePage() {
   let tutorials: Article[] = [];
   
   try {
-    const res = await articlesAPI.getAll({ zone: 'savoir' }) as { data: Article[]; meta: unknown };
-    tutorials = res.data?.filter(a => a.zone === 'technique') || [];
+    const res = await articlesAPI.getAll({ zone: 'savoir', category: 'technique' }) as { data: Article[]; meta: unknown };
+    tutorials = res.data?.filter(a => a.category === 'technique') || [];
   } catch (error) {
     console.error('Error fetching technique tutorials:', error);
   }

@@ -10,8 +10,8 @@ export default async function ConfrontationsPage() {
   let avis: Article[] = [];
   
   try {
-    const res = await articlesAPI.getAll({ zone: 'avis' }) as { data: Article[]; meta: unknown };
-    avis = res.data?.filter(a => a.zone === 'confrontations') || [];
+    const res = await articlesAPI.getAll({ zone: 'avis', category: 'confrontations' }) as { data: Article[]; meta: unknown };
+    avis = res.data?.filter(a => a.category === 'confrontations') || [];
   } catch (error) {
     console.error('Error fetching confrontations avis:', error);
   }

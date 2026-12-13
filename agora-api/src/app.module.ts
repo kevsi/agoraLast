@@ -41,7 +41,11 @@ import { NewsletterModule } from './modules/newsletter/newsletter.module';
     ThrottlerModule.forRoot([
       {
         ttl: 60000,
-        limit: 100,
+        // 100/min/IP bloquait le rendu SSR lui-même : une page du front fait
+        // plusieurs appels, et les 429 se traduisaient par des pages vides
+        // « honnêtes » (audit du 2026-12-13). La protection anti-brute-force
+        // reste locale aux routes sensibles (auth : 10/min, register : 5/min).
+        limit: 600,
       },
     ]),
     ScheduleModule.forRoot(),

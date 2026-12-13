@@ -26,6 +26,44 @@ const ZONES: Zone[] = [
   { name: 'Forum', href: '/forum', color: 'bg-zone-forum' },
 ];
 
+/**
+ * Sous-menu de chaque zone. `Explorer` n'en a volontairement aucun : ses
+ * anciens liens pointaient vers les catégories macro (`ACTUALITES`,
+ * `TUTORIELS`…) supprimées de la taxonomie, donc vers des pages filtrées
+ * vides. Sans entrée ici, l'item se rend en simple lien, sans chevron.
+ */
+const SUBMENUS: Record<string, Array<{ name: string; href: string }>> = {
+  Pulse: [
+    { name: 'Tech', href: '/pulse/tech' },
+    { name: 'Monde', href: '/pulse/monde' },
+    { name: 'Économie', href: '/pulse/economie' },
+    { name: 'Culture', href: '/pulse/culture' },
+  ],
+  Savoir: [
+    { name: 'Guides', href: '/savoir/guides' },
+    { name: 'Technique', href: '/savoir/technique' },
+    { name: 'Débutant', href: '/savoir/debutant' },
+  ],
+  Avis: [
+    { name: 'Services', href: '/avis/services' },
+    { name: 'Produits', href: '/avis/produits' },
+    { name: 'Culture', href: '/avis/culture' },
+    { name: 'Confrontations', href: '/avis/confrontations' },
+  ],
+  Place: [
+    { name: 'Emploi', href: '/place/emploi' },
+    { name: 'Immobilier', href: '/place/immobilier' },
+    { name: 'Vente', href: '/place/vente' },
+    { name: 'Collaboration', href: '/place/collaboration' },
+  ],
+  Forum: [
+    { name: 'Discussions', href: '/forum/discussions' },
+    { name: 'Arènes', href: '/forum/arenes' },
+    { name: 'Chaos Board', href: '/chaos-board' },
+    { name: 'Hall of Fame', href: '/hall-of-fame' },
+  ],
+};
+
 // ── Icônes ─────────────────────────────────────────────────────────────────
 const SearchButton = ({ onClick }: { onClick: () => void }) => (
   <button
@@ -174,37 +212,43 @@ function NavItem({
   onMouseEnter: () => void; 
   onMouseLeave: () => void; 
 }) {
+  const hasMenu = (SUBMENUS[zone.name]?.length ?? 0) > 0;
+
   return (
     <div
       key={zone.name}
       className="relative"
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
+      onMouseEnter={hasMenu ? onMouseEnter : undefined}
+      onMouseLeave={hasMenu ? onMouseLeave : undefined}
     >
       <Link
         href={zone.href}
         scroll={true}
-        className={`relative flex items-center gap-2 rounded-sm px-3.5 py-2.5 text-sm font-medium tracking-wide transition-colors duration-200 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${isOpen ? "bg-surface-2 text-ink" : "text-ink-muted hover:bg-surface-2 hover:text-ink"}`}
-        aria-expanded={isOpen}
-        aria-haspopup="menu"
+        className={`relative flex items-center gap-2 rounded-sm px-3.5 py-2.5 text-sm font-medium tracking-wide transition-colors duration-200 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${isOpen && hasMenu ? "bg-surface-2 text-ink" : "text-ink-muted hover:bg-surface-2 hover:text-ink"}`}
+        aria-expanded={hasMenu ? isOpen : undefined}
+        aria-haspopup={hasMenu ? 'menu' : undefined}
       >
         <span>{zone.name}</span>
         {isActive && (
           <span className={`size-1.5 rounded-full ${zone.color}`} />
         )}
-        <ChevronDown
-          aria-hidden="true"
-          className={`size-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-        />
+        {hasMenu && (
+          <ChevronDown
+            aria-hidden="true"
+            className={`size-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+          />
+        )}
         <span className={`absolute inset-x-3.5 bottom-1 h-[1.5px] origin-left rounded-full ${zone.color} transition-all duration-300 ease-out ${isActive ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"}`} />
       </Link>
 
-      <ZoneDropdown
-        zone={zone}
-        open={isOpen}
-        onMouseEnter={onMouseEnter}
-        onMouseLeave={onMouseLeave}
-      />
+      {hasMenu && (
+        <ZoneDropdown
+          zone={zone}
+          open={isOpen}
+          onMouseEnter={onMouseEnter}
+          onMouseLeave={onMouseLeave}
+        />
+      )}
     </div>
   );
 }
@@ -221,55 +265,7 @@ function ZoneDropdown({
   onMouseEnter: () => void; 
   onMouseLeave: () => void; 
 }) {
-  const getSubzones = (zoneName: string) => {
-    switch (zoneName) {
-      case 'Explorer':
-        return [
-          { name: 'Actualités', href: '/articles?category=ACTUALITES' },
-          { name: 'Tutoriels', href: '/articles?category=TUTORIELS' },
-          { name: 'Avis', href: '/articles?category=AVIS' },
-          { name: 'Annonces', href: '/articles?category=ANNONCES' },
-        ];
-      case 'Pulse':
-        return [
-          { name: 'Tech', href: '/pulse/tech' },
-          { name: 'Monde', href: '/pulse/monde' },
-          { name: 'Économie', href: '/pulse/economie' },
-          { name: 'Culture', href: '/pulse/culture' },
-        ];
-      case 'Savoir':
-        return [
-          { name: 'Guides', href: '/savoir/guides' },
-          { name: 'Technique', href: '/savoir/technique' },
-          { name: 'Débutant', href: '/savoir/debutant' },
-        ];
-      case 'Avis':
-        return [
-          { name: 'Services', href: '/avis/services' },
-          { name: 'Produits', href: '/avis/produits' },
-          { name: 'Culture', href: '/avis/culture' },
-          { name: 'Confrontations', href: '/avis/confrontations' },
-        ];
-      case 'Place':
-        return [
-          { name: 'Emploi', href: '/place/emploi' },
-          { name: 'Immobilier', href: '/place/immobilier' },
-          { name: 'Vente', href: '/place/vente' },
-          { name: 'Collaboration', href: '/place/collaboration' },
-        ];
-      case 'Forum':
-        return [
-          { name: 'Discussions', href: '/forum/discussions' },
-          { name: 'Arènes', href: '/forum/arenes' },
-          { name: 'Chaos Board', href: '/chaos-board' },
-          { name: 'Hall of Fame', href: '/hall-of-fame' },
-        ];
-      default:
-        return [];
-    }
-  };
-
-  const subzones = getSubzones(zone.name);
+  const subzones = SUBMENUS[zone.name] ?? [];
 
   if (!open || subzones.length === 0) return null;
 

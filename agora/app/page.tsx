@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -26,6 +26,7 @@ import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { useLiveFeed } from '../hooks/useLiveFeed';
 import { LastUpdatedBadge } from '../components/home/LastUpdatedBadge';
 import { LiveBanner } from '../components/home/LiveBanner';
+import { DigestForm } from '../components/home/DigestForm';
 import { SkeletonArticleCard, SkeletonArticleCardLarge } from '@/components/skeletons/SkeletonArticleCard';
 import { SkeletonDebate } from '@/components/skeletons/SkeletonDebate';
 import { SkeletonAnnonce } from '@/components/skeletons/SkeletonAnnonce';
@@ -596,23 +597,7 @@ function TrendingSection({ articles, loading, lastUpdated, isRefreshing }: {
             <Card className="p-6">
               <h3 className="text-h4 font-semibold text-ink">Reste informé</h3>
               <p className="mt-1.5 text-sm text-ink-muted">Reçois notre digest hebdomadaire.</p>
-              <div className="mt-4 flex gap-2">
-                <label htmlFor="digest-email" className="sr-only">Adresse e-mail</label>
-                <input
-                  id="digest-email"
-                  type="email"
-                  placeholder="ton@email.com"
-                  autoComplete="email"
-                  className="h-11 flex-1 rounded-sm border border-line bg-surface-2 px-3.5 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
-                />
-                <button
-                  type="button"
-                  aria-label="S’abonner au digest"
-                  className={buttonStyles('primary', 'md', 'w-11 px-0')}
-                >
-                  <ArrowRight aria-hidden="true" className="size-4" />
-                </button>
-              </div>
+              <DigestForm />
             </Card>
 
             {/* Widget Rejoindre */}
@@ -640,6 +625,29 @@ function DebatesSection({ debates, loading }: { debates: Debate[], loading: bool
   const rowRef = useRef<HTMLDivElement>(null);
   const cardStep = 368; // largeur de carte (22rem) + gouttière (1rem)
 
+  // Aux deux extrémités, une flèche qui ne peut rien faire est une affordance
+  // morte : elle est désactivée plutôt que de rester cliquable sans effet.
+  const [edges, setEdges] = useState({ start: true, end: false });
+
+  const syncEdges = useCallback(() => {
+    const el = rowRef.current;
+    if (!el) return;
+    const next = {
+      start: el.scrollLeft <= 2,
+      end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2,
+    };
+    setEdges((prev) => (prev.start === next.start && prev.end === next.end ? prev : next));
+  }, []);
+
+  useEffect(() => {
+    syncEdges();
+    const el = rowRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(syncEdges);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [debates.length, loading, syncEdges]);
+
   // Défilement d'un écran à l'autre : le dépassement de la 4ᵉ carte cesse d'être
   // une coupe accidentelle, et l'animation suit prefers-reduced-motion.
   const scrollByCard = (direction: 1 | -1) => {
@@ -664,6 +672,7 @@ function DebatesSection({ debates, loading }: { debates: Debate[], loading: bool
                   <button
                     type="button"
                     onClick={() => scrollByCard(-1)}
+                    disabled={edges.start}
                     aria-label="Débats précédents"
                     className={buttonStyles('ghost', 'sm', 'w-9 px-0')}
                   >
@@ -672,6 +681,7 @@ function DebatesSection({ debates, loading }: { debates: Debate[], loading: bool
                   <button
                     type="button"
                     onClick={() => scrollByCard(1)}
+                    disabled={edges.end}
                     aria-label="Débats suivants"
                     className={buttonStyles('ghost', 'sm', 'w-9 px-0')}
                   >
@@ -691,6 +701,7 @@ function DebatesSection({ debates, loading }: { debates: Debate[], loading: bool
             fine (tokenisée) rend l'affordance explicite plutôt qu'accidentelle. */}
         <div
           ref={rowRef}
+          onScroll={syncEdges}
           className="mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin]"
         >
           {loading ? (

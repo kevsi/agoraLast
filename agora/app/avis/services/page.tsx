@@ -10,7 +10,7 @@ export default async function ServicesPage() {
   let avis: Article[] = [];
   
   try {
-    const res = await articlesAPI.getAll({ zone: 'avis', category: 'services' }) as { data: Article[]; meta: unknown };
+    const res = await articlesAPI.getAll({ zone: 'avis', category: 'services', limit: 24 }) as { data: Article[]; meta: unknown };
     avis = res.data?.filter(a => a.category === 'services') || [];
   } catch (error) {
     console.error('Error fetching services avis:', error);
@@ -40,7 +40,7 @@ export default async function ServicesPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {avis.map((a) => (
-            <AvisCard key={a.slug} {...a} rating={4} />
+            <AvisCard key={a.slug} {...a} rating={a.rating ?? undefined} />
           ))}
         </div>
       )}

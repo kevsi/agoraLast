@@ -16,12 +16,15 @@ const SECTIONS = [
 const chip =
   'rounded-full border border-line bg-surface-2 px-4 py-1.5 text-sm text-ink-muted transition-colors duration-150 hover:border-line-strong hover:text-ink';
 
+export const revalidate = 0; // données vivantes : pas de prerender gelé
+
 export default async function SavoirPage() {
   let tutorials: Article[] = [];
   
   try {
-    // Fetch only TUTORIELS for Savoir page
-    const res = await articlesAPI.getAll({ zone: 'savoir', category: 'TUTORIELS' }) as { data: Article[]; meta: unknown };
+    // Toutes les catégories fines (technique, guides, debutant, top) :
+    // 'TUTORIELS' n'existe plus dans la taxonomie et ne renvoyait rien.
+    const res = await articlesAPI.getAll({ zone: 'savoir', limit: 24 }) as { data: Article[]; meta: unknown };
     tutorials = res.data || [];
   } catch (error) {
     console.error('Error fetching savoir tutorials:', error);

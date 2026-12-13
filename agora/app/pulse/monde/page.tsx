@@ -8,7 +8,7 @@ export default async function MondePage() {
   let articles: Article[] = [];
   
   try {
-    const res = await articlesAPI.getAll({ zone: 'pulse', category: 'monde' }) as { data: Article[]; meta: unknown };
+    const res = await articlesAPI.getAll({ zone: 'pulse', category: 'monde', limit: 24 }) as { data: Article[]; meta: unknown };
     articles = res.data?.filter(a => a.category === 'monde') || [];
   } catch (error) {
     console.error('Error fetching monde articles:', error);

@@ -8,7 +8,7 @@ export default async function CulturePage() {
   let articles: Article[] = [];
   
   try {
-    const res = await articlesAPI.getAll({ zone: 'pulse', category: 'culture' }) as { data: Article[]; meta: unknown };
+    const res = await articlesAPI.getAll({ zone: 'pulse', category: 'culture', limit: 24 }) as { data: Article[]; meta: unknown };
     articles = res.data?.filter(a => a.category === 'culture') || [];
   } catch (error) {
     console.error('Error fetching culture articles:', error);

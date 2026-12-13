@@ -22,7 +22,8 @@ export default async function AvisPage() {
   let avis: Article[] = [];
   
   try {
-    const res = await articlesAPI.getAll({ zone: 'avis', category: 'AVIS' }) as { data: Article[]; meta: unknown };
+    // Toutes les catégories fines (produits, services, culture, confrontations).
+    const res = await articlesAPI.getAll({ zone: 'avis', limit: 24 }) as { data: Article[]; meta: unknown };
     avis = res.data || [];
   } catch (error) {
     console.error('Error fetching avis articles:', error);

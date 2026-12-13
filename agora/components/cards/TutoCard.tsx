@@ -34,12 +34,16 @@ export const TutoCard: React.FC<TutoCardProps> = ({
       )}
       <div className="relative p-6">
         <h3 className="mb-4 text-h4 font-semibold leading-snug text-ink">{title}</h3>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
-          <div
-            className="h-full rounded-full bg-zone-savoir transition-[width] duration-500 ease-out"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
+        {/* La piste de progression n'a de sens que si une progression existe :
+            à 0 %, elle affichait une barre vide sur chaque carte de liste. */}
+        {progress > 0 && (
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
+            <div
+              className="h-full rounded-full bg-zone-savoir transition-[width] duration-500 ease-out"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        )}
         <div className="absolute bottom-0 left-6 right-6 h-0.5 origin-left scale-x-0 rounded-full bg-zone-savoir transition-transform duration-500 group-hover:scale-x-100" />
       </div>
     </Link>

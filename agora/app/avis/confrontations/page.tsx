@@ -1,8 +1,10 @@
 import React from 'react';
+import Link from 'next/link';
 import { Inbox } from 'lucide-react';
 import { AvisCard } from '@/components/cards/AvisCard';
 import { articlesAPI } from '@/lib/api';
 import { Article } from '@/types/article';
+import { buttonStyles } from '@/components/ui/button-styles';
 
 export const revalidate = 0; // donnees vivantes : pas de prerender gelee (audit 2026-12-12)
 
@@ -35,12 +37,18 @@ export default async function ConfrontationsPage() {
         <div className="flex flex-col items-center justify-center rounded-md border border-line bg-surface-1 px-6 py-16 text-center">
           <Inbox aria-hidden="true" className="size-7 text-ink-subtle" />
           <h2 className="mt-4 text-h4 font-semibold text-ink">Aucune confrontation</h2>
-          <p className="mt-1 text-sm text-ink-muted">Sois le premier à lancer un débat</p>
+          <p className="mt-1 text-sm text-ink-muted">
+            Deux avis opposés sur un même sujet ouvriront cette page.
+          </p>
+          {/* État vide actionnable : sans lien, « sois le premier » était un cul-de-sac. */}
+          <Link href="/forum" className={`${buttonStyles('secondary', 'sm')} mt-5`}>
+            Lancer un débat
+          </Link>
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {avis.map((a) => (
-            <AvisCard key={a.slug} {...a} rating={4} />
+            <AvisCard key={a.slug} {...a} rating={a.rating ?? undefined} />
           ))}
         </div>
       )}

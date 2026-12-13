@@ -8,7 +8,7 @@ export default async function TechPage() {
   let articles: Article[] = [];
   
   try {
-    const res = await articlesAPI.getAll({ zone: 'pulse', category: 'tech' }) as { data: Article[]; meta: unknown };
+    const res = await articlesAPI.getAll({ zone: 'pulse', category: 'tech', limit: 24 }) as { data: Article[]; meta: unknown };
     articles = res.data?.filter(a => a.category === 'tech') || [];
   } catch (error) {
     console.error('Error fetching tech articles:', error);

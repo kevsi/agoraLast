@@ -28,8 +28,9 @@ export default function PulsePage() {
   useEffect(() => {
     const fetchArticles = async () => {
       try {
-        // Fetch only ACTUALITES for Pulse page
-        const res = await articlesAPI.getAll({ zone: 'pulse', category: 'ACTUALITES' }) as { data: Article[]; meta: unknown };
+        // Toutes les catégories fines de la zone (tech, monde, economie, culture) :
+        // filtrer sur une catégorie héritée ('ACTUALITES') ne renvoyait qu'un reliquat.
+        const res = await articlesAPI.getAll({ zone: 'pulse', limit: 24 }) as { data: Article[]; meta: unknown };
         setArticles(res.data || []);
       } catch (error) {
         console.error('Error fetching pulse articles:', error);

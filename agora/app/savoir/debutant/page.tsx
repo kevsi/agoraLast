@@ -8,7 +8,7 @@ export default async function DebutantPage() {
   let tutorials: Article[] = [];
   
   try {
-    const res = await articlesAPI.getAll({ zone: 'savoir', category: 'debutant' }) as { data: Article[]; meta: unknown };
+    const res = await articlesAPI.getAll({ zone: 'savoir', category: 'debutant', limit: 24 }) as { data: Article[]; meta: unknown };
     tutorials = res.data?.filter(a => a.category === 'debutant') || [];
   } catch (error) {
     console.error('Error fetching debutant tutorials:', error);

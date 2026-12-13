@@ -159,7 +159,7 @@ export function CommentSection({ targetId, targetType }: CommentSectionProps) {
         />
       ) : (
         <p className="mb-6 rounded-md border border-line bg-surface-2 px-4 py-3 text-center text-sm text-ink-muted">
-          <a href="/login" className="font-semibold text-accent hover:underline">
+          <a href="/auth/login" className="font-semibold text-accent hover:underline">
             Connecte-toi
           </a>{' '}
           pour commenter

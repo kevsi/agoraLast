@@ -8,7 +8,7 @@ export default async function TopPage() {
   let tutorials: Article[] = [];
   
   try {
-    const res = await articlesAPI.getAll({ zone: 'savoir', category: 'top' }) as { data: Article[]; meta: unknown };
+    const res = await articlesAPI.getAll({ zone: 'savoir', category: 'top', limit: 24 }) as { data: Article[]; meta: unknown };
     tutorials = res.data?.filter(a => a.category === 'top') || [];
   } catch (error) {
     console.error('Error fetching top tutorials:', error);

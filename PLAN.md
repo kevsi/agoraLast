@@ -784,3 +784,26 @@ leurs comptes rendus.
     sur le JSON scrapé non typé — chantier de typage à planifier, **non masqué**
     (pas de passage en warn, pas de `any` ajouté) : `crawler.service` 270,
     `articles.service` 50, `upload.service` 40, `ytdlp.service` 31.
+- 2026-12-13 : balayage des 22 routes (`w9b-decor.cjs`) apres rebuild : **0 element decoratif**
+  (un lien sans `href`, un bouton sans `onClick`, un onglet sans panneau, un `aria-expanded` figé).
+  Deux avaient ete trouves puis corriges : le widget digest de l'accueil (`DigestForm`, POST reel,
+  mesure 201) et les fleches « Debats precedents » (bornage `scrollLeft/scrollWidth`, prev
+  desactive au depart, next scrolle 240 px = max).
+- 2026-12-13 : **429 = pages vides** — le `ThrottlerModule` plafonnait a 100 req/min/IP et le SSR
+  le franchissait (`revalidate: 0` recompte a chaque requete). Plafond global porte a 600/min,
+  limites locales conservees sur `POST /auth/login` (10/min) et `POST /auth/register` (5/min).
+- 2026-12-13 : trois pages de zone filtraient une **categorie macro heritee** (`ACTUALITES`,
+  `AVIS`, `TUTORIELS`) absente de la taxonomie fine -> filtrage par zone seule + `limit: 24` ;
+  les 11 pages de section appelaient sans `limit` (10 elements sur 899 pour `/savoir/technique`)
+  -> `limit: 24`. Mesure apres rebuild : `/pulse/monde` 29, `/savoir/technique` 26,
+  `/avis/culture` 24, `/savoir/top` 22 cartes rendues.
+- 2026-12-13 : **donnee inventee supprimee** — `/avis/{confrontations,culture,produits,services}`
+  passaient `rating={4}` en dur : chaque carte affichait 4 etoiles quel que soit l'article.
+  Remplace par `article.rating`. `/avis/confrontations` reste vide (0 article en base sur 195 avis,
+  1 seul titre de forme confrontation) : etat vide honnete + lien vers `/forum` au lieu d'un cul-de-sac.
+- 2026-12-13 : 133 articles residuels reclasses via le **meme** `classifyFine()` que le crawler
+  (plus aucune categorie macro en base). `TutoCard` n'affiche plus une piste de progression vide
+  a 0 %. `CommentSection` : `/login` (404) -> `/auth/login`.
+- 2026-12-13 : dette mesuree, non traitee — `eslint app` = 4 erreurs preexistantes
+  (`react-hooks/set-state-in-effect` sur `/articles`, `/auth/register`, `/recherche`,
+  `react-hooks/immutability` sur `/articles`) ; `tsc` = 0, `next build` = 0.

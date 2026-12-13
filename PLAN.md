@@ -807,3 +807,17 @@ leurs comptes rendus.
 - 2026-12-13 : dette mesuree, non traitee — `eslint app` = 4 erreurs preexistantes
   (`react-hooks/set-state-in-effect` sur `/articles`, `/auth/register`, `/recherche`,
   `react-hooks/immutability` sur `/articles`) ; `tsc` = 0, `next build` = 0.
+
+- 2026-12-13 : audit du parcours utilisateur (probe reelle sur l'API) - 6 routes cassees ou
+  ouvertes. `GET /notifications` sans query = 500 (`parseInt(undefined)` -> NaN) et lecture des
+  notifications d'autrui via `?userId=` sans garde ; `PUT`/`DELETE /users/:id` sans aucun garde
+  (un appel anonyme changeait l'e-mail de n'importe quel compte) ; `POST /collections` prenait
+  `userId` dans le body et plantait sans `articleIds` ; `VerdictVoteDto`, `DifficultyVoteDto`,
+  `EmotionalReactionDto` sans decorateur -> `ValidationPipe` (`whitelist` +
+  `forbidNonWhitelisted`) rejetait toutes leurs proprietes, donc les 3 votes etaient impossibles.
+  Corrige au commit `96b27f9` : identite toujours issue du JWT, `collections` filtre sur
+  `user_id`, DTO annotes. Mesure apres relance : votes 201/200, difficulte 201, reaction
+  emotionnelle 201, debat 201 + argument 201, collection 201/200/200, annonce 201,
+  notifications 401 sans token puis 200, `PUT /users/1` par un tiers 403, suppression par un
+  lambda 403. Verdict reste 400 "pas de question de verdict" : les 3052 articles n'en portent
+  aucune (etat reel de la base, pas un bug).

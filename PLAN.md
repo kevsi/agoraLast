@@ -821,3 +821,26 @@ leurs comptes rendus.
   notifications 401 sans token puis 200, `PUT /users/1` par un tiers 403, suppression par un
   lambda 403. Verdict reste 400 "pas de question de verdict" : les 3052 articles n'en portent
   aucune (etat reel de la base, pas un bug).
+- 2026-12-13 : filtres et images (commit 4ec9c11). /articles lit page et filtres dans l'URL
+  (source de verite), les categories proposees sont les valeurs reellement servies, la pagination
+  revient en haut de liste. 221 couvertures relatives venues d'un og:image de site source
+  passent a NULL (404 par carte) ; le crawler resout desormais un og:image relatif contre l'URL
+  de page. VerdictDuPeuple a 0 vote n'invente plus de barre « 100 % ». Mesure Playwright sur
+  11 pages et 3 fiches : 0 erreur console, 0 image cassee, debordement 0 ; zone=avis -> 21 liens
+  /avis/ et total 196 ; ?page=2 -> scrollY 0 ; ?zone=avis&category=culture applique aux
+  deux selecteurs.
+- 2026-12-13 : erreur d'hydratation React #418 corrigee (commit d3678c8). AuthProvider
+  initialisait son etat avec la session de localStorage : le HTML serveur (anonyme) et le premier
+  rendu client (connecte) divergeaient, donc React jetait le HTML a chaque rechargement d'un
+  utilisateur connecte. L'etat part de 
+ull et la session est relue dans un effet. Mesure :
+  6 rechargements complets avec jeton -> 0 erreur console.
+- 2026-12-13 : dette ESLint du front a zero (commit 00983eb) : 17 erreurs -> 0 sur
+  pp components lib context hooks, sans desactivation de regle ni ny ajoute. Les appels de
+  chargement partent d'une microtache (set-state-in-effect), window.location.assign remplace
+  l'affectation de href (immutability), l'apostrophe du formulaire chaos passe en expression
+  JSX, LiveBanner perd un etat qui recopiait une prop, SearchModal remet requete et resultats
+  a zero a la fermeture (plus de faux « Aucun resultat » a la reouverture), getLogs est type
+  (AdminLog, AdminLogPage) et les charges utiles Socket.io aussi. Verifie en direct :
+  /forum/27 (POUR 1 / CONTRE 0, vote anonyme -> /auth/login), formulaire de proposition en
+  admin, recherche ouverte puis reouverte.

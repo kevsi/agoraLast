@@ -55,7 +55,9 @@ export default function VoteArena({ debateId, initialPour, initialContre }: Vote
   }, [debateId, user]);
 
   useEffect(() => {
-    if (isAuthenticated) void syncFromApi();
+    // `syncFromApi` écrit les compteurs : la microtâche évite un rendu synchrone dans le
+    // corps de l'effet (règle react-hooks/set-state-in-effect).
+    if (isAuthenticated) void Promise.resolve().then(() => syncFromApi());
   }, [isAuthenticated, syncFromApi]);
 
   const handleVote = async (direction: 'up' | 'down') => {

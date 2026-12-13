@@ -43,7 +43,7 @@ export const ThermoVérite: React.FC<ThermoVériteProps> = ({ articleId }) => {
 
   const handleVote = async (vote: VoteValue) => {
     if (!user) {
-      window.location.href = '/auth/login';
+      window.location.assign('/auth/login');
       return;
     }
 

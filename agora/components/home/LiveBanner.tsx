@@ -1,7 +1,5 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-
 interface LiveBannerProps {
   count: number
   onLoad: () => void
@@ -9,13 +7,7 @@ interface LiveBannerProps {
 }
 
 export function LiveBanner({ count, onLoad, connected }: LiveBannerProps) {
-  const [isVisible, setIsVisible] = useState(false)
-
-  useEffect(() => {
-    setIsVisible(count > 0)
-  }, [count])
-
-  if (!isVisible) return null
+  if (count <= 0) return null
 
   return (
     <>

@@ -44,7 +44,7 @@ export const DifficultyVote: React.FC<DifficultyVoteProps> = ({ articleId }) => 
 
   const handleVote = async (level: string) => {
     if (!isAuthenticated) {
-      window.location.href = '/auth/login';
+      window.location.assign('/auth/login');
       return;
     }
 

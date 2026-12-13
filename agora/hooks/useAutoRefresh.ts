@@ -62,9 +62,9 @@ export function useAutoRefresh<T>({
 
   // Initial fetch
   useEffect(() => {
-    if (enabled) {
-      fetchData(false);
-    }
+    // `fetchData` écrit `loading` : la microtâche évite un rendu synchrone dans le corps de
+    // l'effet (règle react-hooks/set-state-in-effect).
+    if (enabled) void Promise.resolve().then(() => fetchData(false));
   }, [enabled, fetchData]);
 
   // Polling interval

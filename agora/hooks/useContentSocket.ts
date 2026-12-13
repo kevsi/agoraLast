@@ -1,16 +1,17 @@
 import { useEffect } from 'react';
+import type { AvisChoicesResult, Comment } from '@/types';
 import { useSocket } from './useSocket';
 
 interface UseCommentSocketProps {
   targetId: number;
   targetType: string;
-  onNewComment?: (comment: any) => void;
+  onNewComment?: (comment: Comment) => void;
   onCommentLiked?: (commentId: number, count: number) => void;
 }
 
 interface UseAvisSocketProps {
   articleId: number;
-  onVoteUpdate?: (results: any) => void;
+  onVoteUpdate?: (results: AvisChoicesResult) => void;
 }
 
 export function useCommentSocket({
@@ -29,7 +30,7 @@ export function useCommentSocket({
 
     // Listen for new comments
     if (onNewComment) {
-      socket.on(`new_comment_${targetId}`, (comment: any) => {
+      socket.on(`new_comment_${targetId}`, (comment: Comment) => {
         onNewComment(comment);
       });
     }
@@ -63,7 +64,7 @@ export function useAvisSocket({
     socket.emit('joinContent', { contentId: articleId, contentType: 'avis' });
 
     // Listen for vote updates
-    socket.on(`avis_vote_${articleId}`, (results: any) => {
+    socket.on(`avis_vote_${articleId}`, (results: AvisChoicesResult) => {
       onVoteUpdate(results);
     });
 

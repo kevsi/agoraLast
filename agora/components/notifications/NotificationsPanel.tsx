@@ -93,8 +93,10 @@ export default function NotificationsPanel() {
   };
 
   useEffect(() => {
+    // `fetchNotifs` écrit `loading` : la microtâche évite un rendu synchrone dans l'effet
+    // (règle react-hooks/set-state-in-effect).
     if (open && isAuthenticated) {
-      fetchNotifs();
+      void Promise.resolve().then(() => fetchNotifs());
     }
   }, [open, isAuthenticated]);
 

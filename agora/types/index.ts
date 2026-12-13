@@ -245,6 +245,25 @@ export interface AdminStats {
   pendingReports: number;
 }
 
+/** Ligne de `admin_logs` (schéma agora-api/src/db/schema/admin-logs.schema.ts). */
+export interface AdminLog {
+  id: number;
+  adminId: number;
+  action: string;
+  targetType: string;
+  targetId: number;
+  details: string | null;
+  createdAt: string;
+}
+
+/** Réponse de `GET /admin/logs` : l'API renvoie `{ data, total, page, totalPages }`. */
+export interface AdminLogPage {
+  data: AdminLog[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
 export interface UserWithStats extends AuthUser {
   articlesCount: number;
   commentsCount: number;

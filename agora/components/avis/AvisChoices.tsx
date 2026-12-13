@@ -21,7 +21,6 @@ export const AvisChoices: React.FC<AvisChoicesProps> = ({ articleId, question = 
   const [timeRemaining, setTimeRemaining] = useState<string>('');
 
   const loadChoices = useCallback(async () => {
-    setLoading(true);
     try {
       const response = await avisAPI.getChoices(articleId);
       setData(response);
@@ -33,7 +32,9 @@ export const AvisChoices: React.FC<AvisChoicesProps> = ({ articleId, question = 
   }, [articleId]);
 
   useEffect(() => {
-    loadChoices();
+    // `loadChoices` écrit `loading` : la microtâche évite un rendu synchrone dans le corps
+    // de l'effet (règle react-hooks/set-state-in-effect).
+    void Promise.resolve().then(() => loadChoices());
   }, [loadChoices]);
 
   // Socket.io real-time vote updates

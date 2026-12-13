@@ -46,7 +46,9 @@ export function useSocket() {
 
     globalSocket = socket
     socketRef.current = socket
-    setSocket(socket)
+    // Microtâche : pas de rendu synchrone dans le corps de l'effet
+    // (règle react-hooks/set-state-in-effect).
+    void Promise.resolve().then(() => setSocket(socket))
 
     return () => {
       // Ne ferme pas le socket global au démontage

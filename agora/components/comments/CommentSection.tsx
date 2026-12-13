@@ -61,7 +61,9 @@ export function CommentSection({ targetId, targetType }: CommentSectionProps) {
   );
 
   useEffect(() => {
-    fetchComments(1);
+    // `fetchComments` écrit `loading` : la microtâche évite un rendu synchrone dans le
+    // corps de l'effet (règle react-hooks/set-state-in-effect).
+    void Promise.resolve().then(() => fetchComments(1));
   }, [sort, fetchComments]);
 
   const handleNewComment = useCallback((comment: Comment) => {

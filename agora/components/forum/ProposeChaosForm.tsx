@@ -108,7 +108,8 @@ export const ProposeChaosForm: React.FC = () => {
           />
 
           <label htmlFor="chaos-description" className="mt-4 block text-sm font-semibold text-ink">
-            Pourquoi c'est chaotique <span className="font-normal text-ink-subtle">(facultatif)</span>
+            {"Pourquoi c'est chaotique"}{" "}
+            <span className="font-normal text-ink-subtle">(facultatif)</span>
           </label>
           <textarea
             id="chaos-description"

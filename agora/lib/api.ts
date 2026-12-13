@@ -13,6 +13,7 @@ import type {
   Notification,
   Report,
   AdminStats,
+  AdminLogPage,
   UserWithStats,
   SearchResults,
   TrendingArticle,
@@ -403,7 +404,11 @@ export const adminAPI = {
   
   // Logs
   getLogs: (params?: { page?: number; limit?: number; adminId?: number; action?: string }) => {
-    const query = new URLSearchParams(params as Record<string, string>).toString();
-    return fetchAPI<any>(`/admin/logs${query ? `?${query}` : ''}`);
+    const query = new URLSearchParams(
+      Object.entries(params ?? {}).flatMap(([key, value]) =>
+        value === undefined ? [] : [[key, String(value)]],
+      ),
+    ).toString();
+    return fetchAPI<AdminLogPage>(`/admin/logs${query ? `?${query}` : ''}`);
   },
 };

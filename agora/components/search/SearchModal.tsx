@@ -63,8 +63,15 @@ export default function SearchModal({ open, onClose }: Props) {
   // perform search with debounce
   useEffect(() => {
     if (!open) {
-      setResults([]);
-      return;
+      // Panneau fermé : on repart d'une recherche vierge, hors du corps de l'effet (règle
+      // react-hooks/set-state-in-effect). Sans cette remise à zéro de la requête, la
+      // réouverture affichait « Aucun résultat » pendant le debounce alors que des résultats
+      // existaient pour la requête précédente.
+      const reset = setTimeout(() => {
+        setQuery("");
+        setResults([]);
+      }, 0);
+      return () => clearTimeout(reset);
     }
 
     const handler = setTimeout(async () => {

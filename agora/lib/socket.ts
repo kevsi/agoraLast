@@ -27,7 +27,7 @@ export function connect(): Socket {
     console.log('[Socket] Déconnecté')
   })
 
-  socket.on('connect_error', (err: any) => {
+  socket.on('connect_error', (err: Error) => {
     console.warn('[Socket] Erreur connexion :', err.message)
   })
 

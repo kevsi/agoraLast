@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -26,13 +26,8 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [inviteMessage, setInviteMessage] = useState('');
-
-  useEffect(() => {
-    if (inviteToken) {
-      setInviteMessage('Tu as été invité à rejoindre AGORA ! Crée ton compte pour commencer.');
-    }
-  }, [inviteToken]);
+  // Dérivé du paramètre d'URL : ni état ni effet, donc pas de second rendu au montage.
+  const inviteMessage = inviteToken ? 'Tu as été invité à rejoindre AGORA ! Crée ton compte pour commencer.' : '';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

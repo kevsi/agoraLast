@@ -1304,6 +1304,26 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  /**
+   * Certains sites déclarent un `og:image` relatif (« /static/browse/… »). Stockée telle
+   * quelle, la valeur pointerait vers AGORA et produirait un 404 sur chaque carte. On la
+   * résout donc contre l'URL de la page ; sans base exploitable, elle est écartée.
+   */
+  private absoluteImageUrl(
+    image: string | null | undefined,
+    pageUrl: string,
+  ): string | null {
+    const raw = image?.trim();
+    if (!raw) return null;
+    if (/^https?:\/\//i.test(raw)) return raw;
+    try {
+      const resolved = new URL(raw, pageUrl);
+      return /^https?:$/.test(resolved.protocol) ? resolved.href : null;
+    } catch {
+      return null;
+    }
+  }
+
   // ═══════════════════════════════════════════════════════════════════════════
   // SCRAPING — Orchestrateur principal (Axios + Cheerio + cache Redis)
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1348,11 +1368,13 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
       const htmlWithVideos = this.extractVideoEmbed(html);
       const $ = cheerio.load(htmlWithVideos);
 
-      const coverImage =
+      const coverImage = this.absoluteImageUrl(
         $('meta[property="og:image"]').attr('content') ??
-        $('meta[name="twitter:image"]').attr('content') ??
-        $('meta[property="og:image:secure_url"]').attr('content') ??
-        null;
+          $('meta[name="twitter:image"]').attr('content') ??
+          $('meta[property="og:image:secure_url"]').attr('content') ??
+          null,
+        url,
+      );
 
       const excerpt =
         $('meta[property="og:description"]').attr('content') ??

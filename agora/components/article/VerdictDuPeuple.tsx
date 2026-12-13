@@ -71,24 +71,33 @@ export const VerdictDuPeuple: React.FC<VerdictDuPeupleProps> = ({ articleId }) =
     );
   }
 
-  const total = pour + contre || 1;
-  const pourPercent = Math.round((pour / total) * 100);
-  const contrePercent = 100 - pourPercent;
+  const total = pour + contre;
+  const pourPercent = total === 0 ? 0 : Math.round((pour / total) * 100);
+  const contrePercent = total === 0 ? 0 : 100 - pourPercent;
 
   return (
     <div>
       <h4 className="text-h4 font-semibold text-ink">Verdict du peuple</h4>
 
-      {/* Barre pour / contre — les deux parts sont côte à côte, la barre ne ment pas */}
-      <div className="mt-4 flex h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
-        <div className="bg-zone-place transition-[width] duration-500 ease-out" style={{ width: `${pourPercent}%` }} />
-        <div className="bg-zone-pulse transition-[width] duration-500 ease-out" style={{ width: `${contrePercent}%` }} />
-      </div>
+      {total === 0 ? (
+        // Aucun vote : afficher « 0 % / 100 % » inventerait un résultat.
+        <p className="mt-4 text-sm text-ink-muted">
+          Aucun vote pour l&apos;instant.
+        </p>
+      ) : (
+        <>
+          {/* Barre pour / contre — les deux parts sont côte à côte, la barre ne ment pas */}
+          <div className="mt-4 flex h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
+            <div className="bg-zone-place transition-[width] duration-500 ease-out" style={{ width: `${pourPercent}%` }} />
+            <div className="bg-zone-pulse transition-[width] duration-500 ease-out" style={{ width: `${contrePercent}%` }} />
+          </div>
 
-      <div className="mt-3 flex justify-between text-xs uppercase tracking-[0.1em] text-ink-muted">
-        <span className="tabular-nums">Pour · {pourPercent}% ({pour})</span>
-        <span className="tabular-nums">Contre · {contrePercent}% ({contre})</span>
-      </div>
+          <div className="mt-3 flex justify-between text-xs uppercase tracking-[0.1em] text-ink-muted">
+            <span className="tabular-nums">Pour · {pourPercent}% ({pour})</span>
+            <span className="tabular-nums">Contre · {contrePercent}% ({contre})</span>
+          </div>
+        </>
+      )}
 
       {isAuthenticated && !userVote && (
         <div className="mt-5 flex gap-2">

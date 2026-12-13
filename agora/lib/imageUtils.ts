@@ -33,8 +33,10 @@ export function getImageUrl(
     return coverImage;
   }
 
-  // Check if it's a local path
-  if (coverImage.startsWith('/')) {
+  // Chemin servi par AGORA : uniquement ses propres racines d'assets. Un chemin relatif
+  // venu d'un site source (« /static/browse/… ») renverrait un 404 ; on retombe alors
+  // sur le visuel de zone.
+  if (/^\/(og|images)\//.test(coverImage)) {
     return coverImage;
   }
 

@@ -42,6 +42,18 @@ function urlSignature(params: { get(name: string): string | null }): string {
   ].join('|');
 }
 
+/** Mêmes paramètres que `urlSignature`, mais sous la forme attendue par l'état de filtres. */
+function filtersFromParams(params: {
+  get(name: string): string | null;
+}): ArticleFilters {
+  return {
+    zone: params.get('zone') || '',
+    category: params.get('category') || '',
+    search: '',
+    sourceName: params.get('sourceName') || '',
+  };
+}
+
 interface ArticleFilters {
   zone?: string;
   category?: string;
@@ -50,12 +62,21 @@ interface ArticleFilters {
 }
 
 // Categories available
+/** Valeurs réellement présentes en base (cf. `zone-mapper` du crawler). Les macro-catégories
+ *  `ACTUALITES`/`TUTORIELS`/`AVIS`/`ANNONCES` ont disparu : elles ne renvoyaient aucun article.
+ *  `confrontations` est volontairement absente — 0 article, la page dédiée porte l'état vide. */
 const CATEGORIES = [
   { value: '', label: 'Toutes les catégories' },
-  { value: 'ACTUALITES', label: 'Actualités' },
-  { value: 'TUTORIELS', label: 'Tutoriels' },
-  { value: 'ANNONCES', label: 'Annonces' },
-  { value: 'AVIS', label: 'Avis' },
+  { value: 'monde', label: 'Monde' },
+  { value: 'tech', label: 'Tech' },
+  { value: 'economie', label: 'Économie' },
+  { value: 'culture', label: 'Culture' },
+  { value: 'technique', label: 'Technique' },
+  { value: 'guides', label: 'Guides' },
+  { value: 'debutant', label: 'Débutant' },
+  { value: 'top', label: 'Top' },
+  { value: 'produits', label: 'Produits' },
+  { value: 'services', label: 'Services' },
 ];
 
 // Zones available
@@ -95,87 +116,22 @@ export default function ArticlesExplorerPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const prevPageRef = useRef<number>(0);
-  // Dernière signature de filtres appliquée localement : évite un second fetch quand on vient
-  // de modifier soi-même l'URL (handleFilterChange / handlePageChange).
-  const appliedUrlRef = useRef(urlSignature(searchParams));
 
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
   const [showAll, setShowAll] = useState(false); // Nouvel état pour afficher tout
   const limit = showAll ? 10000 : 20; // Limite élevée pour "tout afficher"
 
-  // Filters - initialize from URL params
-  const [filters, setFilters] = useState<ArticleFilters>({
-    zone: '',
-    category: '',
-    search: '',
-    sourceName: '',
-  });
-
-  // Initialize filters from URL on mount
-  // Volontairement joué une seule fois : les changements suivants passent par `handleFilterChange`.
-  useEffect(() => {
-    const zone = searchParams.get('zone') || '';
-    const category = searchParams.get('category') || '';
-    const sourceName = searchParams.get('sourceName') || '';
-    const pageParam = parseInt(searchParams.get('page') || '1', 10);
-
-    setFilters({ zone, category, search: '', sourceName });
-    setPage(pageParam);
-    prevPageRef.current = pageParam;
-    fetchArticles(pageParam, { zone, category, search: '', sourceName });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Only run on mount
-
-  // Navigation externe vers `/articles?…` (ex. sous-menu du header) : la page est déjà montée,
-  // donc l'effet d'initialisation ne rejoue pas. On resynchronise filters + page + liste.
-  useEffect(() => {
-    const current = urlSignature(searchParams);
-    if (appliedUrlRef.current === current) return;
-    appliedUrlRef.current = current;
-
-    const zone = searchParams.get('zone') || '';
-    const category = searchParams.get('category') || '';
-    const sourceName = searchParams.get('sourceName') || '';
-    const pageParam = parseInt(searchParams.get('page') || '1', 10) || 1;
-    const next = { zone, category, search: '', sourceName };
-    setFilters(next);
-    setPage(pageParam);
-    prevPageRef.current = pageParam;
-    fetchArticles(pageParam, next);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
-
-  // Scroll to top when page changes
-  useEffect(() => {
-    const currentPage = parseInt(searchParams.get('page') || '1', 10);
-    if (prevPageRef.current !== currentPage && currentPage > 0) {
-      prevPageRef.current = currentPage;
-      window.scrollTo({
-        top: 0,
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-      });
-    }
-  }, [searchParams]);
-
-  const updateURL = useCallback(
-    (newPage: number, newFilters: ArticleFilters) => {
-      const params = new URLSearchParams();
-      if (newPage > 1) params.set('page', newPage.toString());
-      if (newFilters.zone) params.set('zone', newFilters.zone);
-      if (newFilters.category) params.set('category', newFilters.category);
-      if (newFilters.sourceName) params.set('sourceName', newFilters.sourceName);
-
-      const queryString = params.toString();
-      appliedUrlRef.current = urlSignature(params);
-      router.push(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
-    },
-    [pathname, router],
-  );
+  // L'URL est la source de vérité des filtres et de la page : les lire pendant le rendu
+  // (au lieu de les recopier dans un état via un effet) évite un second rendu et une
+  // désynchronisation quand la navigation vient du header.
+  const page = parseInt(searchParams.get('page') || '1', 10) || 1;
+  const urlFilters = filtersFromParams(searchParams);
+  // Seule la recherche plein texte reste locale : elle filtre la page déjà chargée.
+  const [search, setSearch] = useState('');
+  const filters: ArticleFilters = { ...urlFilters, search };
 
   const fetchArticles = async (pageNum: number = 1, filterState?: ArticleFilters) => {
     setLoading(true);
@@ -202,9 +158,6 @@ export default function ArticlesExplorerPage() {
       };
       setArticles(res.data || []);
       setTotal(res.meta?.total || 0);
-      if (!showAll) {
-        setPage(pageNum);
-      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur de chargement');
     } finally {
@@ -212,32 +165,61 @@ export default function ArticlesExplorerPage() {
     }
   };
 
-  // Filter change handler - reset to page 1 when filter changes
+  // Un seul effet pour la liste : sa clé est la signature de l'URL, donc un filtre changé
+  // depuis le header, une pagination ou un lien direct produisent le même chemin de chargement.
+  const signature = urlSignature(searchParams);
+  useEffect(() => {
+    // `fetchArticles` écrit `loading` : on franchit une microtâche pour que le corps de l'effet
+    // ne déclenche aucun rendu synchrone (règle react-hooks/set-state-in-effect). Le rendu
+    // suivant a lieu dans la même frame, la différence n'est pas visible.
+    const load = async () => {
+      await Promise.resolve();
+      await fetchArticles(page, filtersFromParams(searchParams));
+    };
+    void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signature]);
+
+  const updateURL = useCallback(
+    (newPage: number, newFilters: ArticleFilters) => {
+      const params = new URLSearchParams();
+      if (newPage > 1) params.set('page', newPage.toString());
+      if (newFilters.zone) params.set('zone', newFilters.zone);
+      if (newFilters.category) params.set('category', newFilters.category);
+      if (newFilters.sourceName) params.set('sourceName', newFilters.sourceName);
+
+      const queryString = params.toString();
+      router.push(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
+    },
+    [pathname, router],
+  );
+
+
+  // Un changement de filtre met l'URL à jour (sauf la recherche, locale) : l'effet sur la
+  // signature se charge du rechargement, et la page repart de 1.
   const handleFilterChange = (key: keyof ArticleFilters, value: string) => {
-    const newFilters = { ...filters, [key]: value };
-    setFilters(newFilters);
-    // Reset to page 1 when filter changes
-    const newPage = 1;
-    setPage(newPage);
-    prevPageRef.current = 1;
-    updateURL(newPage, newFilters);
-    fetchArticles(newPage, newFilters);
-    // Scroll to top immediately
+    if (key === 'search') {
+      setSearch(value);
+      return;
+    }
+    updateURL(1, { ...urlFilters, [key]: value });
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  // Toggle show all mode
+  // Toggle show all mode : seul cas hors URL, on recharge donc explicitement.
   const handleToggleShowAll = () => {
     setShowAll(!showAll);
-    setPage(1); // Reset page when toggling
     fetchArticles(1, filters);
   };
 
-  // Pagination handler
+  // Pagination handler : l'URL change (l'effet recharge) et la liste repart du haut.
   const handlePageChange = (newPage: number) => {
     if (newPage < 1 || newPage > totalPages) return;
     updateURL(newPage, filters);
-    fetchArticles(newPage);
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
   };
 
   // Client-side search filtering (for when search is used)
@@ -402,12 +384,8 @@ export default function ArticlesExplorerPage() {
               <button
                 type="button"
                 onClick={() => {
-                  const newFilters = { zone: '', category: '', search: '', sourceName: '' };
-                  setFilters(newFilters);
-                  setPage(1);
-                  prevPageRef.current = 1;
-                  updateURL(1, newFilters);
-                  fetchArticles(1, newFilters);
+                  setSearch('');
+                  updateURL(1, { zone: '', category: '', search: '', sourceName: '' });
                   window.scrollTo({ top: 0, behavior: 'auto' });
                 }}
                 className="inline-flex items-center gap-1.5 text-xs text-ink-muted underline-offset-4 transition-colors duration-150 hover:text-ink hover:underline"

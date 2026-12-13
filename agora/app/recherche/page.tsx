@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
@@ -83,13 +83,21 @@ export default function RecherchePage() {
   const [error, setError] = useState('');
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
 
-  // Charger l'historique de recherche
-  useEffect(() => {
-    const history = localStorage.getItem('searchHistory');
-    if (history) {
-      setSearchHistory(JSON.parse(history));
+  // L'historique est lu au premier focus, dans un gestionnaire d'événement : sur le serveur
+  // `localStorage` n'existe pas, et le lire dans un effet au montage ferait diverger le rendu
+  // client du rendu serveur (et déclencherait un rendu en cascade).
+  const loadHistory = () => {
+    const raw = localStorage.getItem('searchHistory');
+    if (!raw) return;
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        setSearchHistory(parsed.filter((h): h is string => typeof h === 'string'));
+      }
+    } catch {
+      localStorage.removeItem('searchHistory');
     }
-  }, []);
+  };
 
   const handleSearch = async () => {
     if (!query.trim()) return;
@@ -170,6 +178,7 @@ export default function RecherchePage() {
                 className="min-w-0 flex-1 bg-transparent px-4 py-4 text-base text-ink outline-none placeholder:text-ink-subtle"
                 placeholder="Rechercher des articles, débats, annonces…"
                 value={query}
+                onFocus={loadHistory}
                 onChange={e => setQuery(e.target.value)}
                 onKeyDown={e => {
                   if (e.key === 'Enter') handleSearch();

@@ -1,6 +1,12 @@
 // DTO for Emotional Reactions (#25)
+import { IsIn } from 'class-validator';
+
+/** Sans décorateur, le `ValidationPipe` global rejette `reactionType`. */
 export class EmotionalReactionDto {
-  reactionType: 'mindblown' | 'hot' | 'skeptical' | 'confused';
+  @IsIn(['mindblown', 'hot', 'skeptical', 'confused'], {
+    message: 'reactionType doit etre: mindblown, hot, skeptical ou confused',
+  })
+  reactionType: "mindblown" | "hot" | "skeptical" | "confused";
 }
 
 export class EmotionalReactionsResponseDto {

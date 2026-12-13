@@ -8,6 +8,7 @@ import {
   Body,
   UseGuards,
   Request,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { CollectionsService } from './collections.service';
 import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
@@ -16,21 +17,22 @@ import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
 export class CollectionsController {
   constructor(private readonly collectionsService: CollectionsService) {}
 
+  /**
+   * Le proprietaire vient du JWT, plus du body (audit du 2026-12-13) :
+   * `userId` accepte tel quel permettait de creer une collection au nom
+   * d'un autre compte, et un `articleIds` absent faisait planter le service.
+   */
   @Post()
+  @UseGuards(JwtAuthGuard)
   create(
-    @Body()
-    body: {
-      userId: number;
-      name: string;
-      articleIds: string[];
-      isPublic: boolean;
-    },
+    @Request() req: any,
+    @Body() body: { name: string; articleIds?: string[]; isPublic?: boolean },
   ) {
     return this.collectionsService.createCollection(
-      body.userId,
+      req.user.id,
       body.name,
-      body.articleIds,
-      body.isPublic,
+      body.articleIds ?? [],
+      body.isPublic ?? false,
     );
   }
 
@@ -46,20 +48,24 @@ export class CollectionsController {
   }
 
   @Patch(':id')
+  @UseGuards(JwtAuthGuard)
   update(
-    @Param('id') id: number,
-    @Body() body: { name: string; articleIds: string[]; isPublic: boolean },
+    @Param('id', ParseIntPipe) id: number,
+    @Request() req: any,
+    @Body() body: { name: string; articleIds?: string[]; isPublic?: boolean },
   ) {
     return this.collectionsService.updateCollection(
       id,
+      req.user.id,
       body.name,
-      body.articleIds,
-      body.isPublic,
+      body.articleIds ?? [],
+      body.isPublic ?? false,
     );
   }
 
   @Delete(':id')
-  delete(@Param('id') id: number) {
-    return this.collectionsService.deleteCollection(id);
+  @UseGuards(JwtAuthGuard)
+  delete(@Param('id', ParseIntPipe) id: number, @Request() req: any) {
+    return this.collectionsService.deleteCollection(id, req.user.id);
   }
 }

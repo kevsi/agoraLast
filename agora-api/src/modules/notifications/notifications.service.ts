@@ -34,11 +34,12 @@ export class NotificationsService {
     };
   }
 
-  async findOne(id: number) {
+  /** Une notification n'est lisible que par son destinataire. */
+  async findOneForUser(id: number, userId: number) {
     const notification = await db
       .select()
       .from(notifications)
-      .where(eq(notifications.id, id))
+      .where(and(eq(notifications.id, id), eq(notifications.userId, userId)))
       .limit(1);
     if (!notification.length)
       throw new NotFoundException(`Notification with ID ${id} not found`);

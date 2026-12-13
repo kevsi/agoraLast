@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { db, schema } from '../../db';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 
 const { collections } = schema;
 
@@ -47,6 +47,7 @@ export class CollectionsService {
 
   async updateCollection(
     id: number,
+    userId: number,
     name: string,
     articleIds: string[],
     isPublic: boolean,
@@ -54,18 +55,18 @@ export class CollectionsService {
     const [updatedCollection] = await db
       .update(collections)
       .set({ name, articleIds: articleIds.join(','), isPublic })
-      .where(eq(collections.id, id))
+      .where(and(eq(collections.id, id), eq(collections.userId, userId)))
       .returning();
 
-    return updatedCollection;
+    return updatedCollection ?? null;
   }
 
-  async deleteCollection(id: number) {
+  async deleteCollection(id: number, userId: number) {
     const [deletedCollection] = await db
       .delete(collections)
-      .where(eq(collections.id, id))
+      .where(and(eq(collections.id, id), eq(collections.userId, userId)))
       .returning();
 
-    return deletedCollection;
+    return deletedCollection ?? null;
   }
 }
